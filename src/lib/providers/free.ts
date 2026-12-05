@@ -70,14 +70,22 @@ export async function openaiCompatStructured<T>(opts: {
  */
 export async function freeChat(system: string, messages: ChatTurn[]): Promise<string> {
   const url = env.pollinationsKey ? "https://gen.pollinations.ai/v1/chat/completions" : "https://text.pollinations.ai/openai";
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...(env.pollinationsKey ? { Authorization: `Bearer ${env.pollinationsKey}` } : {}) },
-    body: JSON.stringify({ model: "openai", messages: [{ role: "system", content: system }, ...messages.slice(-16)] }),
-    signal: AbortSignal.timeout(90_000),
-  });
-  const json = (await res.json().catch(() => null)) as { choices?: { message?: { content?: string } }[]; error?: { message?: string } } | null;
-  const text = json?.choices?.[0]?.message?.content?.trim();
-  if (!res.ok || !text) throw new Error(json?.error?.message || `Free AI chat failed (HTTP ${res.status})`);
-  return text;
+  // Keyless use allows about one reply every 45 s per IP: wait out the limit and try again.
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(env.pollinationsKey ? { Authorization: `Bearer ${env.pollinationsKey}` } : {}) },
+      body: JSON.stringify({ model: "openai", messages: [{ role: "system", content: system }, ...messages.slice(-16)] }),
+      signal: AbortSignal.timeout(90_000),
+    });
+    const json = (await res.json().catch(() => null)) as { choices?: { message?: { content?: string } }[]; error?: { message?: string } } | null;
+    const text = json?.choices?.[0]?.message?.content?.trim();
+    if (res.ok && text) return text;
+    if ([402, 429, 503].includes(res.status) && attempt < 2) {
+      const wait = Number(/Retry after (\d+)\s*s/i.exec(json?.error?.message || "")?.[1] || 20);
+      await new Promise((r) => setTimeout(r, Math.min(50, wait + 1) * 1000));
+      continue;
+    }
+    throw new Error(json?.error?.message || `Free AI chat failed (HTTP ${res.status})`);
+  }
 }

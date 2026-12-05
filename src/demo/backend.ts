@@ -72,23 +72,30 @@ const histories = new Map<string, { role: string; content: string }[]>();
 async function freeChat(convId: string, text: string): Promise<string | null> {
   const h = histories.get(convId) || [];
   h.push({ role: "user", content: text });
-  try {
-    const r = await fetch("https://text.pollinations.ai/openai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "openai", messages: [{ role: "system", content: SYSTEM }, ...h.slice(-16)] }),
-    });
-    if (!r.ok) throw new Error(String(r.status));
-    const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
-    const reply = j.choices?.[0]?.message?.content?.trim();
-    if (!reply) throw new Error("empty");
-    h.push({ role: "assistant", content: reply });
-    histories.set(convId, h);
-    return reply;
-  } catch {
-    h.pop();
-    return null;
+  // Keyless use allows about one reply every 45 s per visitor: wait out the limit and try again.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch("https://text.pollinations.ai/openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "openai", messages: [{ role: "system", content: SYSTEM }, ...h.slice(-16)] }),
+      });
+      const j = (await r.json().catch(() => null)) as { choices?: { message?: { content?: string } }[]; error?: { message?: string } } | null;
+      const reply = j?.choices?.[0]?.message?.content?.trim();
+      if (r.ok && reply) {
+        h.push({ role: "assistant", content: reply });
+        histories.set(convId, h);
+        return reply;
+      }
+      if (![402, 429, 503].includes(r.status)) break;
+      const wait = Number(/Retry after (\d+)\s*s/i.exec(j?.error?.message || "")?.[1] || 20);
+      await new Promise((res) => setTimeout(res, Math.min(50, wait + 1) * 1000));
+    } catch {
+      break;
+    }
   }
+  h.pop();
+  return "Sorry, the free AI model is busy right now. Please send your message again in a minute.\n\n_In the full app, connect Claude or Gemini for instant, unlimited answers._";
 }
 
 export async function demoApi<T>(path: string, opts: Opts = {}): Promise<T> {
