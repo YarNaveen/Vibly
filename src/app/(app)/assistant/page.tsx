@@ -2,12 +2,13 @@
 import { EnginePicker } from "@/components/engine-picker";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Mic, MicOff, Volume2, Plus, Trash2, Clapperboard, Palette, Megaphone, MessageSquareText, MessageCircle, X, Search, Lightbulb, ArrowUp } from "lucide-react";
-import { Mascot } from "@/components/glass";
+import { Mic, MicOff, Volume2, Plus, Trash2, Clapperboard, Megaphone, MessageCircle, X, Search, Lightbulb, ArrowUp, Copy, Check, Sparkles, PenLine, GraduationCap } from "lucide-react";
+import { Markdown } from "@/components/markdown";
 import { api, useApi, timeAgo, type AssetView, type Brief } from "@/lib/client";
 import { useMe } from "@/components/shell";
 import { AssetPicker, AssetThumb } from "@/components/assets";
 import { Button, Spinner, cx, useToast } from "@/components/ui";
+import { AgentSpot } from "@/components/agent";
 
 type Msg = { id: string; role: "user" | "assistant"; content: string; created_at: string; meta: { attachments?: string[]; brief_ready?: boolean; brief?: Brief | null; quick_replies?: string[] } };
 type Conv = { id: string; title: string; channel: string; updated_at: string };
@@ -16,6 +17,35 @@ const LANG_CODES: Record<string, string> = { english: "en-IN", hindi: "hi-IN", t
 const langCode = (l: string) => LANG_CODES[(l || "english").toLowerCase().split(/[ +,]/)[0]] || "en-IN";
 
 type SpeechRec = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; onerror: () => void };
+
+/** Reveals a fresh reply word by word (about 1.2 s), like ChatGPT and Claude stream their answers. */
+function Typewriter({ text, onDone }: { text: string; onDone: () => void }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const words = text.split(/(\s+)/);
+    const step = Math.max(1, Math.ceil(words.length / 70));
+    let i = 0;
+    const t = setInterval(() => {
+      i = Math.min(words.length, i + step);
+      setN(words.slice(0, i).join("").length);
+      if (i >= words.length) { clearInterval(t); onDone(); }
+    }, 18);
+    return () => clearInterval(t);
+  }, [text, onDone]);
+  return <Markdown text={text.slice(0, n)} className="text-[15px] leading-relaxed" />;
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button onClick={() => { void navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1400); }} className="flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs text-muted hover:bg-white/70 hover:text-ink dark:hover:bg-white/10">
+      {done ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}{done ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
+/** Plain text for the browser voice: drop Markdown symbols so they are not read aloud. */
+const speakable = (t: string) => t.replace(/```[\s\S]*?```/g, " ").replace(/[*_`#>|]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 
 function AssistantInner() {
   const { me, refresh } = useMe();
@@ -33,6 +63,9 @@ function AssistantInner() {
   const [picker, setPicker] = useState(false);
   const [listening, setListening] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
+  const doneTyping = useCallback(() => setFresh(null), []);
+  const taRef = useRef<HTMLTextAreaElement>(null);
   const recRef = useRef<SpeechRec | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const autoSent = useRef(false);
@@ -62,6 +95,7 @@ function AssistantInner() {
         setConversationId(r.conversationId);
         void convs.reload();
       }
+      setFresh(r.message.id);
       setMessages((m) => [...m, r.message]);
       void refresh();
     } catch (e) {
@@ -113,7 +147,7 @@ function AssistantInner() {
 
   const speak = (text: string) => {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(speakable(text));
     u.lang = langCode(me.business.language);
     speechSynthesis.speak(u);
   };
@@ -126,24 +160,29 @@ function AssistantInner() {
 
   const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
   const STARTERS = [
-    { icon: Clapperboard, title: "Create a video", sub: "Product advertisement", text: "I want a promotional video for my products." },
-    { icon: Palette, title: "Create a poster", sub: "Promotional design", text: "Design promotional posters for our current offer." },
-    { icon: Megaphone, title: "Plan a campaign", sub: "Marketing strategy", text: "Help me plan a marketing campaign for this month." },
-    { icon: MessageSquareText, title: "Talk to AI", sub: "Discuss your business", text: "Let me tell you about my business." },
+    { icon: Megaphone, title: "Plan a campaign", sub: "Posters, videos and posts", text: "Help me plan a marketing campaign for this month." },
+    { icon: Clapperboard, title: "Create a video ad", sub: "Short product advertisement", text: "I want a promotional video for my products." },
+    { icon: PenLine, title: "Write captions", sub: "5 Instagram captions with hashtags", text: "Write 5 catchy Instagram captions for a weekend sale at a small business, with hashtags." },
+    { icon: GraduationCap, title: "Ask anything", sub: "Explain, summarise, brainstorm", text: "Explain in simple words how Instagram's algorithm decides who sees my posts, and give 5 practical tips." },
   ];
 
   const filtered = (convs.data?.conversations || []).filter((c) => c.title.toLowerCase().includes(convQ.toLowerCase()));
   const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString();
   const groups = [["Today", filtered.filter((c) => isToday(c.updated_at))], ["Older", filtered.filter((c) => !isToday(c.updated_at))]] as const;
   const active = convs.data?.conversations.find((c) => c.id === conversationId);
-  const newChat = () => { setConversationId(null); setMessages([]); };
+  const newChat = () => { setConversationId(null); setMessages([]); setFresh(null); };
+  const grow = () => { const t = taRef.current; if (t) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; } };
+  useEffect(grow, [input]);
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-64px)] max-w-[1500px] flex-col">
+    <div className="mx-auto flex h-full min-h-[560px] max-w-[1500px] flex-col">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-light-display text-[40px] leading-tight">Chat</h1>
-          <p className="mt-0.5 text-[14px] text-muted">Plan campaigns, posters and videos with your AI marketing team.</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <AgentSpot size={76} className="-my-2" />
+          <div className="min-w-0">
+            <h1 className="font-light-display text-[40px] leading-tight">Chat</h1>
+            <p className="mt-0.5 text-[14px] text-muted">Ask anything, or plan campaigns, posters and videos with your AI team.</p>
+          </div>
         </div>
         <button onClick={newChat} className="btn-blue flex items-center gap-2 rounded-2xl px-5 py-2.5 text-[14.5px]"><Plus className="size-4" /> New chat</button>
       </div>
@@ -183,27 +222,27 @@ function AssistantInner() {
         {/* Chat */}
         <section className="glass flex min-w-0 flex-1 flex-col rounded-[28px]">
           <div className="flex items-center justify-between gap-3 px-6 pb-2 pt-5">
-            <div className="flex items-center gap-3">
-              <Mascot size={46} still />
-              <div>
-                <p className="text-[19px] leading-tight">{active?.title || "New conversation"}</p>
-                <p className="text-[12.5px] text-muted">{active ? `${isToday(active.updated_at) ? "Today" : new Date(active.updated_at).toLocaleDateString()} · ${new Date(active.updated_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Today"} · {me.business.name || "Your business"}</p>
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="btn-blue grid size-10 shrink-0 place-items-center rounded-2xl"><Sparkles className="size-[18px]" /></span>
+              <div className="min-w-0">
+                <p className="truncate text-[19px] leading-tight">{active?.title || "New conversation"}</p>
+                <p className="truncate text-[12.5px] text-muted">{active ? `${isToday(active.updated_at) ? "Today" : new Date(active.updated_at).toLocaleDateString()} · ${new Date(active.updated_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Today"} · {me.business.name || "Your business"}</p>
               </div>
             </div>
-            <span className="flex items-center gap-2"><EnginePicker kind="text" compact /><span className="rounded-full bg-[#151a26] px-4 py-2 text-[12.5px] text-white shadow-lg">{me.providers.llm === "demo" ? "Demo AI" : `${messages.length} messages`}</span></span>
+            <EnginePicker kind="text" compact className="shrink-0" />
           </div>
 
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5 scrollbar-thin">
             {messages.length === 0 && !sending && (
-              <div className="mx-auto max-w-2xl py-6 text-center">
-                <div className="flex justify-center"><Mascot size={110} /></div>
-                <p className="font-light-display mt-3 text-[28px]">What would you like to promote today?</p>
-                <p className="mt-1 text-muted">Tell me about your product, offer, festival or goal. I&apos;ll plan the campaign for you.</p>
-                <div className="mt-7 grid gap-3 sm:grid-cols-2">
+              <div className="mx-auto max-w-2xl py-6 text-center [@media(max-height:760px)]:py-2">
+                <div data-agent-home aria-hidden className="mx-auto size-[150px] [@media(max-height:760px)]:size-[100px]" />
+                <p className="font-light-display mt-3 text-[28px] leading-tight">How can I help you today?</p>
+                <p className="mx-auto mt-2 max-w-lg text-[14.5px] leading-relaxed text-muted">Ask me anything, just like ChatGPT or Claude: questions, ideas, writing, translations. Or tell me what you want to promote and I&apos;ll plan the campaign.</p>
+                <div className="mt-7 grid gap-3 sm:grid-cols-2 [@media(max-height:760px)]:mt-4">
                   {STARTERS.map((s) => (
                     <button key={s.title} onClick={() => void send(s.text)} className="flex items-center gap-3 rounded-2xl border border-white bg-white/80 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:bg-white dark:border-white/10 dark:bg-white/5">
                       <span className="grid size-10 place-items-center rounded-xl bg-[#eef2fd] text-[#4c74d9] dark:bg-white/10"><s.icon className="size-5" /></span>
-                      <span><span className="block">{s.title}</span><span className="text-sm text-muted">{s.sub}</span></span>
+                      <span className="min-w-0"><span className="block truncate">{s.title}</span><span className="block truncate text-sm text-muted">{s.sub}</span></span>
                     </button>
                   ))}
                 </div>
@@ -211,24 +250,27 @@ function AssistantInner() {
             )}
             {messages.map((m) => (
               <div key={m.id} className={cx("flex", m.role === "user" ? "justify-end" : "justify-start")}>
-                <div className={cx("max-w-[78%]", m.role === "user" && "items-end")}>
+                <div className={cx("min-w-0", m.role === "user" ? "max-w-[78%]" : "max-w-[88%]")}>
                   {m.meta.attachments?.length ? (
                     <div className="mb-2 flex flex-wrap justify-end gap-2">
                       {m.meta.attachments.map((id) => attachMap[id] && <div key={id} className="size-24 overflow-hidden rounded-2xl"><AssetThumb asset={attachMap[id]} /></div>)}
                     </div>
                   ) : null}
                   {m.role === "user" ? (
-                    <div className="btn-blue whitespace-pre-wrap rounded-[24px] px-5 py-3.5 text-[15px] leading-relaxed">{m.content}</div>
+                    <div className="btn-blue whitespace-pre-wrap rounded-[24px] px-5 py-3 text-[15px] leading-relaxed [overflow-wrap:anywhere]">{m.content}</div>
                   ) : (
                     <div className="rounded-[24px] border border-white bg-white/85 py-4 pl-5 pr-5 shadow-[0_12px_30px_-18px_rgba(56,72,130,.45)] dark:border-white/10 dark:bg-white/5">
-                      <div className="border-l-2 border-[#5b8def] pl-4">
-                        <p className="text-[12px] text-muted">Marketing Assistant</p>
-                        <p className="mt-1 whitespace-pre-wrap text-[15px] leading-relaxed">{m.content}</p>
+                      <div className="min-w-0 border-l-2 border-[#5b8def] pl-4 [overflow-wrap:anywhere]">
+                        <p className="mb-1 text-[12px] text-muted">Mitra</p>
+                        {m.id === fresh ? <Typewriter text={m.content} onDone={doneTyping} /> : <Markdown text={m.content} className="text-[15px] leading-relaxed" />}
                       </div>
                     </div>
                   )}
                   {m.role === "assistant" && (
-                    <button onClick={() => speak(m.content)} className="ml-2 mt-1.5 flex items-center gap-1 text-xs text-muted hover:text-ink"><Volume2 className="size-3.5" /> Listen</button>
+                    <div className="ml-1 mt-1 flex items-center gap-0.5">
+                      <CopyButton text={m.content} />
+                      <button onClick={() => speak(m.content)} className="flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs text-muted hover:bg-white/70 hover:text-ink dark:hover:bg-white/10"><Volume2 className="size-3.5" /> Listen</button>
+                    </div>
                   )}
                   {m.meta.brief_ready && m.meta.brief && (
                     <div className="mt-3 rounded-[24px] border border-white bg-white/85 p-5 shadow-sm dark:border-white/10 dark:bg-white/5">
@@ -243,7 +285,7 @@ function AssistantInner() {
                         {m.meta.brief.platforms?.length ? <span><b className="font-medium text-ink">Platforms:</b> {m.meta.brief.platforms.join(", ")}</span> : null}
                       </div>
                       {m.id === lastAssistant?.id && (
-                        <div className="mt-4 flex gap-2">
+                        <div className="mt-4 flex flex-wrap gap-2">
                           <Button loading={confirming === m.id} onClick={() => void confirmBrief(m)}>Confirm & create campaign</Button>
                           <Button variant="secondary" onClick={() => setInput("Change: ")}>Request changes</Button>
                         </div>
@@ -253,7 +295,7 @@ function AssistantInner() {
                 </div>
               </div>
             ))}
-            {sending && <div className="flex items-center gap-2 text-sm text-muted"><Spinner className="size-4" /> Your assistant is thinking…</div>}
+            {sending && <div className="flex items-center gap-2 text-sm text-muted"><Spinner className="size-4" /> Mitra is thinking…</div>}
             <div ref={endRef} />
           </div>
 
@@ -275,16 +317,16 @@ function AssistantInner() {
               </div>
             )}
             <form onSubmit={(e) => { e.preventDefault(); void send(input, pending); }} className="rounded-[24px] border border-white bg-white/85 p-3 shadow-[0_12px_30px_-20px_rgba(56,72,130,.5)] dark:border-white/10 dark:bg-white/5">
-              <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input, pending); } }} rows={1} placeholder={messages.length ? "Ask a follow-up question…" : "Describe what you want to promote…"} className="max-h-40 w-full resize-none bg-transparent px-2 py-1.5 text-[15.5px] outline-none placeholder:text-ink/60" />
+              <textarea ref={taRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input, pending); } }} rows={1} placeholder={messages.length ? "Reply or ask a follow-up…" : "Ask anything, or describe what you want to promote…"} className="max-h-40 w-full resize-none overflow-y-auto bg-transparent px-2 py-1.5 text-[15.5px] outline-none placeholder:text-ink/60" />
               <div className="mt-2 flex items-center gap-2">
                 <button type="button" onClick={() => setPicker(true)} className="grid size-10 place-items-center rounded-full border border-white bg-white shadow-sm dark:border-white/10 dark:bg-white/10" title="Attach photos"><Plus className="size-4" /></button>
-                <button type="button" onClick={() => setInput(STARTERS[2].text)} className="flex items-center gap-2 rounded-full border border-white bg-white px-4 py-2 text-[13.5px] shadow-sm dark:border-white/10 dark:bg-white/10"><Lightbulb className="size-4" /> Smart Assist</button>
+                <button type="button" onClick={() => setInput(STARTERS[0].text)} className="flex items-center gap-2 rounded-full border border-white bg-white px-4 py-2 text-[13.5px] shadow-sm dark:border-white/10 dark:bg-white/10"><Lightbulb className="size-4" /> Smart Assist</button>
                 <span className="flex-1" />
                 <button type="button" onClick={toggleMic} className={cx("grid size-10 place-items-center rounded-full shadow-sm", listening ? "bg-red-500 text-white" : "border border-white bg-white dark:border-white/10 dark:bg-white/10")} title="Speak">{listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}</button>
                 <button type="submit" disabled={sending || (!input.trim() && !pending.length)} className="btn-blue grid size-10 place-items-center rounded-full disabled:opacity-50" title="Send"><ArrowUp className="size-4" /></button>
               </div>
             </form>
-            <p className="mt-2 text-center text-[11px] text-muted">The assistant only uses prices and offers you confirm. You approve everything before it is published.</p>
+            <p className="mt-2 text-center text-[11px] leading-snug text-muted">Mitra can make mistakes. It only uses prices and offers you confirm, and you approve everything before it is published.</p>
           </div>
         </section>
       </div>

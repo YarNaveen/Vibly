@@ -6,6 +6,7 @@ import { BigStat, GradientCard } from "@/components/glass";
 import { api, useApi, timeAgo } from "@/lib/client";
 import { useMe } from "@/components/shell";
 import { Card, cx, useToast } from "@/components/ui";
+import { AgentSpot } from "@/components/agent";
 
 type Pkg = { id: string; name: string; priceInr: number; period: string; credits: number; features: readonly string[]; popular?: boolean };
 type B = { packages: Pkg[]; actionCosts: Record<string, { credits: number; label: string }>; balance: number; plan: string; mode: string; transactions: { id: string; amount: number; reason: string; balance_after: number; created_at: string }[] };
@@ -36,9 +37,12 @@ export default function BillingPage() {
     <div className="mx-auto max-w-[1500px]">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-light-display text-[40px] leading-tight">Plans & Billing</h1>
-          <p className="mt-0.5 text-[14px] text-muted">Pick a plan for your business. Every generation shows its credit cost before you create it.</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <AgentSpot size={76} className="-my-2" />
+          <div className="min-w-0">
+            <h1 className="font-light-display text-[40px] leading-tight">Plans & Billing</h1>
+            <p className="mt-0.5 text-[14px] text-muted">Pick a plan for your business. Every generation shows its credit cost before you create it.</p>
+          </div>
         </div>
         {d.data && (
           <div className="glass flex items-center gap-1 rounded-2xl p-1.5 text-[14px]">

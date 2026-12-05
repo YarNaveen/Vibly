@@ -44,7 +44,7 @@ export function useEngines() {
 
 const KIND_LABEL: Record<EngineKind, string> = { text: "Writing AI", image: "Image model", video: "Video model", voice: "Voice model" };
 
-export function EnginePicker({ kind, className, compact }: { kind: EngineKind; className?: string; compact?: boolean }) {
+export function EnginePicker({ kind, className, compact, block }: { kind: EngineKind; className?: string; compact?: boolean; block?: boolean }) {
   const { catalogue, choose, current } = useEngines();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -61,9 +61,9 @@ export function EnginePicker({ kind, className, compact }: { kind: EngineKind; c
   return (
     <div ref={ref} className={cx("relative", className)}>
       <button type="button" onClick={() => setOpen((o) => !o)} title={`Choose the ${KIND_LABEL[kind].toLowerCase()}`}
-        className="flex max-w-full items-center gap-2 rounded-full border border-[#e4e7f1] bg-white py-1.5 pl-1.5 pr-3 text-left text-[13px] shadow-sm transition hover:border-[#b9cbf7] dark:border-white/10 dark:bg-white/5">
+        className={cx("flex max-w-full items-center gap-2 rounded-full border border-[#e4e7f1] bg-white py-1.5 pl-1.5 pr-3 text-left text-[13px] shadow-sm transition hover:border-[#b9cbf7] dark:border-white/10 dark:bg-white/5", block && "w-full")}>
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#5b8def] to-[#9b7bf3] text-white"><Cpu className="size-3.5" /></span>
-        <span className="min-w-0">
+        <span className={cx("min-w-0", block && "flex-1")}>
           {!compact && <span className="block text-[10.5px] leading-tight text-muted">{KIND_LABEL[kind]}</span>}
           <span className="block truncate leading-tight">{cur ? cur.name : "Loading…"}</span>
         </span>

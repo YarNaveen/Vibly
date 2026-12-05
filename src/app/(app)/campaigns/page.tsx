@@ -2,11 +2,12 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FolderKanban, Plus, MessageSquareText, Trash2, Megaphone, Info } from "lucide-react";
-import { BigStat, GradientCard, Mascot } from "@/components/glass";
+import { FolderKanban, Plus, MessageSquareText, Trash2, Megaphone, Info, Sparkles } from "lucide-react";
+import { BigStat, GradientCard } from "@/components/glass";
 import { useMe } from "@/components/shell";
 import { api, useApi, type Brief } from "@/lib/client";
 import { Button, Card, Field, Input, Modal, Select, StatusBadge, Textarea, Empty, Spinner, useToast } from "@/components/ui";
+import { AgentSpot } from "@/components/agent";
 
 type C = { id: string; title: string; status: string; created_at: string; asset_count: number; approved_count: number; estimated_credits: number; brief: Brief };
 type D = Brief["deliverables"][number];
@@ -46,9 +47,12 @@ function CampaignsInner() {
   return (
     <div className="mx-auto max-w-[1500px]">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-light-display text-[40px] leading-tight">Campaigns</h1>
-          <p className="mt-0.5 text-[14px] text-muted">Plan campaigns for {me.business.name || "your business"} and track every poster, video and caption your AI team makes.</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <AgentSpot size={76} className="-my-2" />
+          <div className="min-w-0">
+            <h1 className="font-light-display text-[40px] leading-tight">Campaigns</h1>
+            <p className="mt-0.5 text-[14px] text-muted">Plan campaigns for {me.business.name || "your business"} and track every poster, video and caption your AI team makes.</p>
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <Link href="/assistant" className="glass flex items-center gap-2 rounded-2xl px-4 py-2.5 text-[14px]"><MessageSquareText className="size-4" /> Plan with AI</Link>
@@ -65,8 +69,8 @@ function CampaignsInner() {
           <p className="text-[12.5px] text-white/80">{made} made so far across {cs.length} campaigns</p>
         </GradientCard>
         <Card className="relative h-[210px] p-4">
-          <span className="absolute right-4 top-4 rounded-full bg-[#151a26] px-4 py-2 text-[12.5px] text-white shadow-lg">New</span>
-          <div className="flex items-center gap-2"><Mascot size={72} still /><div className="pt-8"><p className="text-[11.5px] text-muted">New campaign</p><p className="text-[17px] leading-tight">Plan a festival or offer</p></div></div>
+          <span className="absolute right-4 top-4 rounded-full bg-[#151a26] px-3 py-1 text-[11.5px] text-white shadow-lg">New</span>
+          <div className="flex items-center gap-2"><span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#5b8def] to-[#9b7bf3] text-white shadow-[0_12px_24px_-12px_rgba(91,141,239,.8)]"><Sparkles className="size-6" /></span><div className="min-w-0 pr-14"><p className="text-[11.5px] text-muted">New campaign</p><p className="text-[17px] leading-tight">Plan a festival or offer</p></div></div>
           <p className="mt-1 text-[11.5px] text-muted">Brief · deliverables · approval</p>
           <button onClick={() => setOpen(true)} className="btn-blue mt-3 flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 text-[14px]"><Plus className="size-4" /> Create a brief</button>
         </Card>

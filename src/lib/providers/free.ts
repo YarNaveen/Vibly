@@ -63,3 +63,21 @@ export async function openaiCompatStructured<T>(opts: {
     usage: { input: json.usage?.prompt_tokens ?? 0, output: json.usage?.completion_tokens ?? 0 },
   };
 }
+
+/**
+ * Free general chat (Pollinations, no key needed): used for open questions when no paid writing
+ * model is configured, so the assistant can answer anything like a normal AI chat.
+ */
+export async function freeChat(system: string, messages: ChatTurn[]): Promise<string> {
+  const url = env.pollinationsKey ? "https://gen.pollinations.ai/v1/chat/completions" : "https://text.pollinations.ai/openai";
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(env.pollinationsKey ? { Authorization: `Bearer ${env.pollinationsKey}` } : {}) },
+    body: JSON.stringify({ model: "openai", messages: [{ role: "system", content: system }, ...messages.slice(-16)] }),
+    signal: AbortSignal.timeout(90_000),
+  });
+  const json = (await res.json().catch(() => null)) as { choices?: { message?: { content?: string } }[]; error?: { message?: string } } | null;
+  const text = json?.choices?.[0]?.message?.content?.trim();
+  if (!res.ok || !text) throw new Error(json?.error?.message || `Free AI chat failed (HTTP ${res.status})`);
+  return text;
+}

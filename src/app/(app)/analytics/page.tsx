@@ -1,10 +1,11 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Lightbulb, MessageCircle } from "lucide-react";
+import { Lightbulb, MessageCircle, Sparkles } from "lucide-react";
 import { useApi } from "@/lib/client";
-import { BigStat, GradientCard, Mascot } from "@/components/glass";
+import { BigStat, GradientCard } from "@/components/glass";
 import { Card, Spinner } from "@/components/ui";
+import { AgentSpot } from "@/components/agent";
 
 type A = { stats: Record<string, number>; daily: { day: string; type: string; c: number }[]; recommendations: string[] };
 const LABELS: Record<string, string> = { campaigns: "Campaigns", posters: "Posters", videos: "Videos", approved: "Approved designs", scheduled: "Scheduled posts", published: "Published", revisions: "Revision requests", creditsSpent: "Credits used" };
@@ -21,9 +22,12 @@ export default function AnalyticsPage() {
   const max = Math.max(1, ...per);
   return (
     <div className="mx-auto max-w-[1500px]">
-      <div className="mb-6">
-        <h1 className="font-light-display text-[40px] leading-tight">Analytics</h1>
-        <p className="mt-0.5 text-[14px] text-muted">What your AI marketing team produced, and what to do next.</p>
+      <div className="mb-6 flex items-center gap-3">
+        <AgentSpot size={76} className="-my-2" />
+        <div className="min-w-0">
+          <h1 className="font-light-display text-[40px] leading-tight">Analytics</h1>
+          <p className="mt-0.5 text-[14px] text-muted">What your AI marketing team produced, and what to do next.</p>
+        </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <GradientCard tone="ocean" title="All campaigns" href="/campaigns" deco="arc" className="h-[220px]">
@@ -39,8 +43,7 @@ export default function AnalyticsPage() {
           <p className="mt-1 text-[12.5px] text-white/80">{s.scheduled} scheduled · {s.approved} approved designs</p>
         </GradientCard>
         <Card className="relative h-[220px] p-4">
-          <span className="absolute right-4 top-4 rounded-full bg-[#151a26] px-4 py-2 text-[12.5px] text-white shadow-lg">Ask in Chat</span>
-          <div className="flex items-center gap-2"><Mascot size={76} still /><div className="pt-8"><p className="text-[11.5px] text-muted">Smart Assist</p><p className="text-[17px] leading-tight">Ask AI how to grow</p></div></div>
+          <div className="flex items-center gap-2"><span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#5b8def] to-[#9b7bf3] text-white shadow-[0_12px_24px_-12px_rgba(91,141,239,.8)]"><Sparkles className="size-6" /></span><div><p className="text-[11.5px] text-muted">Smart Assist</p><p className="text-[17px] leading-tight">Ask AI how to grow</p></div></div>
           <form onSubmit={(e) => { e.preventDefault(); router.push(`/assistant?q=${encodeURIComponent(q || "How can I get more customers this month?")}`); }} className="mt-3 flex items-center gap-2 rounded-2xl border border-white bg-white/85 px-4 py-2.5 shadow-sm dark:border-white/10 dark:bg-white/5">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about your marketing…" className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none placeholder:text-muted" />
             <button type="submit" aria-label="Ask"><MessageCircle className="size-4" /></button>

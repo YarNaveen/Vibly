@@ -71,7 +71,7 @@ export default function RobotSprite({ expression = "neutral", talking = false, w
     let hl: V = { x: 0, y: 0, r: 0 }, hr: V = { x: 0, y: 0, r: 0 };
     let open = 1, nextBlink = performance.now() + 2500, blinkUntil = 0;
     let look = { x: 0, y: 0 }, nextLook = 0;
-    let raf = 0;
+    let raf = 0, faceTick = false;
     const t0 = performance.now();
 
     const frame = (now: number) => {
@@ -117,7 +117,8 @@ export default function RobotSprite({ expression = "neutral", talking = false, w
       else if (now > nextLook) { look = { x: (Math.random() - 0.5) * 1.4, y: (Math.random() - 0.5) * 0.8 }; nextLook = now + 1200 + Math.random() * 2200; }
       cur.lx = lerp(cur.lx, look.x, 0.15); cur.ly = lerp(cur.ly, look.y, 0.15);
       const talk = p.talking ? (Math.sin(t * 15) * 0.5 + 0.5) * (0.55 + Math.sin(t * 4.3) * 0.35) : 0;
-      drawFace(ctx, { expression: ex, open, lookX: cur.lx, lookY: cur.ly, talk, t });
+      // The face canvas is the costly part: 30 fps is plenty for blinks and expressions.
+      if ((faceTick = !faceTick)) drawFace(ctx, { expression: ex, open, lookX: cur.lx, lookY: cur.ly, talk, t });
 
       const c = BULB_COLOR[ex];
       bulb.current!.style.background = `radial-gradient(circle, ${c} 0%, ${c}88 35%, transparent 70%)`;

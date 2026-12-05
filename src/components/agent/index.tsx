@@ -277,9 +277,18 @@ export function AgentProvider({ me, children }: { me: Me; children: ReactNode })
   useEffect(() => {
     let last = "";
     const find = () => {
-      const el = document.querySelector("[data-agent-home]");
-      const r = el?.getBoundingClientRect();
-      const box = r && r.width > 0 && r.height > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+      // A page may offer several spots (e.g. a big hero spot and a small one by the title):
+      // Mitra sits in the largest one that is shown.
+      // Spots scrolled out of view (or hidden inside a scrolled panel) only count when no spot is visible.
+      let box: Box | null = null as Box | null, seen = false;
+      for (const el of document.querySelectorAll("[data-agent-home]")) {
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        const vis = shownFraction(el, r) > 0.5;
+        if (seen && !vis) continue;
+        if ((vis && !seen) || !box || r.width * r.height > box.w * box.h) box = { x: r.left, y: r.top, w: r.width, h: r.height };
+        seen ||= vis;
+      }
       const key = box ? `${Math.round(box.x)},${Math.round(box.y)},${Math.round(box.w)},${Math.round(box.h)}` : "";
       if (key !== last) { last = key; setHome(box); }
     };
@@ -293,7 +302,9 @@ export function AgentProvider({ me, children }: { me: Me; children: ReactNode })
   /* ----- placement ----- */
   const step = tour?.steps[tour.i];
   // Mitra keeps the same size everywhere on a page: the size of its home spot (or the dock size).
-  const scale = home ? Math.min(home.h / BASE_H, home.w / BASE_W) : DOCK / BASE_H;
+  // While touring it never drops below a readable size (small title spots grow a little on tours).
+  const homeScale = home ? Math.min(home.h / BASE_H, home.w / BASE_W) : DOCK / BASE_H;
+  const scale = tour ? Math.max(homeScale, 0.5) : homeScale;
   const pos = useMemo(() => {
     const { w, h } = view;
     const RW = BASE_W * scale, RH = BASE_H * scale;
@@ -345,7 +356,6 @@ export function AgentProvider({ me, children }: { me: Me; children: ReactNode })
           <span className={cx("absolute left-0 top-0 origin-top-left", glide && "transition-transform duration-700 ease-[cubic-bezier(.45,.05,.2,1.1)]")} style={{ width: BASE_W, height: BASE_H, transform: `scale(${pos.s})` }}>
             <Robot expression={expression} talking={talking} wave={!!step?.wave && !moving} moving={moving} follow={!tour} className="size-full" />
           </span>
-          {!tour && suggestions.length > 0 && <span className="absolute right-[12%] top-[6%] grid size-6 place-items-center rounded-full bg-[#ff5d7a] text-[11px] font-medium text-white shadow-lg ring-2 ring-white">{suggestions.length}</span>}
         </button>
 
         {/* Tour card */}
@@ -468,4 +478,21 @@ export function AgentHero({ tour, title, subtitle, steps, tips, children, classN
       </div>
     </div>
   );
+}
+
+/** The spot by a page title where Mitra lives on pages without a hero banner. */
+/** Share of an element's box that is actually on screen (inside the window and its scrolling parents). */
+function shownFraction(el: Element, r: DOMRect) {
+  let l = Math.max(r.left, 0), t = Math.max(r.top, 0), rt = Math.min(r.right, window.innerWidth), b = Math.min(r.bottom, window.innerHeight);
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if (o === "visible") continue;
+    const q = p.getBoundingClientRect();
+    l = Math.max(l, q.left); t = Math.max(t, q.top); rt = Math.min(rt, q.right); b = Math.min(b, q.bottom);
+  }
+  return Math.max(0, rt - l) * Math.max(0, b - t) / (r.width * r.height);
+}
+
+export function AgentSpot({ size = 72, className }: { size?: number; className?: string }) {
+  return <div data-agent-home aria-hidden className={cx("shrink-0", className)} style={{ width: size, height: size }} />;
 }

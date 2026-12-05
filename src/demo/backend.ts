@@ -5,6 +5,7 @@
  * Loaded only when NEXT_PUBLIC_STATIC_DEMO=1, so the real app never ships this code.
  */
 import fixtures from "./fixtures.json";
+import { ENGINES } from "@/lib/engines";
 
 type Opts = { method?: string; body?: unknown; form?: FormData };
 type Asset = Record<string, unknown> & { id: string; kind: string; url: string; created_at: string };
@@ -62,6 +63,34 @@ function assetsFor(s: State, query: string) {
   return { assets: list };
 }
 
+/** Messages that start the campaign planner (it answers from the recorded demo conversation). */
+const CAMPAIGN_INTENT = /\b(campaign|promot\w*|poster|flyer|video ad|advert\w*|reel|my (business|shop|store|products?))\b/i;
+const SYSTEM = "You are Mitra, the AI assistant inside NFC Marketing Mitra, a marketing app for small businesses in India. Answer any question helpfully and accurately, like ChatGPT or Claude: general knowledge, writing, coding, maths, translation, ideas. Use Markdown (short headings, lists, bold, tables, code blocks) when it helps. Be concise and friendly. If asked about marketing, give practical, specific advice.";
+const histories = new Map<string, { role: string; content: string }[]>();
+
+/** Free, keyless chat model (Pollinations, OpenAI-compatible) called straight from the browser. */
+async function freeChat(convId: string, text: string): Promise<string | null> {
+  const h = histories.get(convId) || [];
+  h.push({ role: "user", content: text });
+  try {
+    const r = await fetch("https://text.pollinations.ai/openai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "openai", messages: [{ role: "system", content: SYSTEM }, ...h.slice(-16)] }),
+    });
+    if (!r.ok) throw new Error(String(r.status));
+    const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
+    const reply = j.choices?.[0]?.message?.content?.trim();
+    if (!reply) throw new Error("empty");
+    h.push({ role: "assistant", content: reply });
+    histories.set(convId, h);
+    return reply;
+  } catch {
+    h.pop();
+    return null;
+  }
+}
+
 export async function demoApi<T>(path: string, opts: Opts = {}): Promise<T> {
   const method = (opts.method || (opts.body || opts.form ? "POST" : "GET")).toUpperCase();
   const [p, query = ""] = path.split("?");
@@ -87,6 +116,12 @@ export async function demoApi<T>(path: string, opts: Opts = {}): Promise<T> {
       st.jobs = Object.values(s.jobs).filter((j) => j.type === "studio").reverse();
       return st as T;
     }
+    if (p === "/api/engines") {
+      // Names and descriptions come from the current catalogue, not the recording.
+      const cat = clone(F.get["/api/engines"]) as { engines: { id: string }[] };
+      cat.engines = cat.engines.map((e) => ({ ...e, ...(ENGINES.find((x) => x.id === e.id) || {}) }));
+      return cat as T;
+    }
     if (F.get[path] !== undefined) return out(F.get[path]);
     if (F.get[p] !== undefined) return out(F.get[p]);
     if (p.startsWith("/api/campaigns/")) return out(Object.entries(F.get).find(([k]) => k.startsWith("/api/campaigns/"))?.[1] ?? {});
@@ -110,6 +145,12 @@ export async function demoApi<T>(path: string, opts: Opts = {}): Promise<T> {
   if (p === "/api/calendar/plan") return out(F.post.calendarPlan);
   if (p === "/api/campaigns" && method === "POST") return out(F.post.campaign);
   if (p === "/api/assistant/chat") {
+    const text = String(b.message || "");
+    const convId = typeof b.conversationId === "string" ? b.conversationId : uid("conv_");
+    if (!CAMPAIGN_INTENT.test(text)) {
+      const reply = await freeChat(convId, text);
+      if (reply) return { conversationId: convId, message: { id: uid("msg_"), role: "assistant", content: reply, created_at: now(), meta: {} } } as T;
+    }
     s.chats++;
     save(s);
     const r = clone((s.chats % 2 ? F.post.chat : F.post.chat2) as { conversationId: string; message: { id: string; created_at: string } });

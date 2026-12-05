@@ -28,7 +28,7 @@ export const ENGINES: Engine[] = [
   { id: "gemini-pro", kind: "text", provider: "gemini", name: "Gemini Pro", maker: "Google", free: false, needs: "GEMINI_API_KEY", blurb: "Google's strongest reasoning model for detailed plans (paid Gemini tier)." },
   { id: "groq", kind: "text", provider: "groq", name: "GPT-OSS 120B on Groq", maker: "OpenAI · Groq", badge: "Free", free: true, needs: "GROQ_API_KEY", blurb: "Open model on Groq's very fast free tier. Good for quick drafts." },
   { id: "openrouter-free", kind: "text", provider: "openrouter", name: "OpenRouter free models", maker: "OpenRouter", badge: "Free", free: true, needs: "OPENROUTER_API_KEY", blurb: "Routes to the best free model available on OpenRouter right now." },
-  { id: "demo-text", kind: "text", provider: "demo", name: "Built-in templates", maker: "NFC Marketing Mitra", free: true, blurb: "Works offline with ready-made marketing templates. No AI key needed." },
+  { id: "demo-text", kind: "text", provider: "demo", name: "Free AI (no key)", maker: "Pollinations + built-in planner", badge: "Free", free: true, blurb: "Free AI chat for any question, with the built-in campaign planner. No key needed." },
 
   /* ------------------------------ Images ------------------------------- */
   { id: "kie-image", kind: "image", provider: "kie", name: "Z-Image (kie.ai)", maker: "kie.ai", free: false, needs: "KIE_API_KEY", blurb: "Low-cost, high-quality backgrounds and scenes." },

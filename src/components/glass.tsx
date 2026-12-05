@@ -71,10 +71,10 @@ export function BigStat({ value, label, className }: { value: ReactNode; label?:
 /** Glass row inside a gradient card: number, label, sub-label and a progress bar. */
 export function GlassRow({ n, label, sub, pct, color }: { n: number; label: string; sub: string; pct: number; color: string }) {
   return (
-    <div className="g-row flex items-center gap-3 rounded-2xl px-3.5 py-2.5">
+    <div className="g-row flex items-center gap-3 rounded-2xl px-3.5 py-2.5 [@media(max-height:760px)]:py-1.5">
       <span className="h-7 w-[3px] rounded-full" style={{ background: color }} />
       <span className="font-light-display w-8 text-[24px] leading-none">{n}</span>
-      <span className="min-w-0 flex-1"><span className="block text-[13.5px] leading-tight">{label}</span><span className="block truncate text-[11px] text-white/70">{sub}</span></span>
+      <span className="min-w-0 flex-1"><span className="block text-[13.5px] leading-tight">{label}</span><span className="block truncate text-[11px] text-white/70 [@media(max-height:680px)]:hidden">{sub}</span></span>
       <span className="h-1 w-16 overflow-hidden rounded-full bg-white/25"><span className="block h-full rounded-full" style={{ width: `${Math.max(4, Math.min(100, pct))}%`, background: color }} /></span>
     </div>
   );

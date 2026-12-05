@@ -55,7 +55,7 @@ export default function ExplorePage() {
         <Link href="/create/video"><Button variant="secondary" icon={<Play className="size-4" />}>Make a video</Button></Link>
       </AgentHero>
 
-      <div className="glass sticky top-0 z-10 mb-4 rounded-[24px] px-4 py-3">
+      <div className="glass sticky top-0 z-10 mb-4 rounded-[24px] !bg-white/90 px-4 py-3 backdrop-blur-xl dark:!bg-[#141a2b]/90">
         <div data-tour="explore-filters" className="flex flex-wrap items-center gap-2">
           <div className="flex rounded-2xl bg-[#eef1f8] p-1 dark:bg-white/5">
             {(["all", "video", "image"] as const).map((m) => (

@@ -74,9 +74,11 @@ export function Spinner({ className }: { className?: string }) {
 export function PageHeader({ title, subtitle, actions, icon }: { title: string; subtitle?: string; actions?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="page-in mb-7 mt-1 flex flex-wrap items-start justify-between gap-4">
-      <div className="flex items-center gap-4">
+      <div className="flex min-w-0 items-center gap-3">
         {icon && <div className="hidden">{icon}</div>}
-        <div>
+        {/* Mitra (the one AI agent) lives here on pages without a hero banner. */}
+        <div data-agent-home aria-hidden className="-my-2 size-[76px] shrink-0" />
+        <div className="min-w-0">
           <h1 className="font-light-display text-[34px] leading-tight md:text-[40px]">{title}</h1>
           {subtitle && <p className="mt-1 text-[14px] text-muted">{subtitle}</p>}
         </div>

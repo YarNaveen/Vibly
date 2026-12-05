@@ -6,6 +6,7 @@ import { api, download, uploadFile, useApi, type AssetView } from "@/lib/client"
 import { AssetThumb } from "@/components/assets";
 import { Badge, Card, Empty, Spinner, StatusBadge, cx, useToast } from "@/components/ui";
 import { useMe } from "@/components/shell";
+import { AgentSpot } from "@/components/agent";
 
 const FILTERS = [
   { id: "all", label: "All", kinds: [] as string[] },
@@ -56,9 +57,12 @@ export default function LibraryPage() {
   return (
     <div className="mx-auto max-w-[1500px]">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-light-display text-[40px] leading-tight">Library</h1>
-          <p className="mt-0.5 text-[14px] text-muted">Review, download and share the posters, videos and images your AI team made.</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <AgentSpot size={76} className="-my-2" />
+          <div className="min-w-0">
+            <h1 className="font-light-display text-[40px] leading-tight">Library</h1>
+            <p className="mt-0.5 text-[14px] text-muted">Review, download and share the posters, videos and images your AI team made.</p>
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <button onClick={() => void list.reload()} className="glass grid size-11 place-items-center rounded-2xl" title="Refresh"><RefreshCw className={cx("size-4", list.loading && "animate-spin")} /></button>

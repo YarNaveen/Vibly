@@ -182,10 +182,11 @@ function VideoStudio() {
       <div className="grid gap-5 xl:grid-cols-[370px_minmax(0,1fr)_330px]">
         {/* 1. Brief */}
         <Card data-tour="video-brief" className="h-fit space-y-3 p-5">
-          <div data-tour="video-models" className="flex flex-wrap gap-2 rounded-2xl bg-[#f5f7fc] p-2 dark:bg-white/5">
-            <EnginePicker kind="text" compact />
-            <EnginePicker kind="video" compact />
-            <EnginePicker kind="voice" compact />
+          <div data-tour="video-models" className="grid gap-1.5 rounded-2xl bg-[#f5f7fc] p-2 dark:bg-white/5">
+            <p className="px-1.5 pt-0.5 text-[11.5px] text-muted">AI models</p>
+            <EnginePicker kind="text" block />
+            <EnginePicker kind="video" block />
+            <EnginePicker kind="voice" block />
           </div>
           <StepTitle n={1} title="Brief" hint="What is this video about?" />
           <div className="flex flex-wrap gap-1.5">
