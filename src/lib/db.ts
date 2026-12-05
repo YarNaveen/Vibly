@@ -87,6 +87,30 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   id TEXT PRIMARY KEY, user_id TEXT, actor TEXT NOT NULL, action TEXT NOT NULL, target TEXT, data TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS leads (
+  id TEXT PRIMARY KEY, created_by TEXT NOT NULL, search TEXT NOT NULL DEFAULT '', place_id TEXT, name TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT '', industry TEXT NOT NULL DEFAULT 'general', address TEXT NOT NULL DEFAULT '', area TEXT NOT NULL DEFAULT '',
+  phone TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', website TEXT NOT NULL DEFAULT '', maps_url TEXT NOT NULL DEFAULT '',
+  rating REAL, reviews INTEGER, socials TEXT NOT NULL DEFAULT '{}', gaps TEXT NOT NULL DEFAULT '[]', score INTEGER NOT NULL DEFAULT 0,
+  pitch TEXT NOT NULL DEFAULT '{}', status TEXT NOT NULL DEFAULT 'new', token TEXT NOT NULL, demo INTEGER NOT NULL DEFAULT 0, business_id TEXT, notes TEXT NOT NULL DEFAULT '',
+  last_contact_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS lead_messages (
+  id TEXT PRIMARY KEY, lead_id TEXT NOT NULL, direction TEXT NOT NULL, channel TEXT NOT NULL DEFAULT 'email',
+  subject TEXT NOT NULL DEFAULT '', body TEXT NOT NULL, status TEXT NOT NULL, intent TEXT, needs_human INTEGER NOT NULL DEFAULT 0,
+  author TEXT NOT NULL DEFAULT 'ai', external_id TEXT, error TEXT, created_at TEXT NOT NULL, sent_at TEXT
+);
+CREATE TABLE IF NOT EXISTS outreach_suppressions (
+  email TEXT PRIMARY KEY, reason TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS websites (
+  id TEXT PRIMARY KEY, business_id TEXT NOT NULL UNIQUE, slug TEXT NOT NULL UNIQUE, theme TEXT NOT NULL DEFAULT 'classic',
+  content TEXT NOT NULL DEFAULT '{}', status TEXT NOT NULL DEFAULT 'draft', published_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_leads_place ON leads(place_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_leads_token ON leads(token);
+CREATE INDEX IF NOT EXISTS idx_leads_status ON leads(status, updated_at);
+CREATE INDEX IF NOT EXISTS idx_lead_messages ON lead_messages(lead_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_business_user ON businesses(user_id);
 CREATE INDEX IF NOT EXISTS idx_assets_business ON assets(business_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_jobs_business ON generation_jobs(business_id, created_at);

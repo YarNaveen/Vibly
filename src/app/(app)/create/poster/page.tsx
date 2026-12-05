@@ -7,7 +7,18 @@ import { api, uploadFile, waitForJob, download, type AssetView, type Brief, type
 import { useMe } from "@/components/shell";
 import { PosterCanvas, TEMPLATES, FORMATS, FONT_OPTIONS, exportPoster, templateById, type FormatId, type PosterData } from "@/components/poster/engine";
 import { AssetPicker } from "@/components/assets";
-import { Button, Card, Field, Input, Select, Textarea, Badge, Spinner, cx, useToast, PageHeader } from "@/components/ui";
+import { Button, Card, Field, Input, Select, Textarea, Badge, Spinner, cx, useToast } from "@/components/ui";
+import { IdeaChip, StepTitle } from "@/components/glass";
+import { AgentHero } from "@/components/agent";
+import { EnginePicker } from "@/components/engine-picker";
+
+const POSTER_IDEAS = [
+  { emoji: "🪔", label: "Festival offer", goal: "Festive season offer", style: "festive, rich colours, warm lights" },
+  { emoji: "🏷️", label: "Flash sale", goal: "Weekend flash sale", style: "bold, high contrast, urgent" },
+  { emoji: "✨", label: "New launch", goal: "New collection launch", style: "premium, elegant, minimal" },
+  { emoji: "🎉", label: "Grand opening", goal: "Grand opening of our new store", style: "celebratory, bright" },
+  { emoji: "💬", label: "Testimonial", goal: "Happy customer review", style: "clean, trustworthy" },
+];
 
 type Variant = { headline: string; subheadline: string; offer: string; cta: string; caption: string; hashtags: string[]; image_prompt: string; qc: { ok: boolean; issues: string[] } };
 const INDUSTRY_TEMPLATE: Record<string, string> = { jewellery: "luxe", restaurant: "splash", fashion: "bold", real_estate: "estate", gym: "bold", salon: "minimal", general: "minimal" };
@@ -171,27 +182,32 @@ function PosterStudio() {
   const fitTemplates = useMemo(() => [...TEMPLATES].sort((a, c) => Number(c.industries.includes(b.industry)) - Number(a.industries.includes(b.industry))), [b.industry]);
 
   return (
-    <div className="mx-auto max-w-[1400px]">
-      <PageHeader title="Poster Designer" subtitle={campaignId ? "Designing for a campaign" : "Campaign, offer and festival posters in every size"} icon={<Palette className="size-5 text-rose-500" />}
-        actions={<>
+    <div className="mx-auto max-w-[1440px]">
+      <AgentHero tour="poster-hero" title="Poster Designer" subtitle={campaignId ? "Designing a poster for your campaign" : "Offer, festival and launch posters in every social size, in your brand style"}
+        steps={["Write or generate copy", "Add photo & background", "Pick a template & save"]}
+        tips={["Keep the headline under 6 words. People read posters in about 2 seconds.", "Use ‘Save all sizes’ to get Instagram post, portrait, story and landscape versions in one click.", "The quality check compares prices and offers with your brief, so mistakes never go out.", "Upload your logo in Brand Studio once. I add it to every poster automatically."]}>
+        <div data-tour="poster-models" className="flex flex-wrap gap-2"><EnginePicker kind="text" /><EnginePicker kind="image" /></div>
+        <div data-tour="poster-actions" className="flex flex-wrap gap-2">
           <Button variant="secondary" icon={<ShieldCheck className="size-4" />} onClick={() => void runQc()}>Quality check</Button>
           <Button variant="secondary" icon={<Download className="size-4" />} loading={busy === "download"} onClick={() => void downloadNow("png")}>PNG</Button>
           <Button variant="secondary" onClick={() => void downloadNow("jpeg")}>JPG</Button>
           <Button variant="secondary" icon={<Layers className="size-4" />} loading={busy === "all"} onClick={() => void saveAllFormats()}>Save all sizes</Button>
           <Button icon={<Save className="size-4" />} loading={busy === "save"} onClick={() => void save()}>Save poster</Button>
-        </>} />
+        </div>
+      </AgentHero>
 
       <div className="grid gap-5 xl:grid-cols-[400px_1fr]">
         {/* Controls */}
         <Card className="h-fit p-4">
-          <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-panel-2 p-1">
-            {(["content", "design"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={cx("rounded-lg py-1.5 text-sm capitalize", tab === t ? "bg-panel font-medium shadow-sm" : "text-muted")}>{t === "content" ? "Content" : "Design & brand"}</button>)}
+          <div data-tour="poster-tabs" className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-[#eef1f8] p-1 dark:bg-white/5">
+            {(["content", "design"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={cx("rounded-xl py-2 text-sm capitalize transition", tab === t ? "bg-white font-medium text-[#3d63c9] shadow-sm dark:bg-white/15 dark:text-white" : "text-muted hover:text-ink")}>{t === "content" ? "Content" : "Design & brand"}</button>)}
           </div>
 
           {tab === "content" ? (
             <div className="space-y-4">
-              <div className="rounded-xl border border-line p-3">
-                <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4 text-brand" /> AI copywriter</p>
+              <div data-tour="poster-copy" className="rounded-2xl border border-[#e3e9fb] bg-gradient-to-b from-[#f5f8ff] to-white p-3.5 dark:border-white/10 dark:from-white/5 dark:to-transparent">
+                <StepTitle n={1} title="AI copywriter" hint="I write the headline, offer line and caption" right={<Sparkles className="size-4 text-[#5b8def]" />} />
+                <div className="mb-2 flex flex-wrap gap-1.5">{POSTER_IDEAS.map((i) => <IdeaChip key={i.label} emoji={i.emoji} label={i.label} active={brief.goal === i.goal} onClick={() => setBrief({ ...brief, goal: i.goal, style: i.style })} />)}</div>
                 <div className="space-y-2">
                   <Input placeholder="Goal (e.g. Bridal collection launch)" value={brief.goal} onChange={(e) => setBrief({ ...brief, goal: e.target.value })} />
                   <Input placeholder="Product / service" value={brief.product} onChange={(e) => setBrief({ ...brief, product: e.target.value })} />
@@ -215,6 +231,7 @@ function PosterStudio() {
                 )}
               </div>
 
+              <StepTitle n={2} title="Poster text" hint="Edit anything. The poster updates live" />
               <Field label="Headline"><Input value={data.headline} onChange={(e) => set("headline", e.target.value)} /></Field>
               <Field label="Sub-headline"><Input value={data.subheadline} onChange={(e) => set("subheadline", e.target.value)} /></Field>
               <div className="grid grid-cols-2 gap-2">
@@ -227,12 +244,13 @@ function PosterStudio() {
               </div>
               <Field label="Contact / location line"><Input value={data.contact} onChange={(e) => set("contact", e.target.value)} /></Field>
 
-              <div className="grid grid-cols-2 gap-2">
-                <button onClick={() => setPicker("product")} className="relative flex h-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border border-dashed border-line text-xs text-muted hover:border-brand">
+              <StepTitle n={3} title="Photo & background" hint="Your real product, on a beautiful scene" />
+              <div data-tour="poster-media" className="grid grid-cols-2 gap-2">
+                <button onClick={() => setPicker("product")} className="relative flex h-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border border-dashed border-[#cfd8ee] bg-[#f8faff] text-xs text-muted transition hover:border-[#5b8def] hover:text-[#3d63c9] dark:border-white/10 dark:bg-white/5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {data.productUrl ? <img src={data.productUrl} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <><ImagePlus className="size-5" /> Product photo</>}
                 </button>
-                <button onClick={() => setPicker("background")} className="relative flex h-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border border-dashed border-line text-xs text-muted hover:border-brand">
+                <button onClick={() => setPicker("background")} className="relative flex h-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border border-dashed border-[#cfd8ee] bg-[#f8faff] text-xs text-muted transition hover:border-[#5b8def] hover:text-[#3d63c9] dark:border-white/10 dark:bg-white/5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {data.backgroundUrl ? <img src={data.backgroundUrl} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <><ImagePlus className="size-5" /> Background</>}
                 </button>
@@ -254,7 +272,7 @@ function PosterStudio() {
               <Field label="Format">
                 <div className="grid grid-cols-2 gap-2">
                   {(Object.keys(FORMATS) as FormatId[]).map((f) => (
-                    <button key={f} onClick={() => setFormat(f)} className={cx("rounded-xl border px-3 py-2 text-left text-xs", f === format ? "border-brand bg-pink-50 dark:bg-pink-500/10" : "border-line hover:bg-panel-2")}>
+                    <button key={f} onClick={() => setFormat(f)} className={cx("rounded-xl border px-3 py-2 text-left text-xs", f === format ? "border-ink bg-bg" : "border-line hover:bg-panel-2")}>
                       <span className="block text-sm font-semibold">{f}</span>{FORMATS[f].label}
                     </button>
                   ))}
@@ -284,7 +302,7 @@ function PosterStudio() {
 
         {/* Preview */}
         <div className="min-w-0">
-          <Card className="p-5">
+          <Card data-tour="poster-canvas" className="p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2"><Badge tone="violet">{templateById(template).name}</Badge><Badge>{FORMATS[format].w}×{FORMATS[format].h}</Badge></div>
               {qc && (qc.ok ? <Badge tone="green"><ShieldCheck className="size-3" /> Quality check passed</Badge> : <Badge tone="amber"><AlertTriangle className="size-3" /> {qc.issues.length} issue(s)</Badge>)}
@@ -295,9 +313,10 @@ function PosterStudio() {
             </div>
             {qc && !qc.ok && <ul className="mt-4 space-y-1 rounded-xl bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">{qc.issues.map((i) => <li key={i}>• {i}</li>)}</ul>}
           </Card>
-          <div className="mt-4 grid grid-cols-4 gap-3 md:grid-cols-8">
+          <p className="mb-2 mt-5 flex items-center gap-2 text-[13px]"><Palette className="size-4 text-[#8e6fee]" />Templates <span className="text-muted">· best for your industry first</span></p>
+          <div data-tour="poster-templates" className="grid grid-cols-4 gap-3 md:grid-cols-8">
             {fitTemplates.map((t) => (
-              <button key={t.id} onClick={() => setTemplate(t.id)} className={cx("overflow-hidden rounded-xl border-2 bg-panel p-1 text-left", template === t.id ? "border-brand" : "border-transparent hover:border-line")} title={t.description}>
+              <button key={t.id} onClick={() => setTemplate(t.id)} className={cx("overflow-hidden rounded-2xl border-2 bg-white p-1 text-left shadow-sm transition hover:-translate-y-0.5 dark:bg-white/5", template === t.id ? "border-[#5b8def] ring-4 ring-[#5b8def]/15" : "border-transparent hover:border-[#cfd8ee]")} title={t.description}>
                 <div className="pointer-events-none"><PosterCanvas template={t.id} format="1:1" data={data} /></div>
                 <p className="truncate px-1 pt-1 text-[11px] font-medium">{t.name}</p>
               </button>

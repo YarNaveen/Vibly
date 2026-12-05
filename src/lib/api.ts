@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { businessForUser, userFromRequest, type Business, type User } from "./auth";
+import { choicesFromRequest, withEngines } from "./engine-context";
 
 export class HttpError extends Error {
   constructor(public status: number, message: string, public data?: unknown) {
@@ -30,7 +31,7 @@ export function authed(fn: (ctx: Ctx) => Promise<Response | unknown> | Response 
       if (opts.admin && user.role !== "admin") throw new HttpError(403, "Admin access required");
       const business = businessForUser(user.id);
       const params = context?.params ? await context.params : {};
-      const res = await fn({ user, business, req, params });
+      const res = await withEngines(choicesFromRequest(req), () => fn({ user, business, req, params }));
       return res instanceof Response ? res : NextResponse.json(res ?? { ok: true });
     } catch (e) {
       return handleError(e);

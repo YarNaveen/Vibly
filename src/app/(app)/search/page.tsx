@@ -1,13 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { useApi, type AssetView } from "@/lib/client";
 import { AssetThumb } from "@/components/assets";
 import { Card, StatusBadge } from "@/components/ui";
 
-export default function SearchPage() {
-  const [q, setQ] = useState("");
+function SearchInner() {
+  const params = useSearchParams();
+  const [q, setQ] = useState(params.get("q") || "");
   const r = useApi<{ campaigns: { id: string; title: string; status: string }[]; assets: AssetView[]; conversations: { id: string; title: string }[] }>(q.trim().length > 1 ? `/api/search?q=${encodeURIComponent(q)}` : null);
   return (
     <div className="mx-auto max-w-4xl">
@@ -24,4 +26,8 @@ export default function SearchPage() {
       )}
     </div>
   );
+}
+
+export default function SearchPage() {
+  return <Suspense><SearchInner /></Suspense>;
 }

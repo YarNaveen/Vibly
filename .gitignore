@@ -43,3 +43,8 @@ next-env.d.ts
 
 # app data (SQLite database, uploaded/generated media, session secret)
 /data
+
+# Static web preview builds
+/.pages-build
+/out-pages
+/.next-share

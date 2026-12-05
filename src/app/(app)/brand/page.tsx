@@ -78,7 +78,7 @@ export default function BrandPage() {
             <Field label="Brand tone"><Select value={p.tone} onChange={(e) => set("tone", e.target.value)}>{["friendly", "luxury & premium", "traditional", "energetic", "professional", "playful"].map((t) => <option key={t}>{t}</option>)}</Select></Field>
             <Field label="Social platforms" className="md:col-span-2">
               <div className="flex flex-wrap gap-2">{PLATFORMS.map((pl) => (
-                <button key={pl} onClick={() => set("platforms", p.platforms.includes(pl) ? p.platforms.filter((x) => x !== pl) : [...p.platforms, pl])} className={`rounded-full border px-3 py-1 text-sm ${p.platforms.includes(pl) ? "border-brand bg-pink-50 text-brand dark:bg-pink-500/10" : "border-line text-muted"}`}>{pl}</button>
+                <button key={pl} onClick={() => set("platforms", p.platforms.includes(pl) ? p.platforms.filter((x) => x !== pl) : [...p.platforms, pl])} className={`rounded-full border px-3 py-1 text-sm ${p.platforms.includes(pl) ? "border-[#232825] bg-[#232825] text-white dark:border-white dark:bg-white dark:text-[#232825]" : "border-line text-muted hover:border-ink/30"}`}>{pl}</button>
               ))}</div>
             </Field>
           </Card>

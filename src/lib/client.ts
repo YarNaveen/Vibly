@@ -8,10 +8,28 @@ export class ApiError extends Error {
   }
 }
 
+/** AI engine choices (writing, images, video, voice) saved in this browser and sent with every request. */
+export const ENGINE_PREFS_KEY = "ai:engines";
+function engineHeader(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  const v = localStorage.getItem(ENGINE_PREFS_KEY);
+  return v ? { "x-ai-engines": v } : {};
+}
+
 export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
+  if (process.env.NEXT_PUBLIC_STATIC_DEMO === "1") {
+    // Static web preview (GitHub Pages): no server, so an in-browser demo backend answers.
+    const { demoApi, DemoError } = await import("@/demo/backend");
+    try {
+      return await demoApi<T>(path, opts);
+    } catch (e) {
+      if (e instanceof DemoError) throw new ApiError(e.status, e.message);
+      throw e;
+    }
+  }
   const res = await fetch(path, {
     method: opts.method || (opts.body || opts.form ? "POST" : "GET"),
-    headers: opts.form ? undefined : opts.body ? { "Content-Type": "application/json" } : undefined,
+    headers: { ...engineHeader(), ...(opts.form ? {} : opts.body ? { "Content-Type": "application/json" } : {}) },
     body: opts.form ?? (opts.body ? JSON.stringify(opts.body) : undefined),
   });
   const json = await res.json().catch(() => ({}));

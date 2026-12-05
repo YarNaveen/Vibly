@@ -5,7 +5,7 @@ import { api, uploadFile, type AssetView } from "@/lib/client";
 import { Button, Modal, Spinner, cx, useToast } from "./ui";
 
 export function AssetThumb({ asset, className }: { asset: Pick<AssetView, "url" | "mime" | "title">; className?: string }) {
-  if (asset.mime.startsWith("video/")) return <video src={asset.url} className={cx("h-full w-full object-cover", className)} muted playsInline loop onMouseEnter={(e) => e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => e.currentTarget.pause()} />;
+  if (asset.mime.startsWith("video/")) return <video src={`${asset.url}#t=0.5`} preload="metadata" className={cx("h-full w-full object-cover", className)} muted playsInline loop onMouseEnter={(e) => e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => e.currentTarget.pause()} />;
   if (asset.mime.startsWith("audio/")) return <div className={cx("grid h-full w-full place-items-center bg-panel-2", className)}><Music className="size-8 text-muted" /></div>;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={asset.url} alt={asset.title} className={cx("h-full w-full object-cover", className)} />;

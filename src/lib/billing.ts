@@ -52,6 +52,18 @@ export function charge(userId: string, action: ActionKey, ref: string | null, mu
   });
 }
 
+/** Charge an arbitrary amount (used by AI Studio, where cost depends on model and settings). */
+export function chargeCredits(userId: string, amount: number, label: string, ref: string | null): number {
+  return tx(() => {
+    const cur = balance(userId);
+    if (cur < amount) throw new HttpError(402, `Not enough credits: ${label} needs ${amount}, you have ${cur}.`, { needed: amount, balance: cur });
+    const next = cur - amount;
+    run("UPDATE users SET credits = ? WHERE id = ?", next, userId);
+    insert("credit_transactions", { id: uid("ct_"), user_id: userId, amount: -amount, reason: label, ref, balance_after: next, created_at: now() });
+    return amount;
+  });
+}
+
 export function grant(userId: string, amount: number, reason: string, ref: string | null = null) {
   return tx(() => {
     const next = balance(userId) + amount;

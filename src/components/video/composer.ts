@@ -123,7 +123,15 @@ export class VideoComposer {
     const fps = 30;
     const stream = this.canvas.captureStream(fps);
     const audioDest = this.startAudio(true);
-    if (audioDest) for (const tr of audioDest.stream.getAudioTracks()) stream.addTrack(tr);
+    // A suspended AudioContext feeds the recorder no audio samples, and the MP4 muxer then
+    // squeezes the whole video into a fraction of its real length. Make sure audio is running,
+    // and if the browser refuses, record without the audio track rather than a broken file.
+    let audioOk = false;
+    if (audioDest && this.audioCtx) {
+      if (this.audioCtx.state !== "running") await Promise.race([this.audioCtx.resume(), new Promise((r) => setTimeout(r, 1500))]);
+      audioOk = this.audioCtx.state === "running";
+    }
+    if (audioDest && audioOk) for (const tr of audioDest.stream.getAudioTracks()) stream.addTrack(tr);
     const types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
     const mime = types.find((t) => MediaRecorder.isTypeSupported(t)) || "video/webm";
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });

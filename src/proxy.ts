@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const APP_PATHS = ["/home", "/assistant", "/create", "/campaigns", "/library", "/brand", "/calendar", "/social", "/analytics", "/billing", "/admin", "/tools", "/search"];
+const APP_PATHS = ["/home", "/assistant", "/create", "/campaigns", "/library", "/brand", "/calendar", "/social", "/analytics", "/billing", "/admin", "/tools", "/search", "/studio", "/leads", "/website"];
 
 /** Redirects signed-out visitors away from the workspace. Full signature checks happen in API routes. */
 export function proxy(req: NextRequest) {

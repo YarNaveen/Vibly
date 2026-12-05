@@ -5,7 +5,8 @@ import { ChevronDown, Play, Sparkles, Wand2 } from "lucide-react";
 import { useApi } from "@/lib/client";
 import { PosterCanvas, SAMPLE_DATA, TEMPLATES, type FormatId, type PosterData } from "@/components/poster/engine";
 import { SAMPLES, svgUrl } from "../../showcase";
-import { cx } from "@/components/ui";
+import { Button, cx } from "@/components/ui";
+import { AgentHero } from "@/components/agent";
 
 type CommunityItem = { id: string; url: string; mime: string; kind: string; title: string; business: string; industry: string; created_at: string };
 type Item =
@@ -47,29 +48,36 @@ export default function ExplorePage() {
   }, [community.data, media, cat, sort]);
 
   return (
-    <div className="dark -mx-5 -mb-8 min-h-full bg-[#07080b] px-5 pb-10 pt-2 text-white md:-mx-8 md:px-8">
-      <div className="sticky top-0 z-10 -mx-5 bg-[#07080b]/95 px-5 pb-3 pt-3 backdrop-blur md:-mx-8 md:px-8">
-        <div className="flex items-center gap-6">
-          <button onClick={() => setSort(sort === "new" ? "popular" : "new")} className="flex items-center gap-1 text-sm font-semibold capitalize">{sort} <ChevronDown className="size-4" /></button>
-          <span className="h-5 w-px bg-white/15" />
-          {(["all", "video", "image"] as const).map((m) => (
-            <button key={m} onClick={() => setMedia(m)} className={cx("text-sm capitalize", media === m ? "font-semibold text-white underline decoration-2 underline-offset-8" : "text-white/60 hover:text-white")}>{m === "all" ? "All" : m === "video" ? "Videos" : "Images"}</button>
-          ))}
-          <Link href="/create/poster" className="ml-auto hidden items-center gap-2 rounded-xl bg-gradient-to-r from-pink-500 to-violet-600 px-4 py-2 text-sm font-semibold sm:flex"><Wand2 className="size-4" /> Create yours</Link>
+    <div className="mx-auto max-w-[1440px] pb-8">
+      <AgentHero tour="explore-hero" title="Explore" subtitle="Templates and inspiration from every industry. Click any design to make it yours"
+        tips={["Pick a design from your own industry first. It already matches what your customers expect.", "Every template opens with your logo, colours and business name already applied.", "Video templates open in the Video Generator in the right size for Reels."]}>
+        <Link href="/create/poster"><Button icon={<Wand2 className="size-4" />}>Create your own</Button></Link>
+        <Link href="/create/video"><Button variant="secondary" icon={<Play className="size-4" />}>Make a video</Button></Link>
+      </AgentHero>
+
+      <div className="glass sticky top-0 z-10 mb-4 rounded-[24px] px-4 py-3">
+        <div data-tour="explore-filters" className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-2xl bg-[#eef1f8] p-1 dark:bg-white/5">
+            {(["all", "video", "image"] as const).map((m) => (
+              <button key={m} onClick={() => setMedia(m)} className={cx("rounded-xl px-4 py-1.5 text-[13px] transition", media === m ? "bg-white text-[#3d63c9] shadow-sm dark:bg-white/15 dark:text-white" : "text-muted hover:text-ink")}>{m === "all" ? "All" : m === "video" ? "Videos" : "Images"}</button>
+            ))}
+          </div>
+          <button onClick={() => setSort(sort === "new" ? "popular" : "new")} className="flex items-center gap-1 rounded-2xl border border-[#e4e7f1] bg-white px-3.5 py-2 text-[13px] capitalize dark:border-white/10 dark:bg-white/5">{sort === "new" ? "Newest" : "Popular"} <ChevronDown className="size-4" /></button>
+          <span className="ml-auto text-[12.5px] text-muted">{items.length} designs</span>
         </div>
-        <div className="no-scrollbar mt-4 flex gap-6 overflow-x-auto">
+        <div data-tour="explore-cats" className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto">
           {CATEGORIES.map((c) => (
-            <button key={c.id} onClick={() => setCat(c.id)} className={cx("shrink-0 pb-1 text-sm", cat === c.id ? "border-b-2 border-white font-semibold text-white" : "text-white/60 hover:text-white")}>{c.label}</button>
+            <button key={c.id} onClick={() => setCat(c.id)} className={cx("shrink-0 rounded-full px-3.5 py-1.5 text-[13px] transition", cat === c.id ? "btn-blue" : "border border-[#e4e7f1] bg-white text-[#525a70] hover:border-[#b9cbf7] hover:text-ink dark:border-white/10 dark:bg-white/5 dark:text-white/80")}>{c.label}</button>
           ))}
         </div>
       </div>
 
-      <div className="masonry mt-4">
+      <div data-tour="explore-grid" className="masonry">
         {items.map((x) => (
           <ExploreCard key={x.key} x={x} />
         ))}
       </div>
-      {!items.length && <p className="py-20 text-center text-white/50">Nothing here yet — publish your best work from the Library to share it.</p>}
+      {!items.length && <p className="py-20 text-center text-muted">Nothing here yet. Publish your best work from the Library to share it.</p>}
     </div>
   );
 }
@@ -77,7 +85,7 @@ export default function ExplorePage() {
 function ExploreCard({ x }: { x: Item }) {
   const href = x.type === "template" ? (x.media === "video" ? `/create/video?format=${x.format === "9:16" ? "9:16" : "1:1"}` : `/create/poster?template=${x.template}&format=${x.format}`) : "#";
   return (
-    <Link href={href} className="group relative block overflow-hidden rounded-xl bg-white/5">
+    <Link href={href} className="group relative block overflow-hidden rounded-[22px] border border-white bg-white shadow-[0_12px_30px_-22px_rgba(56,72,130,.6)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_45px_-24px_rgba(56,72,130,.7)] dark:border-white/10 dark:bg-white/5">
       {x.type === "template" ? (
         <div className={cx("pointer-events-none", x.media === "video" && "[&_img]:animate-none")}>
           <div className={x.media === "video" ? "transition duration-[4000ms] group-hover:scale-110" : ""}>
@@ -85,13 +93,13 @@ function ExploreCard({ x }: { x: Item }) {
           </div>
         </div>
       ) : x.media === "video" ? (
-        <video src={x.item.url} muted loop playsInline className="w-full" onMouseEnter={(e) => e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => e.currentTarget.pause()} />
+        <video src={`${x.item.url}#t=0.5`} preload="metadata" muted loop playsInline className="w-full" onMouseEnter={(e) => e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => e.currentTarget.pause()} />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={x.item.url} alt={x.title} className="w-full" />
       )}
       {x.media === "video" && <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-black shadow-lg transition group-hover:scale-110"><Play className="ml-0.5 size-5 fill-black" /></span>}
-      <div className="absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-black/85 to-transparent p-3 pt-10 opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100">
+      <div className="absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-black/80 to-transparent p-3 pt-10 text-white opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100">
         <p className="truncate text-sm font-semibold">{x.title}</p>
         <p className="flex items-center gap-1 text-xs text-white/70">
           {x.type === "template" ? <><Sparkles className="size-3" /> Use this template</> : <>by {x.item.business}</>}

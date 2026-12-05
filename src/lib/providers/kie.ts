@@ -40,11 +40,39 @@ export async function kieGetTask(taskId: string): Promise<KieTask> {
   let urls: string[] = [];
   if (d.resultJson) {
     try {
-      const r = JSON.parse(d.resultJson);
-      urls = Array.isArray(r.resultUrls) ? r.resultUrls : [];
+      urls = extractUrls(JSON.parse(d.resultJson));
     } catch { /* ignore */ }
   }
   return { state: d.state, urls, failMsg: d.failMsg || undefined, credits: d.creditsConsumed ?? undefined, progress: d.progress ?? undefined };
+}
+
+/** Result URLs live under different keys depending on the model family (resultUrls, result_urls, ...). */
+function extractUrls(r: unknown): string[] {
+  if (!r || typeof r !== "object") return [];
+  const o = r as Record<string, unknown>;
+  for (const k of ["resultUrls", "result_urls", "resultUrl", "resultImageUrl", "videoUrl", "video_url", "url"]) {
+    const v = o[k];
+    if (Array.isArray(v) && v.length && typeof v[0] === "string") return v as string[];
+    if (typeof v === "string" && v.startsWith("http")) return [v];
+  }
+  for (const k of ["data", "info", "response"]) if (o[k]) { const u = extractUrls(o[k]); if (u.length) return u; }
+  return [];
+}
+
+/**
+ * Upload a file to kie.ai's temporary storage (docs: file-upload-api, base64 upload) so models can
+ * read product photos without this server being public. Files are deleted by kie.ai after 24h.
+ */
+export async function kieUploadFile(buf: Buffer, mime: string, fileName: string): Promise<string> {
+  const res = await fetch(`${env.kieUploadBase}/api/file-base64-upload`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.kieKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ base64Data: `data:${mime};base64,${buf.toString("base64")}`, uploadPath: "marketmitra", fileName }),
+  });
+  const json = (await res.json().catch(() => null)) as { code?: number; success?: boolean; msg?: string; data?: { downloadUrl?: string; fileUrl?: string } } | null;
+  const url = json?.data?.downloadUrl || json?.data?.fileUrl;
+  if (!res.ok || !url) throw new Error(`kie.ai upload failed${json?.msg ? `: ${json.msg}` : ` (HTTP ${res.status})`}`);
+  return url;
 }
 
 export async function kieBalance(): Promise<number | null> {

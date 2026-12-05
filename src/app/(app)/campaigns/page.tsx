@@ -2,14 +2,17 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FolderKanban, Plus, MessageSquareText, Trash2 } from "lucide-react";
-import { api, useApi, timeAgo, type Brief } from "@/lib/client";
-import { Button, Card, Field, Input, Modal, PageHeader, Select, StatusBadge, Textarea, Empty, Spinner, useToast } from "@/components/ui";
+import { FolderKanban, Plus, MessageSquareText, Trash2, Megaphone, Info } from "lucide-react";
+import { BigStat, GradientCard, Mascot } from "@/components/glass";
+import { useMe } from "@/components/shell";
+import { api, useApi, type Brief } from "@/lib/client";
+import { Button, Card, Field, Input, Modal, Select, StatusBadge, Textarea, Empty, Spinner, useToast } from "@/components/ui";
 
 type C = { id: string; title: string; status: string; created_at: string; asset_count: number; approved_count: number; estimated_credits: number; brief: Brief };
 type D = Brief["deliverables"][number];
 
 function CampaignsInner() {
+  const { me } = useMe();
   const list = useApi<{ campaigns: C[] }>("/api/campaigns");
   const params = useSearchParams();
   const router = useRouter();
@@ -35,27 +38,72 @@ function CampaignsInner() {
     void list.reload();
   };
 
+  const cs = list.data?.campaigns || [];
+  const awaiting = cs.filter((c) => c.status === "review").length;
+  const planned = cs.reduce((t, c) => t + c.brief.deliverables.reduce((x, d) => x + d.count, 0), 0);
+  const made = cs.reduce((t, c) => t + c.asset_count, 0);
+  const latest = cs[0];
   return (
-    <div className="mx-auto max-w-6xl">
-      <PageHeader title="Campaigns" subtitle="Every campaign brief, its deliverables and approvals" icon={<FolderKanban className="size-5" />}
-        actions={<><Link href="/assistant"><Button variant="secondary" icon={<MessageSquareText className="size-4" />}>Plan with AI</Button></Link><Button icon={<Plus className="size-4" />} onClick={() => setOpen(true)}>New campaign</Button></>} />
-      {list.loading && !list.data ? <div className="grid h-40 place-items-center"><Spinner /></div> : !list.data?.campaigns.length ? (
-        <Empty icon={<FolderKanban className="size-8" />} title="No campaigns yet" text="Chat with your AI assistant to plan one, or create a brief yourself." action={<Link href="/assistant"><Button>Start with AI assistant</Button></Link>} />
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {list.data.campaigns.map((c) => (
-            <Card key={c.id} className="group relative p-5 transition hover:shadow-md">
-              <Link href={`/campaigns/${c.id}`} className="absolute inset-0" aria-label={c.title} />
-              <div className="flex items-start justify-between gap-2"><p className="font-display text-lg font-semibold leading-tight">{c.title}</p><StatusBadge status={c.status} /></div>
-              <p className="mt-1 line-clamp-2 text-sm text-muted">{c.brief.goal || c.brief.occasion || "—"}</p>
-              <div className="mt-4 flex flex-wrap gap-1.5 text-xs">{c.brief.deliverables.map((d, i) => <span key={i} className="rounded-lg bg-panel-2 px-2 py-1">{d.count}× {d.type}</span>)}</div>
-              <div className="mt-4 flex items-center justify-between text-xs text-muted">
-                <span>{c.asset_count} created · {c.approved_count} approved · {timeAgo(c.created_at)}</span>
-                <button onClick={() => void archive(c.id)} className="relative z-10 hidden text-muted hover:text-red-500 group-hover:block" title="Archive"><Trash2 className="size-4" /></button>
-              </div>
-            </Card>
-          ))}
+    <div className="mx-auto max-w-[1500px]">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-light-display text-[40px] leading-tight">Campaigns</h1>
+          <p className="mt-0.5 text-[14px] text-muted">Plan campaigns for {me.business.name || "your business"} and track every poster, video and caption your AI team makes.</p>
         </div>
+        <div className="flex items-center gap-3">
+          <Link href="/assistant" className="glass flex items-center gap-2 rounded-2xl px-4 py-2.5 text-[14px]"><MessageSquareText className="size-4" /> Plan with AI</Link>
+          <button onClick={() => setOpen(true)} className="btn-blue flex items-center gap-2 rounded-2xl px-5 py-2.5 text-[14.5px]"><Plus className="size-4" /> New campaign</button>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <GradientCard tone="rose" title="Awaiting approval" href="/campaigns" deco="wave" className="h-[210px]">
+          <BigStat className="mt-5" value={awaiting} label="campaigns" />
+        </GradientCard>
+        <GradientCard tone="violet" title="Deliverables planned" deco="wave" className="h-[210px]">
+          <BigStat className="mt-5" value={planned} />
+          <p className="text-[12.5px] text-white/80">{made} made so far across {cs.length} campaigns</p>
+        </GradientCard>
+        <Card className="relative h-[210px] p-4">
+          <span className="absolute right-4 top-4 rounded-full bg-[#151a26] px-4 py-2 text-[12.5px] text-white shadow-lg">New</span>
+          <div className="flex items-center gap-2"><Mascot size={72} still /><div className="pt-8"><p className="text-[11.5px] text-muted">New campaign</p><p className="text-[17px] leading-tight">Plan a festival or offer</p></div></div>
+          <p className="mt-1 text-[11.5px] text-muted">Brief · deliverables · approval</p>
+          <button onClick={() => setOpen(true)} className="btn-blue mt-3 flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 text-[14px]"><Plus className="size-4" /> Create a brief</button>
+        </Card>
+        <GradientCard tone="sky" title="Latest campaign" subtitle={latest?.title || "None yet"} href={latest ? `/campaigns/${latest.id}` : undefined} deco="bars" className="h-[210px]">
+          <BigStat className="mt-5" value={latest?.asset_count ?? 0} label="creations" />
+        </GradientCard>
+      </div>
+
+      <div className="glass mt-4 flex items-center gap-3 rounded-2xl px-4 py-3 text-[13.5px]">
+        <span className="btn-blue grid size-7 shrink-0 place-items-center rounded-lg"><Info className="size-4" /></span>
+        {awaiting ? `${awaiting} campaign${awaiting === 1 ? " is" : "s are"} waiting for your approval. Nothing is published until you approve it.` : "Your AI team only uses the prices and offers you confirm. You approve everything before it is published."}
+      </div>
+
+      {list.loading && !list.data ? <div className="grid h-40 place-items-center"><Spinner /></div> : !cs.length ? (
+        <div className="mt-4"><Empty icon={<FolderKanban className="size-8" />} title="No campaigns yet" text="Chat with your AI assistant to plan one, or create a brief yourself." action={<Link href="/assistant"><Button>Start with AI assistant</Button></Link>} /></div>
+      ) : (
+        <Card className="mt-4 p-3">
+          <div className="hidden grid-cols-[2.2fr_2fr_1fr_1fr_1fr_1.3fr_48px] gap-3 px-5 py-2 text-[12px] text-muted lg:grid">
+            <span>Campaign</span><span>Deliverables</span><span>Created</span><span>Made</span><span>Approved</span><span>Status</span><span />
+          </div>
+          <div className="space-y-2">
+            {cs.map((c, i) => (
+              <div key={c.id} className="group relative grid items-center gap-3 rounded-2xl border border-white bg-white/75 px-3 py-3 dark:border-white/10 dark:bg-white/5 lg:grid-cols-[2.2fr_2fr_1fr_1fr_1fr_1.3fr_48px]">
+                <Link href={`/campaigns/${c.id}`} className="flex min-w-0 items-center gap-3">
+                  <span className={i === 0 ? "btn-blue grid size-9 shrink-0 place-items-center rounded-xl" : "grid size-9 shrink-0 place-items-center rounded-xl border border-white bg-white shadow-sm dark:border-white/10 dark:bg-white/10"}><Megaphone className="size-4" /></span>
+                  <span className="min-w-0"><span className="block truncate text-[15.5px]">{c.title}</span><span className="block truncate text-[12px] text-muted">{c.brief.goal || c.brief.occasion || "—"}</span></span>
+                </Link>
+                <span className="flex flex-wrap gap-1.5 text-[12px]">{c.brief.deliverables.map((d, j) => <span key={j} className="rounded-lg bg-[#eef1f8] px-2 py-0.5 dark:bg-white/10">{d.count}× {d.type}</span>)}</span>
+                <span className="text-[13.5px]">{new Date(c.created_at).toLocaleDateString()}</span>
+                <span className="text-[13.5px]">{c.asset_count}</span>
+                <span className="text-[13.5px]">{c.approved_count}</span>
+                <span><StatusBadge status={c.status} /></span>
+                <button onClick={() => void archive(c.id)} className="grid size-9 place-items-center rounded-xl bg-white text-red-500 shadow-sm hover:bg-red-50 dark:bg-white/10" title="Archive"><Trash2 className="size-4" /></button>
+              </div>
+            ))}
+          </div>
+        </Card>
       )}
       <Modal open={open} onClose={() => setOpen(false)} title="New campaign brief" wide>
         <div className="grid gap-3 md:grid-cols-2">

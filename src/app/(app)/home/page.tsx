@@ -2,140 +2,179 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {
-  Search, MessageSquareText, Image as ImageIcon, Clapperboard, Mic, Palette, Megaphone, CalendarDays, Wand2, LayoutGrid, ChevronRight, Plus,
-  ArrowUpRight, X, Smartphone, MessageCircle, Globe, Lightbulb, Sparkles,
-} from "lucide-react";
+import { ArrowRight, AudioLines, Bot, CalendarDays, Coins, CreditCard, Lightbulb, Mic, PlayCircle, Plus, Sparkles, Store } from "lucide-react";
 import { useMe } from "@/components/shell";
-import { useApi, timeAgo, type AssetView } from "@/lib/client";
-import { AssetThumb } from "@/components/assets";
-import { StatusBadge, Card } from "@/components/ui";
+import { useApi, type AssetView } from "@/lib/client";
+import { BigStat, GlassRow, GradientCard, InfoTile, PaperCard } from "@/components/glass";
+import { Card } from "@/components/ui";
+import { useAgent } from "@/components/agent";
+import { useEngines } from "@/components/engine-picker";
 
-const TILES = [
-  { href: "/assistant", label: "Assistant", icon: MessageSquareText, bg: "bg-violet-100 text-violet-600 dark:bg-violet-500/15" },
-  { href: "/create/image", label: "Image", icon: ImageIcon, bg: "bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15" },
-  { href: "/create/video", label: "Video", icon: Clapperboard, bg: "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15" },
-  { href: "/create/voiceover", label: "Audio", icon: Mic, bg: "bg-teal-100 text-teal-600 dark:bg-teal-500/15" },
-  { href: "/create/poster", label: "Poster", icon: Palette, bg: "bg-rose-100 text-rose-600 dark:bg-rose-500/15" },
-  { href: "/campaigns?new=1", label: "Campaign", icon: Megaphone, bg: "bg-green-100 text-green-600 dark:bg-green-500/15", tag: "New" },
-  { href: "/calendar", label: "Calendar", icon: CalendarDays, bg: "bg-orange-100 text-orange-600 dark:bg-orange-500/15" },
-  { href: "/brand", label: "Brand", icon: Wand2, bg: "bg-zinc-200 text-zinc-700 dark:bg-white/10 dark:text-white" },
-  { href: "/tools", label: "All tools", icon: LayoutGrid, bg: "" },
-];
+type Campaign = { id: string; title: string; status: string; created_at: string; asset_count: number; approved_count: number };
+type Analytics = { stats: { campaigns: number; posters: number; videos: number; approved: number; scheduled: number; published: number }; daily: { day: string; type: string; c: number }[]; recommendations: string[] };
 
-type Campaign = { id: string; title: string; status: string; created_at: string; asset_count: number };
 
 export default function HomePage() {
   const { me } = useMe();
-  const router = useRouter();
-  const [q, setQ] = useState("");
-  const [showChannels, setShowChannels] = useState(true);
+  const agent = useAgent();
+  const [now] = useState(() => Date.now());
   const campaigns = useApi<{ campaigns: Campaign[] }>("/api/campaigns");
   const assets = useApi<{ assets: AssetView[] }>("/api/assets?kind=poster,video,image,clip");
-  const analytics = useApi<{ recommendations: string[] }>("/api/analytics");
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const analytics = useApi<Analytics>("/api/analytics");
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!q.trim()) return;
-    router.push(`/assistant?q=${encodeURIComponent(q.trim())}`);
-  };
+  const list = campaigns.data?.campaigns || [];
+  const by = (...s: string[]) => list.filter((c) => s.includes(c.status)).length;
+  const total = Math.max(1, list.length);
+  const delivered = by("delivered"), approved = by("approved"), review = by("review"), drafts = by("draft", "confirmed", "in_production");
+  const all = assets.data?.assets || [];
+  const latest = all[0];
+  const waiting = all.filter((a) => ["review", "draft"].includes(a.status) && ["poster", "video"].includes(a.kind)).length;
+  const s = analytics.data?.stats;
+
+  const days = Array.from({ length: 7 }).map((_, i) => {
+    const d = new Date(now - (6 - i) * 864e5);
+    const key = d.toISOString().slice(0, 10);
+    const c = (analytics.data?.daily || []).filter((x) => x.day === key && x.type !== "campaign.created").reduce((t, x) => t + x.c, 0);
+    return { label: d.toLocaleDateString("en", { weekday: "short" }).slice(0, 2), c };
+  });
+  const maxDay = Math.max(1, ...days.map((d) => d.c));
+  const hour = new Date(now).getHours();
+  const hi = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <h1 className="mt-6 text-center font-display text-3xl font-bold tracking-tight md:text-4xl">{greeting}{me.business.name ? `, ${me.business.name}` : ""}! Start creating</h1>
-      <form onSubmit={submit} className="mx-auto mt-7 flex max-w-3xl items-center gap-3 rounded-2xl border border-line bg-panel px-5 py-4 shadow-sm focus-within:border-brand">
-        <Search className="size-5 text-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask your AI marketing assistant — e.g. “Create a Diwali offer video for my shop”" className="flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted" />
-        <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-[11px] text-muted sm:block">Enter</kbd>
-      </form>
-
-      <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-5">
-        {TILES.map((t) => (
-          <Link key={t.href} href={t.href} className="group flex w-[84px] flex-col items-center gap-2">
-            <span className={`grid size-14 place-items-center rounded-2xl transition group-hover:-translate-y-0.5 group-hover:shadow-md ${t.bg || "text-ink"}`}><t.icon className="size-6" /></span>
-            <span className="flex items-center gap-1 text-sm font-medium">{t.label}{t.tag && <span className="rounded-md bg-pink-100 px-1.5 text-[10px] font-semibold text-pink-600 dark:bg-pink-500/15">{t.tag}</span>}</span>
-          </Link>
-        ))}
-      </div>
-
-      {showChannels && (
-        <Card className="mt-8 flex flex-wrap items-center justify-between gap-4 px-5 py-3">
-          <span className="text-sm font-medium">Talk to your AI marketing team everywhere</span>
-          <div className="flex flex-wrap items-center gap-5 text-sm">
-            <Link href="/assistant" className="flex items-center gap-2"><Globe className="size-4" /> Website chat <ArrowUpRight className="size-3.5" /></Link>
-            <Link href="/brand#whatsapp" className="flex items-center gap-2"><MessageCircle className="size-4 text-emerald-500" /> WhatsApp <span className="rounded bg-pink-100 px-1 text-[10px] text-pink-600 dark:bg-pink-500/15">New</span></Link>
-            <Link href="/assistant?voice=1" className="flex items-center gap-2"><Mic className="size-4" /> Voice <ArrowUpRight className="size-3.5" /></Link>
-            <Link href="/social" className="flex items-center gap-2"><Smartphone className="size-4" /> Social accounts <ArrowUpRight className="size-3.5" /></Link>
-            <button onClick={() => setShowChannels(false)} className="text-muted"><X className="size-4" /></button>
+    <div className="mx-auto grid h-full min-h-[520px] max-w-[1500px] gap-5 xl:grid-cols-[minmax(540px,620px)_minmax(0,1fr)]">
+      {/* ---------------- Left ---------------- */}
+      <div className="flex min-h-0 flex-col">
+        <div className="mb-3 flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[13px] text-muted">{hi}{me.user.name ? `, ${me.user.name.split(" ")[0]}` : ""} 👋</p>
+            <h1 className="font-light-display truncate text-[32px] leading-tight">{me.business.name || "Your business"}</h1>
           </div>
-        </Card>
-      )}
-
-      <div className="mt-5 grid gap-5 lg:grid-cols-[300px_1fr]">
-        <Card className="p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <Link href="/campaigns" className="flex items-center gap-1 text-sm font-semibold">Campaigns <ChevronRight className="size-4" /></Link>
-            <Link href="/campaigns?new=1" className="grid size-7 place-items-center rounded-lg bg-panel-2 text-muted hover:text-ink"><Plus className="size-4" /></Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link href="/billing" className="flex h-10 items-center gap-1.5 rounded-2xl border border-white bg-white px-3.5 text-[13px] shadow-sm dark:border-white/10 dark:bg-white/5" title="Credits"><Coins className="size-4 text-amber-500" />{me.user.credits} credits</Link>
+            <button onClick={agent.startTour} className="flex h-10 items-center gap-1.5 rounded-2xl border border-white bg-white px-3.5 text-[13px] shadow-sm hover:bg-[#f6f8fe] dark:border-white/10 dark:bg-white/5"><PlayCircle className="size-4 text-[#5b8def]" />Tour</button>
+            <Link href="/campaigns?new=1" className="btn-blue flex h-10 items-center gap-1.5 rounded-2xl px-4 text-[13.5px]"><Plus className="size-4" /> New campaign</Link>
           </div>
-          {campaigns.data?.campaigns.length ? (
-            <ul className="space-y-1">
-              {campaigns.data.campaigns.slice(0, 7).map((c) => (
-                <li key={c.id}>
-                  <Link href={`/campaigns/${c.id}`} className="flex items-center justify-between gap-2 rounded-xl px-2 py-2 text-sm hover:bg-panel-2">
-                    <span className="flex min-w-0 items-center gap-2"><span className="size-3 shrink-0 rounded bg-amber-400" /><span className="truncate">{c.title}</span></span>
-                    <StatusBadge status={c.status} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="py-6 text-center text-sm text-muted">No campaigns yet.</p>}
-        </Card>
+        </div>
 
-        <Card className="relative overflow-hidden p-6">
-          {!me.business.onboarding_complete ? (
-            <div className="flex h-full flex-col items-center justify-center py-8 text-center">
-              <div className="animate-floaty mb-4 grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 text-white shadow-lg"><Sparkles className="size-7" /></div>
-              <p className="font-display text-xl font-semibold">Let your AI assistant get to know your business</p>
-              <p className="mt-1 max-w-md text-sm text-muted">A two-minute chat builds your permanent business memory, so every future campaign already knows your brand, products and contact details.</p>
-              <Link href="/assistant" className="mt-5 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white">Start My AI Marketing</Link>
+        <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[minmax(0,1fr)_auto] gap-4">
+          <GradientCard tone="ocean" title="Campaigns" href="/campaigns" tour="home-campaigns" className="min-h-0 overflow-hidden !p-4">
+            <BigStat className="relative mt-1" value={list.length} label="campaigns" />
+            <div className="relative mt-2.5 space-y-1.5">
+              <GlassRow n={delivered} label="Delivered" sub="Live and shared" pct={(delivered / total) * 100} color="#5b8def" />
+              <GlassRow n={approved} label="Approved" sub="Ready to publish" pct={(approved / total) * 100} color="#7ee0a8" />
+              <GlassRow n={review} label="In review" sub="Need your approval" pct={(review / total) * 100} color="#f7c15a" />
+              <GlassRow n={drafts} label="In production" sub="Your AI team is working" pct={(drafts / total) * 100} color="#ffffff" />
             </div>
-          ) : (
-            <div>
-              <div className="mb-3 flex items-center justify-between">
-                <p className="text-sm font-semibold">Recent creations</p>
-                <Link href="/library" className="text-xs text-muted hover:text-ink">View library</Link>
+          </GradientCard>
+
+          <div className="flex min-h-0 flex-col gap-4">
+            <Card data-tour="home-latest" className="relative min-h-0 flex-1 p-4">
+              <Link href="/library" className="absolute right-4 top-4 rounded-full bg-[#151a26] px-3.5 py-1.5 text-[12px] text-white shadow-lg dark:bg-white dark:text-[#151a26]">Library</Link>
+              <p className="text-[11.5px] text-muted">Latest creation</p>
+              <div className="mt-1 flex items-center gap-3 pr-20">
+                <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#eef2fd] dark:bg-white/10">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {latest && latest.mime.startsWith("image/") ? <img src={latest.url} alt="" className="size-full object-cover" /> : <Sparkles className="size-5 text-[#5b8def]" />}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[15px]">{latest?.title || "Nothing yet"}</p>
+                  <span className="mt-0.5 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{latest ? `${latest.status} · ${latest.kind}` : "Create your first poster"}</span>
+                </div>
               </div>
-              {assets.data?.assets.length ? (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                  {assets.data.assets.slice(0, 8).map((a) => (
-                    <Link key={a.id} href={a.campaign_id ? `/campaigns/${a.campaign_id}` : "/library"} className="group relative aspect-[4/5] overflow-hidden rounded-xl bg-panel-2">
-                      <AssetThumb asset={a} className="transition group-hover:scale-105" />
-                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 px-2 pb-1.5 pt-6 text-[11px] text-white">{a.title} · {timeAgo(a.created_at)}</span>
-                    </Link>
-                  ))}
+              <p className="mt-3 text-[11px] text-muted">Creations in the last 7 days</p>
+              <div className="mt-1.5 flex items-end justify-between gap-1.5">
+                {days.map((d, i) => (
+                  <div key={i} className="flex flex-1 flex-col items-center gap-1">
+                    <span className={i === 6 ? "w-full rounded-md bg-[#5b8def]" : "w-full rounded-md bg-[#e3e7f2] dark:bg-white/10"} style={{ height: 8 + (d.c / maxDay) * 26 }} title={`${d.c} created`} />
+                    <span className={i === 6 ? "text-[10px] font-medium" : "text-[10px] text-muted"}>{d.label}</span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <GradientCard tone="violet" title="Waiting for approval" href="/library" tour="home-approval" className="!p-4">
+              <div className="relative mt-1 flex items-end justify-between gap-3">
+                <BigStat value={waiting} label="creations" />
+                <span className="g-row rounded-full px-3 py-1 text-[11px]">{waiting ? "Approval pending" : "All approved"}</span>
+              </div>
+              <p className="relative mt-2 text-[12px] leading-snug text-white/85">{waiting ? "Check them before they are published." : "New posters and videos will appear here."}</p>
+            </GradientCard>
+          </div>
+
+          <div data-tour="home-quick" className="col-span-2 grid grid-cols-3 gap-4">
+            {([
+              ["indigo", "Posters", s?.posters ?? 0, "in library", "/create/poster", "Create"],
+              ["rose", "Videos", s?.videos ?? 0, "to share", "/create/video", "Create"],
+              ["sky", "Scheduled", s?.scheduled ?? 0, "posts", "/calendar", "Manage"],
+            ] as const).map(([tone, title, n, label, href, cta]) => (
+              <GradientCard key={title} tone={tone} title={title} className="!p-4">
+                <div className="mt-2 flex items-end justify-between gap-2">
+                  <BigStat value={n} label={label} className="[&>span:first-child]:text-[38px]" />
+                  <Link href={href} className="g-btn inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px]">{cta} <ArrowRight className="size-3.5" /></Link>
                 </div>
-              ) : (
-                <div className="flex flex-col items-center py-10 text-center">
-                  <svg width="220" height="110" viewBox="0 0 220 110" className="text-line"><rect x="10" y="20" width="70" height="40" rx="6" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="130" y="40" width="80" height="55" rx="6" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M80 40 C105 40 105 67 130 67" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-                  <p className="mt-3 font-medium">Create your first poster or video</p>
-                  <p className="text-sm text-muted">Everything you create appears here.</p>
-                </div>
-              )}
-            </div>
-          )}
-        </Card>
+              </GradientCard>
+            ))}
+          </div>
+        </div>
       </div>
 
-      {analytics.data?.recommendations?.length ? (
-        <Card className="mt-5 p-5">
-          <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><Lightbulb className="size-4 text-amber-500" /> Your AI marketing team recommends</p>
-          <ul className="grid gap-2 md:grid-cols-2">
-            {analytics.data.recommendations.map((r) => <li key={r} className="rounded-xl bg-panel-2 px-3 py-2.5 text-sm">{r}</li>)}
-          </ul>
-        </Card>
-      ) : null}
+      {/* ---------------- Right: Mitra ---------------- */}
+      <AgentPanel recommendation={analytics.data?.recommendations[0]} posters={s?.posters ?? 0} videos={s?.videos ?? 0} campaigns={list.length} lastCampaign={list[0]?.title} />
+    </div>
+  );
+}
+
+function AgentPanel({ recommendation, posters, videos, campaigns, lastCampaign }: { recommendation?: string; posters: number; videos: number; campaigns: number; lastCampaign?: string }) {
+  const { me } = useMe();
+  const router = useRouter();
+  const { react, suggestions } = useAgent();
+  const [q, setQ] = useState("");
+  const demo = me.providers.llm === "demo";
+  const textEngine = useEngines().current("text");
+  const ask = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push(q.trim() ? `/assistant?q=${encodeURIComponent(q.trim())}` : "/assistant");
+  };
+  const tip = suggestions[0];
+
+  return (
+    <div data-tour="home-agent" className="flex min-h-0 flex-col">
+      <h2 className="font-light-display text-[32px] leading-tight">Marketing Assistant</h2>
+      <p className="text-[13.5px] text-muted">AI Marketing Team · {me.business.name || "Your business"}{demo ? " · demo mode" : ""}</p>
+
+      <div className="relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+        <div className="space-y-10">
+          <InfoTile icon={<Store className="size-[18px]" />} label="Business" value={me.business.name || "Not set"} />
+          <InfoTile icon={<Bot className="size-[18px]" />} label="AI model" value={textEngine?.name || (demo ? "Demo mode" : "Claude")} />
+        </div>
+        {/* Mitra's home on the Overview: the one agent lives here and returns here after tours. */}
+        <div data-agent-home className="h-full max-h-[300px] min-h-[200px] w-[250px]" />
+        <div className="space-y-10">
+          <InfoTile icon={<CreditCard className="size-[18px]" />} label="Plan" value={`${me.user.plan[0].toUpperCase()}${me.user.plan.slice(1)} · ${me.user.credits} credits`} />
+          <InfoTile icon={<CalendarDays className="size-[18px]" />} label="Last campaign" value={lastCampaign || "None yet"} />
+        </div>
+      </div>
+
+      <div className="pointer-events-none relative z-0 -mt-6 flex justify-center gap-3">
+        <PaperCard label="Posters" title={`${posters} designs`} rotate={-5} lines={2} />
+        <PaperCard label="Videos" title={`${videos} videos`} rotate={0} delay={0.6} lines={2} className="-mt-2" />
+        <PaperCard label="Campaigns" title={`${campaigns} active`} rotate={-4} delay={1.2} lines={2} />
+      </div>
+
+      <Card data-tour="home-chat" className="mt-3 p-3.5">
+        <form onSubmit={ask}>
+          <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => react("happy", 1500)} placeholder="Ask AI about your marketing…" className="w-full bg-transparent px-2 py-1.5 text-[15px] outline-none placeholder:text-ink/70" />
+          <div className="mt-2 flex items-center gap-2">
+            <Link href="/library" className="grid size-10 place-items-center rounded-full border border-white bg-white/80 shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/5" title="Attach from library"><Plus className="size-4" /></Link>
+            <button type="button" onClick={() => { setQ(recommendation || "Plan a festival offer campaign for this month"); react("wow", 1800); }} className="flex items-center gap-2 rounded-full border border-white bg-white/80 px-4 py-2 text-[13.5px] shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/5"><Lightbulb className="size-4" /> Smart Assist</button>
+            {tip && <Link href={tip.href} className="hidden min-w-0 flex-1 truncate text-[12px] text-muted hover:text-[#4c74d9] 2xl:block" title={tip.text}>💡 {tip.text}</Link>}
+            <span className="flex-1 2xl:hidden" />
+            <Link href="/assistant" className="grid size-10 place-items-center rounded-full border border-white bg-white/80 shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/5" title="Speak"><Mic className="size-4" /></Link>
+            <button type="submit" className="grid size-10 place-items-center rounded-full border border-white bg-white/80 shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/5" title="Ask"><AudioLines className="size-4" /></button>
+          </div>
+        </form>
+      </Card>
     </div>
   );
 }

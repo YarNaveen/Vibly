@@ -123,7 +123,7 @@ function CampaignInner() {
         </>} />
 
       {producing && (
-        <Card className="mb-5 flex items-center gap-3 border-brand/40 bg-pink-50/60 p-4 dark:bg-pink-500/5">
+        <Card className="mb-5 flex items-center gap-3 border-brand/40 bg-brand/[0.04] p-4">
           <Spinner className="text-brand" />
           <div><p className="font-medium">Your AI team is producing this campaign</p><p className="text-sm text-muted">{producing}</p></div>
         </Card>

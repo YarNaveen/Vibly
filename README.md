@@ -106,3 +106,19 @@ src/
 - **Instagram needs MP4.** Browsers that can only record WebM (such as Firefox) produce files that Instagram rejects.
 - **Public URL required.** Image-to-video and Instagram publishing need the app on a public HTTPS URL (`PUBLIC_BASE_URL`), because the providers download files from it.
 - **Single server only.** SQLite and local file storage work on one server. Running several instances needs Postgres and object storage.
+
+## Lead finder & outreach (admin → Leads)
+
+AI finds local businesses, writes a personalised first email with a free sample poster, answers replies, and signs up businesses that say yes. An admin approves every outreach batch.
+
+1. **Find:** business type + area → Google Places API (`GOOGLE_PLACES_API_KEY`). Emails are taken only from each business's own public website. Without a key, clearly-labelled sample businesses are used.
+2. **Write:** Claude drafts each email (says it is an AI assistant, uses only facts found, links to the business's personal sample page `/s/<token>`).
+3. **Approve & send:** sent via Resend (`RESEND_API_KEY`, `OUTREACH_FROM` on your verified domain), up to `OUTREACH_DAILY_LIMIT` per day. Every email has your company, `OUTREACH_ADDRESS` and an unsubscribe link (plus one-click `List-Unsubscribe`). Unsubscribed addresses are never emailed again. Without email keys, sending is simulated.
+4. **Replies:** point your inbound email route (SendGrid Inbound Parse, Mailgun routes or any JSON webhook) to `/api/outreach/inbound?secret=INBOUND_EMAIL_SECRET`, or paste a reply on the lead. The AI answers questions, sends the sign-up link to interested businesses, stops on "unsubscribe"/"not interested", and hands anything unclear to you ("Needs you").
+5. **Sign-up:** `/join/<token>` collects business details, products, offers and an account. It creates their workspace and a website draft.
+
+Businesses with no public email are marked for manual contact: the drafted message can be opened in WhatsApp and sent by you. The app never sends automated WhatsApp messages to people who have not opted in.
+
+## Website builder (/website)
+
+One-page business website written by AI from the owner's own details (no invented reviews, prices or hours), with three styles, photo picker, WhatsApp/call buttons and map. Published sites are public at `/site/<slug>`.
