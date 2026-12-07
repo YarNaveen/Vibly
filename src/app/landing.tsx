@@ -2,15 +2,16 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Clapperboard, Globe, Languages, LayoutTemplate, Menu, MessageCircle, Palette, Plus, Sparkles, X, CalendarDays, Wand2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Clapperboard, Globe, Languages, LayoutTemplate, Menu, MessageCircle, Palette, Plus, Sparkles, X, CalendarDays, Wand2 } from "lucide-react";
 import { VibelyLogo } from "@/components/brand";
 import { ReelAd, WorkPosterCard } from "@/components/work/media";
 import { WORK, px, type WorkSite } from "@/content/work";
+import { HeroWebsite } from "@/components/landing/hero-website";
+import { HeroPoster, HeroVideo } from "@/components/landing/hero-media";
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
 /* ------------------------------------------------------------------ */
-const ROTATE = ["café", "clinic", "boutique", "restaurant", "studio", "showroom", "brand"];
 
 const SERVICES = [
   { icon: Globe, title: "Websites", text: "A fast, beautiful website for your business, written and designed by AI from your details. Live in one click.", href: "#websites", link: "See 7 sample websites", photo: { site: 1, i: 0 } },
@@ -107,7 +108,6 @@ function Tabs({ value, onChange, dark }: { value: number; onChange: (i: number) 
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 export default function Landing() {
-  const [word, setWord] = useState(0);
   const [menu, setMenu] = useState(false);
   const [posterTab, setPosterTab] = useState(4);
   const [reelTab, setReelTab] = useState(5);
@@ -115,19 +115,17 @@ export default function Landing() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const t = setInterval(() => setWord((w) => (w + 1) % ROTATE.length), 2200);
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.85);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { clearInterval(t); window.removeEventListener("scroll", onScroll); };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const cafe = WORK[5], resto = WORK[4], furn = WORK[1], fash = WORK[6], health = WORK[2];
-  const nav = [["#work", "Work"], ["#services", "Services"], ["#how", "How it works"], ["#pricing", "Pricing"], ["#faq", "FAQ"]];
+  const nav = [["#hero-website", "Websites"], ["#hero-video", "Videos"], ["#hero-poster", "Posters"], ["#work", "Our work"], ["#pricing", "Pricing"]];
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#faf8f5] text-[#111]" style={{ fontFamily: "var(--font-jakarta)" }}>
       {/* ---------------- Nav ---------------- */}
-      <header className={`fixed inset-x-0 top-0 z-50 transition ${scrolled ? "bg-[#faf8f5]/80 shadow-[0_1px_0_rgba(0,0,0,.06)] backdrop-blur-xl" : ""}`}>
+      <header className={`fixed inset-x-0 top-0 z-50 bg-[#faf8f5]/85 shadow-[0_1px_0_rgba(0,0,0,.06)] backdrop-blur-xl transition-transform duration-500 ${scrolled ? "translate-y-0" : "-translate-y-full"}`}>
         <div className="mx-auto flex max-w-[1320px] items-center justify-between px-5 py-4">
           <Link href="/"><VibelyLogo /></Link>
           <nav className="hidden items-center gap-1 rounded-full bg-white/70 p-1 text-[14px] shadow-[0_1px_0_rgba(0,0,0,.04),0_8px_24px_-16px_rgba(0,0,0,.3)] backdrop-blur md:flex">
@@ -142,50 +140,11 @@ export default function Landing() {
         {menu && <div className="mx-5 mb-3 grid rounded-3xl bg-white p-3 shadow-xl md:hidden">{nav.map(([h, l]) => <a key={h} href={h} onClick={() => setMenu(false)} className="rounded-2xl px-4 py-3">{l}</a>)}</div>}
       </header>
 
-      {/* ---------------- Hero ---------------- */}
-      <section className="relative pt-28">
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -left-40 top-10 size-[560px] rounded-full bg-[#ffb199]/35 blur-[120px]" />
-          <div className="absolute -right-40 top-40 size-[560px] rounded-full bg-[#c4b5fd]/40 blur-[120px]" />
-          <div className="absolute left-1/3 top-[520px] size-[420px] rounded-full bg-[#ff9ec7]/25 blur-[120px]" />
-        </div>
-        <div className="relative mx-auto max-w-[1320px] px-5 text-center">
-          <div className="rise-in"><Eyebrow>AI marketing studio for local businesses</Eyebrow></div>
-          <h1 className="rise-in mx-auto mt-6 max-w-[1180px] text-[clamp(46px,6.6vw,108px)] font-extrabold leading-[0.92] tracking-[-0.06em]" style={{ animationDelay: "80ms" }}>
-            Make your{" "}
-            <span className="relative inline-block [perspective:600px]">
-              <em key={word} className="word-in text-shine pr-[0.06em] font-normal italic tracking-[-0.03em]" style={{ fontFamily: "var(--font-playfair)" }}>{ROTATE[word]}</em>
-            </span>
-            <br />impossible to <span className="relative whitespace-nowrap">scroll past.<svg viewBox="0 0 300 20" className="absolute -bottom-[0.12em] left-0 h-[0.18em] w-full" preserveAspectRatio="none"><path d="M3 15 C 80 3, 200 3, 297 12" stroke="#ff3d8b" strokeWidth="6" fill="none" strokeLinecap="round" /></svg></span>
-          </h1>
-          <p className="rise-in mx-auto mt-6 max-w-[640px] text-[clamp(16px,1.5vw,19px)] leading-relaxed text-[#555]" style={{ animationDelay: "180ms" }}>
-            Vibly builds your website, designs your posters and edits your video reels with AI. In minutes, not weeks. You just approve.
-          </p>
-          <div className="rise-in mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: "260ms" }}>
-            <Link href="/signup" className="group inline-flex items-center gap-2 rounded-full bg-[#111] px-7 py-4 text-[15.5px] font-semibold text-white shadow-[0_18px_40px_-18px_rgba(0,0,0,.6)] transition hover:-translate-y-0.5">Start free <ArrowRight className="size-4 transition group-hover:translate-x-1" /></Link>
-            <a href="#work" className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-7 py-4 text-[15.5px] font-semibold transition hover:-translate-y-0.5">See our work <ArrowDown className="size-4" /></a>
-          </div>
-          <p className="rise-in mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-[#777]" style={{ animationDelay: "320ms" }}>
-            {["No designer needed", "Free to start", "English, हिंदी, తెలుగు & more"].map((t) => <span key={t} className="flex items-center gap-1.5"><Check className="size-3.5 text-[#22a06b]" strokeWidth={3} />{t}</span>)}
-          </p>
-        </div>
 
-        {/* Floating collage of real sample work */}
-        <div className="relative mx-auto mt-16 h-[clamp(420px,52vw,640px)] max-w-[1320px] px-5">
-          <Link href={`/work/${furn.slug}`} className="group absolute left-1/2 top-[6%] z-20 w-[min(660px,64%)] -translate-x-1/2"><div className="rise-in" style={{ animationDelay: "380ms" }}><SiteMock site={furn} big /></div></Link>
-          <div className="drift absolute left-[1%] top-[14%] z-10 hidden w-[15%] min-w-[150px] md:block" style={{ "--r": "-7deg", "--d": "8s" } as CSSProperties}><ReelAd site={cafe} reel={cafe.reels[1]} /></div>
-          <div className="drift absolute left-[5%] top-[50%] z-30 hidden w-[15%] min-w-[150px] md:block" style={{ "--r": "5deg", "--d": "9s" } as CSSProperties}><div className="overflow-hidden rounded-[14px] shadow-2xl"><WorkPosterCard site={resto} poster={resto.posters[0]} /></div></div>
-          <div className="drift absolute right-[5%] top-[52%] z-30 hidden w-[14%] min-w-[140px] md:block" style={{ "--r": "-5deg", "--d": "7.5s" } as CSSProperties}><div className="overflow-hidden rounded-[14px] shadow-2xl"><WorkPosterCard site={fash} poster={fash.posters[0]} /></div></div>
-          <div className="drift absolute right-[1%] top-[10%] z-10 hidden w-[15%] min-w-[150px] md:block" style={{ "--r": "7deg", "--d": "8.5s" } as CSSProperties}><ReelAd site={health} reel={health.reels[0]} /></div>
-        </div>
-      </section>
-
-      {/* ---------------- Business marquee ---------------- */}
-      <div className="marquee-wrap mt-6 overflow-hidden border-y border-black/5 bg-white py-6">
-        <div className="marquee gap-14" style={{ "--speed": "45s" } as CSSProperties}>
-          {[...WORK, ...WORK].map((w, i) => <Link key={i} href={`/work/${w.slug}`} className="flex shrink-0 items-center gap-14 text-[28px] text-[#333] transition hover:text-[#ff3d8b]" style={{ fontFamily: w.theme.heading, textTransform: w.theme.upper ? "uppercase" : undefined }}>{w.name}<span className="text-[#ff3d8b]">✦</span></Link>)}
-        </div>
-      </div>
+      {/* ---------------- Three heroes: website, video, posters ---------------- */}
+      <HeroWebsite />
+      <HeroVideo />
+      <HeroPoster />
 
       {/* ---------------- Services ---------------- */}
       <section id="services" className="mx-auto max-w-[1320px] scroll-mt-24 px-5 py-28">
