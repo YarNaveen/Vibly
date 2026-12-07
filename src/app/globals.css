@@ -190,3 +190,8 @@ body {
 .lp-rise { animation: lp-rise .8s cubic-bezier(.2,.7,.2,1) both; }
 .lp-dash { animation: lp-dash 1.1s .35s cubic-bezier(.2,.7,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .lp-rise, .lp-dash { animation: none !important; } }
+
+/* Hero slider */
+@keyframes lp-slide-in { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
+@keyframes lp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lp-mouse { 0% { transform: translate(-50%, 0); opacity: 1; } 70% { transform: translate(-50%, 10px); opacity: 0; } 100% { transform: translate(-50%, 0); opacity: 0; } }

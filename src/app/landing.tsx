@@ -6,8 +6,7 @@ import { ArrowRight, ArrowUpRight, Check, Clapperboard, Globe, Languages, Layout
 import { VibelyLogo } from "@/components/brand";
 import { ReelAd, WorkPosterCard } from "@/components/work/media";
 import { WORK, px, type WorkSite } from "@/content/work";
-import { HeroWebsite } from "@/components/landing/hero-website";
-import { HeroPoster, HeroVideo } from "@/components/landing/hero-media";
+import { HeroSlider } from "@/components/landing/slider";
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -112,20 +111,12 @@ export default function Landing() {
   const [posterTab, setPosterTab] = useState(4);
   const [reelTab, setReelTab] = useState(5);
   const [faq, setFaq] = useState<number | null>(0);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.85);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const nav = [["#hero-website", "Websites"], ["#hero-video", "Videos"], ["#hero-poster", "Posters"], ["#work", "Our work"], ["#pricing", "Pricing"]];
+  const nav = [["#services", "Services"], ["#work", "Our work"], ["#posters", "Posters"], ["#reels", "Videos"], ["#pricing", "Pricing"]];
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#faf8f5] text-[#111]" style={{ fontFamily: "var(--font-jakarta)" }}>
       {/* ---------------- Nav ---------------- */}
-      <header className={`fixed inset-x-0 top-0 z-50 bg-[#faf8f5]/85 shadow-[0_1px_0_rgba(0,0,0,.06)] backdrop-blur-xl transition-transform duration-500 ${scrolled ? "translate-y-0" : "-translate-y-full"}`}>
+      <header className="fixed inset-x-0 top-0 z-50 h-[72px] bg-[#faf8f5]/90 shadow-[0_1px_0_rgba(0,0,0,.06)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between px-5 py-4">
           <Link href="/"><VibelyLogo /></Link>
           <nav className="hidden items-center gap-1 rounded-full bg-white/70 p-1 text-[14px] shadow-[0_1px_0_rgba(0,0,0,.04),0_8px_24px_-16px_rgba(0,0,0,.3)] backdrop-blur md:flex">
@@ -141,10 +132,8 @@ export default function Landing() {
       </header>
 
 
-      {/* ---------------- Three heroes: website, video, posters ---------------- */}
-      <HeroWebsite />
-      <HeroVideo />
-      <HeroPoster />
+      {/* ---------------- Hero slider ---------------- */}
+      <HeroSlider />
 
       {/* ---------------- Services ---------------- */}
       <section id="services" className="mx-auto max-w-[1320px] scroll-mt-24 px-5 py-28">
