@@ -14,7 +14,7 @@ export const INK = "#171512";
 const DISPLAY = "var(--l-sans)"; // headings use the hero slider's font (Geist)
 const SANS = "var(--l-sans)";
 const EASE = "cubic-bezier(.2,.75,.2,1)";
-const vid = (n: string) => `${BASE_PATH}/videos/${n}.mp4`;
+export const vid = (n: string) => `${BASE_PATH}/videos/${n}.mp4`;
 
 /* ------------------------------------------------------------------ */
 /* Type helpers                                                        */
@@ -44,7 +44,7 @@ const Label = ({ children, className = "" }: { children: ReactNode; className?: 
 );
 
 /** Progress through a tall section: 0 when its top reaches the viewport top, 1 when its bottom reaches the viewport bottom. */
-function useStickyProgress<T extends HTMLElement>() {
+export function useStickyProgress<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [p, setP] = useState(0);
   useEffect(() => {
@@ -65,7 +65,7 @@ function useStickyProgress<T extends HTMLElement>() {
 }
 
 /** Muted looping video that only plays while on screen. */
-function LoopVideo({ src, className = "", style }: { src: string; className?: string; style?: CSSProperties }) {
+export function LoopVideo({ src, className = "", style }: { src: string; className?: string; style?: CSSProperties }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current; if (!v) return;
@@ -202,7 +202,7 @@ export function Statement() {
           {small(<>bold colours,<br />unexpected hooks</>, "md:text-right")}
           <div className="relative mx-auto aspect-[4/3.3] w-[min(300px,80vw)] overflow-hidden rounded-[18px]">
             <LoopVideo src={vid("ad-07")} className="size-full scale-[1.06] object-cover" />
-            <a href="#pricing" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full bg-black/60 px-3.5 py-2 text-white backdrop-blur transition hover:bg-black/80"><Label>See plans</Label><ChevronRight className="size-3.5" /></a>
+            <a href="#how" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full bg-black/60 px-3.5 py-2 text-white backdrop-blur transition hover:bg-black/80"><Label>How it works</Label><ChevronRight className="size-3.5" /></a>
           </div>
           {small(<>and posts that<br />get better every week</>, "md:text-left")}
         </div>
@@ -219,7 +219,7 @@ export function Statement() {
 export function EdFooter() {
   const cols: [string, [string, string][]][] = [
     ["Make", [["Websites", "#work"], ["Posters", "#posters"], ["Video reels", "#reels"], ["Social posts", "/signup"]]],
-    ["Explore", [["Sample sites", "/work/restaurant"], ["Our story", "#story"], ["Pricing", "#pricing"]]],
+    ["Explore", [["Sample sites", "/work/restaurant"], ["Our story", "#story"], ["How it works", "#how"]]],
     ["Help", [["FAQ", "#faq"], ["Sign in", "/login"], ["Start free", "/signup"]]],
   ];
   return (

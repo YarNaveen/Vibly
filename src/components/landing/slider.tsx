@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { FRAME, Notch } from "./notch";
+import { FRAME, LogoNotch, Notch } from "./notch";
 
 export type SlideProps = { active: boolean };
 
@@ -16,7 +16,6 @@ const SLIDES: { name: string; kind: string; cta: string; C: ComponentType<SlideP
   { name: "VELL studio", kind: "Fashion", cta: "Style my brand", C: dynamic(() => import("./slides/vell").then((m) => m.VellSlide), { ssr: false, loading }) },
 ];
 const AUTOPLAY = 12000;
-const NAV: [string, string][] = [["#services", "Services"], ["#work", "Our work"], ["#posters", "Showcase"], ["#story", "Story"], ["#pricing", "Pricing"]];
 const EASE = "cubic-bezier(.77,0,.18,1)";
 
 export function HeroSlider() {
@@ -25,7 +24,6 @@ export function HeroSlider() {
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false); // interacted with a slide: no autoplay until the visitor changes slide
   const [t0, setT0] = useState(0);
-  const [open, setOpen] = useState(false); // logo tab expanded into the menu
   const root = useRef<HTMLElement>(null);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
 
@@ -88,24 +86,8 @@ export function HeroSlider() {
           );
         })}
 
-        {/* Top-centre logo tab: expands into the Vibly menu on hover / focus */}
-        <Notch edge="top" className="left-1/2 -translate-x-1/2" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}
-          onFocus={() => setOpen(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
-          <div className="flex h-[54px] items-center px-3 text-white">
-            <Link href="/" aria-label="Vibly home" className="flex items-center gap-2 rounded-full px-2 py-1.5">
-              <span className="grid size-8 place-items-center rounded-[10px] text-[15px] font-bold text-white shadow-[0_6px_18px_-6px_rgba(236,72,153,.8)]" style={{ background: "linear-gradient(135deg,#f97316,#ec4899 55%,#8b5cf6)" }}>v</span>
-              <span className="text-[17px] font-semibold tracking-[-.02em]">vibly</span>
-            </Link>
-            <nav className="grid overflow-hidden transition-[grid-template-columns,opacity] duration-500" style={{ gridTemplateColumns: open ? "1fr" : "0fr", opacity: open ? 1 : 0, transitionTimingFunction: EASE }}>
-              <div className="flex min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap pl-2">
-                <span className="mx-1.5 h-5 w-px bg-white/15" />
-                {NAV.map(([h, l]) => <a key={h} href={h} tabIndex={open ? 0 : -1} className="rounded-full px-3 py-1.5 text-[13.5px] text-white/70 transition hover:bg-white/10 hover:text-white">{l}</a>)}
-                <Link href="/login" tabIndex={open ? 0 : -1} className="rounded-full px-3 py-1.5 text-[13.5px] text-white/70 transition hover:bg-white/10 hover:text-white">Sign in</Link>
-                <Link href="/signup" tabIndex={open ? 0 : -1} className="ml-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-medium text-black transition hover:bg-white/85">Start free</Link>
-              </div>
-            </nav>
-          </div>
-        </Notch>
+        {/* Top-centre logo tab: expands into the Vibly menu on hover / focus / tap */}
+        <LogoNotch className="left-1/2 -translate-x-1/2" />
 
         {/* Bottom-left: the single line of copy */}
         <Notch edge="bottom-left" className="left-0">
