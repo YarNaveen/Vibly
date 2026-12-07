@@ -238,7 +238,7 @@ export function VellSlide({ active }: { active: boolean }) {
     imgs.current = BIG.map((src) => { const im = new Image(); im.crossOrigin = "anonymous"; im.src = src; return im; });
     const el = root.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setScale(Math.min(e.contentRect.width / 1600, e.contentRect.height / 900)));
+    const ro = new ResizeObserver(([e]) => setScale(Math.min(e.contentRect.width / 1600, (e.contentRect.height - 120) / 900)));
     ro.observe(el);
     const ts = timers.current, tok = token, tt = toastT;
     return () => { ro.disconnect(); ts.forEach(clearTimeout); clearTimeout(tt.current); tok.current++; };
@@ -397,7 +397,7 @@ export function VellSlide({ active }: { active: boolean }) {
       <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(20,18,22,.38)), linear-gradient(180deg, rgba(20,18,22,.28), transparent 18%, transparent 78%, rgba(20,18,22,.35))" }} />
 
       {/* Stage */}
-      <div className="absolute left-1/2 top-1/2" style={{ width: 1600, height: 900, marginLeft: -800, marginTop: -450, transform: `scale(${scale})` }}>
+      <div className="absolute left-1/2 top-[calc(50%-2px)]" style={{ width: 1600, height: 900, marginLeft: -800, marginTop: -450, transform: `scale(${scale})` }}>
         {/* Model */}
         <div className="absolute" style={{ left: 800, marginLeft: -220, top: 72, width: 440, height: 663, transformOrigin: "50% 100%", transform: FRAME_T[frame], transition: "transform 1s cubic-bezier(.65,0,.2,1)" }}>
           <div className="absolute left-1/2 -translate-x-1/2 rounded-[50%]" style={{ bottom: -6, width: 300, height: 34, background: "radial-gradient(closest-side, rgba(30,28,26,.55), transparent)", filter: "blur(4px)" }} />

@@ -277,6 +277,9 @@ export function RecordsSlide({ active }: { active: boolean }) {
   const uiW = uiR - uiL;
   const narrow = uiW < 700;
   const mid = (uiL + uiR) / 2;
+  // The slider's logo tab hangs 54px into the top centre; keep the toggle below it.
+  const visT = CH / 2 - size.h / (2 * s);
+  const toggleTop = Math.max(WALL.y0 + 26, visT + 64 / s);
   const visible = SHELF.map((_, i) => i).filter((i) => spineX(i) >= visL + 8 && spineX(i) + SPINE_W <= visR - 8);
 
   const stepShelf = (d: number) => {
@@ -372,7 +375,7 @@ export function RecordsSlide({ active }: { active: boolean }) {
         </div>
 
         {/* Wall | Shelf toggle */}
-        <div className="absolute flex rounded-full" style={{ left: mid, top: WALL.y0 + 26 + (narrow ? 44 : 0), transform: "translateX(-50%)", padding: 3, border: "1px solid rgba(23,24,28,.18)", fontFamily: MONO, fontSize: 9, letterSpacing: ".14em", textTransform: "uppercase" }}>
+        <div className="absolute flex rounded-full" style={{ left: mid, top: toggleTop + (narrow ? 44 : 0), transform: "translateX(-50%)", padding: 3, border: "1px solid rgba(23,24,28,.18)", fontFamily: MONO, fontSize: 9, letterSpacing: ".14em", textTransform: "uppercase" }}>
           {(["Wall", "Shelf"] as const).map((l) => {
             const on = (l === "Shelf") === out;
             return (

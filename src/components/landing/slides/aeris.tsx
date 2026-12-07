@@ -413,13 +413,13 @@ export function AerisSlide({ active }: { active: boolean }) {
       <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(8,14,26,.42) 0%, rgba(8,14,26,0) 24%), linear-gradient(0deg, rgba(6,10,20,.6) 0%, rgba(6,10,20,0) 44%)" }} />
 
       {/* Wordmark */}
-      <div className="pointer-events-none absolute left-1/2 top-[clamp(18px,3.4vh,34px)] -translate-x-1/2 text-center" style={rise(0.15)}>
+      <div className="pointer-events-none absolute left-1/2 top-[calc(58px+clamp(12px,2.2vh,24px))] -translate-x-1/2 text-center" style={rise(0.15)}>
         <div className="leading-none tracking-[.2em]" style={{ fontFamily: "var(--l-marcellus)", fontSize: "clamp(30px,3.1vw,46px)", paddingLeft: ".2em" }}>AERIS</div>
         <div className="mt-2 text-[10px] font-semibold tracking-[.42em]" style={{ paddingLeft: ".42em" }}>SKY HOMES</div>
       </div>
 
       {/* Chapter + headline */}
-      <div className="pointer-events-none absolute left-[4.2vw] bottom-[clamp(26px,5.4vh,56px)] max-[760px]:bottom-[150px] max-[760px]:right-[20px]" style={rise(0.3)}>
+      <div className="pointer-events-none absolute left-[4.2vw] bottom-[calc(66px+clamp(18px,3.6vh,40px))] max-[760px]:bottom-[230px] max-[760px]:right-[20px]" style={rise(0.3)}>
         <div className="flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[.28em]" style={{ opacity: phase === "in" ? 1 : 0, transition: "opacity .5s ease" }}>
           <span className="h-px w-7 bg-white" />{label}
         </div>
@@ -430,7 +430,7 @@ export function AerisSlide({ active }: { active: boolean }) {
       </div>
 
       {/* Cards */}
-      <div className="absolute bottom-[clamp(26px,5.4vh,56px)] right-[4.2vw] flex items-stretch gap-4 text-[#121418] max-[760px]:bottom-5 max-[760px]:left-5 max-[760px]:right-5 max-[760px]:gap-2.5" style={rise(0.45)}>
+      <div className="absolute bottom-[calc(66px+clamp(18px,3.6vh,40px))] right-[4.2vw] flex items-stretch gap-4 text-[#121418] max-[760px]:bottom-[80px] max-[760px]:left-5 max-[760px]:right-5 max-[760px]:gap-2.5" style={rise(0.45)}>
         <button onClick={() => push.current(1.5)} className="relative flex min-w-[270px] items-center gap-3.5 rounded-[20px] bg-white p-3 pr-12 text-left shadow-[0_20px_50px_-18px_rgba(0,0,0,.45)] transition-transform duration-300 hover:-translate-y-1 max-[760px]:min-w-0 max-[760px]:flex-1 max-[760px]:pr-3" aria-label={`Dive to ${PICS[next][0]}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img key={next} src={IMG(PICS[next][3], 512, 72)} alt="" className="h-[74px] w-[96px] shrink-0 rounded-[13px] object-cover max-[760px]:h-[52px] max-[760px]:w-[64px]" style={{ animation: "lp-fade .35s ease both" }} />
@@ -460,7 +460,7 @@ export function AerisSlide({ active }: { active: boolean }) {
       </div>
 
       {/* Scroll hint */}
-      <div className="pointer-events-none absolute bottom-[clamp(26px,5.4vh,56px)] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2.5 max-[980px]:hidden" style={{ opacity: ready && hint ? 1 : 0, transition: "opacity .6s ease" }}>
+      <div className="pointer-events-none absolute bottom-[calc(66px+clamp(18px,3.6vh,40px))] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2.5 max-[980px]:hidden" style={{ opacity: ready && hint ? 1 : 0, transition: "opacity .6s ease" }}>
         <span className="relative h-[30px] w-[19px] rounded-full border border-white/80"><span className="absolute left-1/2 top-1.5 size-1 -translate-x-1/2 rounded-full bg-white" style={{ animation: "lp-mouse 1.6s ease-in-out infinite" }} /></span>
         <span className="text-[11px] font-semibold tracking-[.3em]">SCROLL TO DIVE IN</span>
       </div>
