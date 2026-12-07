@@ -19,7 +19,7 @@ export default function JoinPage({ params }: { params: Promise<{ token: string }
   if (d.error) return <Frame><p className="py-24 text-center text-lg">This link is no longer valid.</p></Frame>;
   if (!l) return <Frame><div className="grid h-[60vh] place-items-center"><Loader2 className="size-6 animate-spin" /></div></Frame>;
   if (l.status === "onboarded") return <Frame><div className="py-24 text-center"><p className="text-2xl font-medium">You&apos;re already set up 🎉</p><Link href="/login" className="mt-4 inline-block font-medium underline">Sign in</Link></div></Frame>;
-  return <JoinForm token={token} lead={l} company={d.data?.company || "NFC Marketing Mitra"} />;
+  return <JoinForm token={token} lead={l} company={d.data?.company || "Vibly"} />;
 }
 
 function JoinForm({ token, lead: l, company }: { token: string; lead: PublicLead["lead"]; company: string }) {
@@ -152,7 +152,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div className="landing min-h-screen">
       <header className="mx-auto flex max-w-[640px] items-center justify-between px-5 py-6">
-        <Link href="/" className="text-[26px] font-semibold tracking-[-0.04em]">NFC Marketing Mitra</Link>
+        <Link href="/" className="text-[26px] font-semibold tracking-[-0.04em]">Vibly</Link>
         <Link href="/login" className="rounded-full bg-[var(--l-soft)] px-4 py-2 text-[14px] font-medium">Sign in</Link>
       </header>
       {children}

@@ -43,7 +43,7 @@ export async function openaiCompatStructured<T>(opts: {
   if (!key) throw new Error(`Add ${groq ? "GROQ_API_KEY" : "OPENROUTER_API_KEY"} to web/.env.local to use this model.`);
   const res = await fetch(groq ? "https://api.groq.com/openai/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(groq ? {} : { "X-Title": "NFC Marketing Mitra" }) },
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(groq ? {} : { "X-Title": "Vibly" }) },
     body: JSON.stringify({
       model: groq ? env.groqModel : env.openrouterModel,
       max_tokens: Math.min(opts.maxTokens ?? 8000, 8000),

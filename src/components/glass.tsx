@@ -7,7 +7,7 @@ import { cx } from "./ui";
 
 /* --------------------------------- Mascot --------------------------------- */
 
-/** NFC Marketing Mitra's assistant: a friendly iridescent robot. */
+/** Vibly's assistant: a friendly iridescent robot. */
 export function Mascot({ size = 120, className, still }: { size?: number; className?: string; still?: boolean }) {
   // Mitra's picture (the same robot as the 3D agent), used as a small avatar.
   // eslint-disable-next-line @next/next/no-img-element

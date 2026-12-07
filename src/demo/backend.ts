@@ -65,7 +65,7 @@ function assetsFor(s: State, query: string) {
 
 /** Messages that start the campaign planner (it answers from the recorded demo conversation). */
 const CAMPAIGN_INTENT = /\b(campaign|promot\w*|poster|flyer|video ad|advert\w*|reel|my (business|shop|store|products?))\b/i;
-const SYSTEM = "You are Mitra, the AI assistant inside NFC Marketing Mitra, a marketing app for small businesses in India. Answer any question helpfully and accurately, like ChatGPT or Claude: general knowledge, writing, coding, maths, translation, ideas. Use Markdown (short headings, lists, bold, tables, code blocks) when it helps. Be concise and friendly. If asked about marketing, give practical, specific advice.";
+const SYSTEM = "You are Mitra, the AI assistant inside Vibly, a marketing app for small businesses in India. Answer any question helpfully and accurately, like ChatGPT or Claude: general knowledge, writing, coding, maths, translation, ideas. Use Markdown (short headings, lists, bold, tables, code blocks) when it helps. Be concise and friendly. If asked about marketing, give practical, specific advice.";
 const histories = new Map<string, { role: string; content: string }[]>();
 
 /** Free, keyless chat model (Pollinations, OpenAI-compatible) called straight from the browser. */

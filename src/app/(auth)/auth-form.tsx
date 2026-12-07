@@ -4,7 +4,7 @@ import { useState, type CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Eye, EyeOff, Loader2, ShieldCheck, Sparkles, Languages } from "lucide-react";
 import { api } from "@/lib/client";
-import { Poster } from "../landing";
+import { Poster } from "../showcase";
 
 const inputCls = "h-[52px] w-full rounded-full border border-[var(--l-line)] bg-white px-5 text-[15px] text-[var(--l-ink)] outline-none transition placeholder:text-[#9a9e9b] hover:border-[#bdbbb6] focus:border-[var(--l-ink)] focus:ring-4 focus:ring-black/5";
 
@@ -36,7 +36,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       {/* ---------------- Form ---------------- */}
       <div className="flex flex-col px-5 py-6 sm:px-12 lg:px-16">
         <div className="flex items-center justify-between">
-          <Link href="/" className="text-[28px] font-semibold tracking-[-0.04em]">NFC Marketing Mitra</Link>
+          <Link href="/" className="text-[28px] font-semibold tracking-[-0.04em]">Vibly</Link>
           <Link href={login ? "/signup" : "/login"} className="rounded-full bg-[var(--l-soft)] px-4 py-2 text-[14px] font-medium transition hover:bg-[var(--l-line)]">
             {login ? "Create account" : "Sign in"}
           </Link>
@@ -81,7 +81,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           </form>
 
           <p className="mt-7 text-center text-[15px] text-[var(--l-body)]">
-            {login ? <>New to NFC Marketing Mitra? <Link className="font-semibold text-[var(--l-ink)] underline-offset-4 hover:underline" href="/signup">Create an account</Link></> : <>Already have an account? <Link className="font-semibold text-[var(--l-ink)] underline-offset-4 hover:underline" href="/login">Sign in</Link></>}
+            {login ? <>New to Vibly? <Link className="font-semibold text-[var(--l-ink)] underline-offset-4 hover:underline" href="/signup">Create an account</Link></> : <>Already have an account? <Link className="font-semibold text-[var(--l-ink)] underline-offset-4 hover:underline" href="/login">Sign in</Link></>}
           </p>
         </div>
 

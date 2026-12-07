@@ -22,14 +22,14 @@ export default function Unsubscribe({ params }: { params: Promise<{ token: strin
           </>
         ) : (
           <>
-            <h1 className="text-[26px] font-medium tracking-[-0.02em]">Stop emails from NFC Marketing Mitra?</h1>
+            <h1 className="text-[26px] font-medium tracking-[-0.02em]">Stop emails from Vibly?</h1>
             <p className="mt-2 text-[15px] text-[var(--l-body)]">We&apos;ll remove your business email from our outreach list right away.</p>
             <button onClick={() => void go()} disabled={state === "busy"} className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-[#232825] px-7 text-[15px] font-medium text-white">
               {state === "busy" && <Loader2 className="size-4 animate-spin" />}Yes, stop emails
             </button>
           </>
         )}
-        <p className="mt-6 text-[13px]"><Link href="/" className="text-[var(--l-body)] underline">NFC Marketing Mitra</Link></p>
+        <p className="mt-6 text-[13px]"><Link href="/" className="text-[var(--l-body)] underline">Vibly</Link></p>
       </div>
     </div>
   );

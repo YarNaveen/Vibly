@@ -96,7 +96,7 @@ body {
 .page-in { animation: page-in .5s cubic-bezier(.2,.7,.2,1) backwards; }
 @media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
 
-/* ================= Glass UI (NFC Marketing Mitra workspace) ================= */
+/* ================= Glass UI (Vibly workspace) ================= */
 .app-bg {
   background:
     radial-gradient(900px 600px at 85% -10%, rgba(196, 181, 253, 0.45), transparent 60%),
@@ -144,3 +144,20 @@ body {
 
 
 
+
+/* ================= Vibly website & sample work ================= */
+@keyframes hero-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+.hero-zoom { animation: hero-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.float-y { animation: float-y 6s ease-in-out infinite; }
+.float-y-slow { animation: float-y 8s ease-in-out infinite reverse; }
+@keyframes word-in { from { opacity: 0; transform: translateY(60%) rotateX(-60deg); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.word-in { display: inline-block; animation: word-in .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+.rise-in { animation: rise-in 1s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes drift { 0%,100% { transform: translate(0,0) rotate(var(--r,0deg)); } 50% { transform: translate(0,-18px) rotate(var(--r,0deg)); } }
+.drift { animation: drift var(--d,7s) ease-in-out infinite; }
+@keyframes glow-spin { to { transform: rotate(360deg); } }
+.text-shine { background: linear-gradient(100deg, #ff6b3d 0%, #ff3d8b 30%, #8b5cf6 60%, #ff6b3d 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
+@keyframes shine { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-zoom, .float-y, .float-y-slow, .word-in, .rise-in, .drift, .text-shine { animation: none; } }

@@ -26,7 +26,7 @@ export default function BillingPage() {
       const Rzp = (window as unknown as { Razorpay?: RzpCtor }).Razorpay;
       if (!Rzp) throw new Error("Payment window failed to load");
       new Rzp({
-        key: r.keyId, amount: r.order!.amount, currency: r.order!.currency, order_id: r.order!.id, name: "NFC Marketing Mitra", description: p.name,
+        key: r.keyId, amount: r.order!.amount, currency: r.order!.currency, order_id: r.order!.id, name: "Vibly", description: p.name,
         prefill: { name: r.user?.name, email: r.user?.email }, theme: { color: "#5b8def" },
         handler: async (resp: Record<string, string>) => { await api("/api/billing/verify", { body: resp }); toast("Payment successful — credits added"); void d.reload(); void refresh(); },
       }).open();

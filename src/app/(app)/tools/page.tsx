@@ -32,7 +32,7 @@ const GROUPS = [
 export default function ToolsPage() {
   return (
     <div className="mx-auto max-w-[1300px]">
-      <AgentHero tour="tools-hero" title="All tools" subtitle="Everything NFC Marketing Mitra can do for your business"
+      <AgentHero tour="tools-hero" title="All tools" subtitle="Everything Vibly can do for your business"
         tips={["Not sure where to start? Open the AI Marketing Assistant and tell me about your offer.", "Every tool has a guided tour. Click me inside any tool.", "Brand Studio is the most important first step: your logo and colours appear on everything."]} />
       {GROUPS.map((g) => (
         <section key={g.title} data-tour={g.id} className="mb-7">

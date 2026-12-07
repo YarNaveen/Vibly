@@ -1,5 +1,4 @@
 "use client";
-import { pub } from "@/lib/base-path";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -11,6 +10,8 @@ import {
 import { api, type Me } from "@/lib/client";
 import { cx, Spinner, ToastProvider } from "./ui";
 import { AgentProvider, useAgent } from "./agent";
+import { FOCUS_HOME, FOCUS_MODE, focusAllows } from "@/lib/focus";
+import { VibelyLogo } from "./brand";
 
 const MeCtx = createContext<{ me: Me; refresh: () => Promise<void> } | null>(null);
 export function useMe() {
@@ -19,15 +20,9 @@ export function useMe() {
   return v;
 }
 
-/** Brand mark: the NFC logo plus the product name. */
-export const Logo = ({ name, small }: { name: string; small?: boolean }) => (
-  <div className="flex items-center gap-2.5">
-    <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-white bg-white p-1 shadow-[0_6px_16px_-8px_rgba(56,72,130,.5)] dark:border-white/10">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={pub("/NFCLogo.png")} alt="NFC Solutions" className="size-full object-contain" />
-    </span>
-    {!small && <span className="min-w-0 leading-tight"><span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-[#2b7fc0]">NFC</span><span className="block truncate text-[16px] font-normal tracking-[-0.01em]">{name.replace(/^NFC\s+/i, "")}</span></span>}
-  </div>
+/** Brand mark: the Vibly wordmark. */
+export const Logo = ({ small }: { name?: string; small?: boolean }) => (
+  <span className="flex items-center px-1 py-1.5 dark:[&_span]:!text-white">{small ? <VibelyLogo size={22} /> : <VibelyLogo size={24} />}</span>
 );
 
 type NavItem = { href: string; label: string; icon: typeof Home; admin?: boolean; count?: "chats" | "campaigns" | "library" };
@@ -91,6 +86,11 @@ function NavLink({ item, active, n }: { item: NavItem; active: boolean; n: numbe
   );
 }
 /** Help button: Mitra gives a guided tour of the current page. */
+/** The AI agent (and its tours) is switched off in focus mode. */
+function MaybeAgent({ me, children }: { me: Me; children: React.ReactNode }) {
+  return FOCUS_MODE ? <>{children}</> : <AgentProvider me={me}>{children}</AgentProvider>;
+}
+
 function TourButton() {
   const { startTour } = useAgent();
   return <button data-tour="nav-help" onClick={startTour} className="grid h-11 place-items-center rounded-2xl border border-white bg-white/80 hover:bg-white dark:border-white/10 dark:bg-white/5" title="Guided tour of this page"><CircleHelp className="size-[18px]" /></button>;
@@ -146,19 +146,24 @@ export function AppShell({ children }: { children: ReactNode }) {
     router.push("/login");
   };
 
-  if (!me) return <div className="app-bg grid h-screen place-items-center"><Spinner className="size-7" /></div>;
+  // Focus mode: every page except the website builder is hidden for now.
+  const blocked = !focusAllows(pathname);
+  useEffect(() => { if (blocked) router.replace(FOCUS_HOME); }, [blocked, router]);
+
+  if (!me || blocked) return <div className="app-bg grid h-screen place-items-center"><Spinner className="size-7" /></div>;
   const isActive = (href: string) => pathname === href || (href !== "/home" && pathname.startsWith(href + "/"));
-  const appName = me.appName.replace(/ AI$/, "") || "NFC Marketing Mitra";
+  const appName = me.appName.replace(/ AI$/, "") || "Vibly";
 
   return (
     <MeCtx.Provider value={{ me, refresh }}>
       <ToastProvider>
-        <AgentProvider me={me}>
+        <MaybeAgent me={me}>
         <div className="app-bg flex h-screen gap-5 p-5">
           {/* Sidebar */}
           <aside className="glass flex w-[256px] shrink-0 flex-col rounded-[30px] p-4">
-            <Link href="/home" className="mb-4 px-1"><Logo name={appName} /></Link>
+            <Link href={FOCUS_MODE ? FOCUS_HOME : "/home"} className="mb-4 px-1"><Logo name={appName} /></Link>
 
+            {!FOCUS_MODE && <>
             <form data-tour="nav-search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`); }}
               className="flex items-center gap-2 rounded-2xl border border-white bg-white/80 px-3.5 py-2.5 shadow-[0_6px_16px_-12px_rgba(56,72,130,.45)] dark:border-white/10 dark:bg-white/5">
               <Search className="size-4 text-muted" />
@@ -199,7 +204,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               )}
             </div>
 
+            </>}
+
             <nav className="no-scrollbar mt-1 flex flex-1 flex-col gap-0.5 overflow-y-auto">
+              {FOCUS_MODE ? <>
+                <Label>Menu</Label>
+                {MANAGE.filter((i) => i.href === FOCUS_HOME).map((i) => <NavLink key={i.href} item={i} active={isActive(i.href)} n={null} />)}
+              </> : <>
               <div data-tour="nav-menu" className="flex flex-col gap-0.5"><Label>Menu</Label>
               {MAIN.map((i) => <NavLink key={i.href} item={i} active={isActive(i.href)} n={i.count && counts ? counts[i.count] : null} />)}</div>
               <div data-tour="nav-tools" className="flex flex-col gap-0.5"><Label>Create</Label>
@@ -214,10 +225,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </Link>
                 ))}
               </>}
+              </>}
             </nav>
 
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
-              <TourButton />
+            <div className={cx("mt-3 grid gap-2.5", FOCUS_MODE ? "grid-cols-1" : "grid-cols-2")}>
+              {!FOCUS_MODE && <TourButton />}
               <button onClick={toggleTheme} className="grid h-11 place-items-center rounded-2xl border border-white bg-white/80 hover:bg-white dark:border-white/10 dark:bg-white/5" title="Toggle theme">{dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}</button>
             </div>
 
@@ -231,8 +243,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               {menu === "user" && (
                 <div className="page-in solid-pop absolute bottom-0 left-full z-40 ml-4 w-64 rounded-3xl p-2">
                   <div className="px-3 py-2"><p className="truncate text-sm">{me.user.name}</p><p className="truncate text-xs text-muted">{me.user.email}</p></div>
-                  <Link href="/brand" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-[#f1f5fe] dark:hover:bg-white/10"><Wand2 className="size-4" /> Business profile</Link>
-                  <Link href="/billing" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-[#f1f5fe] dark:hover:bg-white/10"><CreditCard className="size-4" /> Plans, billing & credits</Link>
+                  {!FOCUS_MODE && <><Link href="/brand" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-[#f1f5fe] dark:hover:bg-white/10"><Wand2 className="size-4" /> Business profile</Link>
+                  <Link href="/billing" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-[#f1f5fe] dark:hover:bg-white/10"><CreditCard className="size-4" /> Plans, billing & credits</Link></>}
                   <button onClick={() => void logout()} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-red-600 hover:bg-[#f1f5fe] dark:hover:bg-white/10"><LogOut className="size-4" /> Sign out</button>
                 </div>
               )}
@@ -242,7 +254,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {/* Main */}
           <main key={pathname} className="page-in min-w-0 flex-1 overflow-y-auto px-1 pb-6 pt-3 scrollbar-thin">{children}</main>
         </div>
-        </AgentProvider>
+        </MaybeAgent>
       </ToastProvider>
     </MeCtx.Provider>
   );

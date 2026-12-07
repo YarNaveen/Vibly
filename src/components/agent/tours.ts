@@ -20,7 +20,7 @@ export const TOURS: Record<string, Tour> = {
   "/home": {
     name: "Overview",
     steps: [
-      { title: "Hi, I am Mitra!", text: "Your AI marketing assistant at NFC Marketing Mitra. Let me show you around. It takes about one minute.", expression: "happy", wave: true },
+      { title: "Hi, I am Mitra!", text: "Your AI marketing assistant at Vibly. Let me show you around. It takes about one minute.", expression: "happy", wave: true },
       { target: "home-campaigns", title: "Campaigns at a glance", text: "Every campaign for your business: delivered, approved, waiting for review and in production. Click the arrow to open them all." },
       { target: "home-latest", title: "Your latest creation", text: "The newest poster or video, plus how many things you created in the last 7 days." },
       { target: "home-approval", title: "Waiting for approval", text: "Nothing is published until you approve it. Check new posters and videos here.", expression: "thinking" },
@@ -104,7 +104,7 @@ export const TOURS: Record<string, Tour> = {
   "/tools": {
     name: "All tools",
     steps: [
-      { target: "tools-hero", title: "All tools", text: "Every tool in NFC Marketing Mitra in one place.", expression: "happy", wave: true },
+      { target: "tools-hero", title: "All tools", text: "Every tool in Vibly in one place.", expression: "happy", wave: true },
       { target: "tools-create", title: "Create", text: "The AI assistant, AI Studio, posters, videos, images and voice-overs." },
       { target: "tools-manage", title: "Manage", text: "Campaigns, the content calendar, social publishing and analytics." },
       { target: "tools-brand", title: "Brand & assets", text: "Your brand memory, website, media library, templates and the WhatsApp assistant.", expression: "wink" },
@@ -113,7 +113,7 @@ export const TOURS: Record<string, Tour> = {
 };
 
 export function tourFor(path: string): Tour {
-  return TOURS[path] || { name: "Navigation", steps: [{ title: "Let me show you around", text: "Here is how to get around NFC Marketing Mitra.", expression: "happy", wave: true }, ...SIDEBAR] };
+  return TOURS[path] || { name: "Navigation", steps: [{ title: "Let me show you around", text: "Here is how to get around Vibly.", expression: "happy", wave: true }, ...SIDEBAR] };
 }
 
 /** Fixed-date occasions useful for marketing reminders. */

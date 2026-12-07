@@ -1,5 +1,6 @@
 "use client";
 import { useMemo } from "react";
+import { Play } from "lucide-react";
 import { PosterCanvas, SAMPLE_DATA, type FormatId, type PosterData } from "@/components/poster/engine";
 import { demoArtSvg } from "@/lib/providers/demo-art";
 
@@ -26,6 +27,20 @@ export function Showcase() {
           <PosterCanvas template={s.template} format={s.format} data={s.full} />
         </div>
       ))}
+    </div>
+  );
+}
+
+/** A sample poster tile (used on the sign-in pages). */
+export function Poster({ i, format, video, label, template }: { i: number; format?: FormatId; video?: boolean; label?: string; template?: string }) {
+  const s = SAMPLES[i % SAMPLES.length];
+  const f = format || s.format;
+  const data = useMemo(() => SAMPLE_DATA({ ...s.data, backgroundUrl: svgUrl(s.prompt + i + (template || ""), f) }), [s, f, i, template]);
+  return (
+    <div className="group relative overflow-hidden rounded-2xl bg-[var(--l-soft)]">
+      <div className="pointer-events-none transition duration-700 group-hover:scale-[1.04]"><PosterCanvas template={template || s.template} format={f} data={data} /></div>
+      {video && <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#232825]/90 text-white shadow-xl transition group-hover:scale-110"><Play className="ml-0.5 size-5 fill-white" /></span>}
+      {label && <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">{label}</span>}
     </div>
   );
 }

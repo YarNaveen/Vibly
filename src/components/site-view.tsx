@@ -152,7 +152,7 @@ export function SiteView({ data, preview }: { data: SiteRenderData; preview?: bo
           {c.show_map && where && preview && <div className="grid h-[300px] place-items-center rounded-3xl bg-white/10 text-sm text-white/60">Google Map of {where}</div>}
         </div>
       </section>
-      <footer className="py-6 text-center text-[12px]" style={{ color: t.muted }}>© {new Date().getFullYear()} {b.name} · Website by NFC Marketing Mitra</footer>
+      <footer className="py-6 text-center text-[12px]" style={{ color: t.muted }}>© {new Date().getFullYear()} {b.name} · Website by Vibly</footer>
     </div>
   );
 }

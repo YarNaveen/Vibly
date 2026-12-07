@@ -105,7 +105,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="landing min-h-screen pb-6">
       <header className="mx-auto flex max-w-[1100px] items-center justify-between px-5 py-6">
-        <Link href="/" className="text-[26px] font-semibold tracking-[-0.04em]">NFC Marketing Mitra</Link>
+        <Link href="/" className="text-[26px] font-semibold tracking-[-0.04em]">Vibly</Link>
       </header>
       {children}
     </div>

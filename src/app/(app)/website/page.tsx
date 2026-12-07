@@ -6,6 +6,7 @@ import { Check, ExternalLink, Globe, ImagePlus, Loader2, Palette, Plus, RefreshC
 import { api, useApi } from "@/lib/client";
 import { Button, Card, Field, Input, PageHeader, Select, Tabs, Textarea, cx, useToast } from "@/components/ui";
 import { SiteView } from "@/components/site-view";
+import { FOCUS_MODE } from "@/lib/focus";
 import type { SiteContent, SiteRenderData, SiteTheme } from "@/lib/websites";
 
 type Media = { id: string; url: string; title: string; kind: string };
@@ -44,7 +45,7 @@ function WebsiteInner() {
             <p className="mt-1 text-sm text-white/70">Next: add your logo and real product photos. They appear on your website, posters and videos.</p>
           </div>
           <Link href="/brand" className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#232825]">Add logo & photos</Link>
-          <Link href="/create/poster" className="rounded-full bg-white/15 px-5 py-2.5 text-sm font-medium">Make my first poster</Link>
+          {!FOCUS_MODE && <Link href="/create/poster" className="rounded-full bg-white/15 px-5 py-2.5 text-sm font-medium">Make my first poster</Link>}
         </div>
       )}
       {!d.data ? (
@@ -185,7 +186,7 @@ function Editor({ data, onSaved, onRebuild, rebuilding }: { data: Data & { site:
           <Card className="p-5">
             <p className="text-sm text-muted">Pick the photos to show. The first one is the large photo at the top.</p>
             {data.media.length === 0 ? (
-              <p className="mt-4 rounded-2xl bg-panel-2 p-4 text-sm">No photos yet. <Link href="/brand" className="font-medium underline">Upload product photos</Link> or <Link href="/studio" className="font-medium underline">create images in AI Studio</Link>.</p>
+              <p className="mt-4 rounded-2xl bg-panel-2 p-4 text-sm">No photos yet. <Link href="/brand" className="font-medium underline">Upload product photos</Link>{!FOCUS_MODE && <> or <Link href="/studio" className="font-medium underline">create images in AI Studio</Link></>}.</p>
             ) : (
               <div className="mt-4 grid grid-cols-3 gap-2">
                 {data.media.map((m) => {

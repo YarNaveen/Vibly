@@ -13,7 +13,7 @@ const cormorant = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-cor
 const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", weight: ["400", "500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
-  title: process.env.NEXT_PUBLIC_APP_NAME || "NFC Marketing Mitra",
+  title: process.env.NEXT_PUBLIC_APP_NAME || "Vibly",
   description: "Your business. Your AI marketing team. Videos, posters and social campaigns for small businesses.",
 };
 

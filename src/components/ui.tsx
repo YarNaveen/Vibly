@@ -2,6 +2,7 @@
 import clsx from "clsx";
 import { Loader2, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { FOCUS_MODE } from "@/lib/focus";
 
 export const cx = clsx;
 
@@ -77,7 +78,7 @@ export function PageHeader({ title, subtitle, actions, icon }: { title: string; 
       <div className="flex min-w-0 items-center gap-3">
         {icon && <div className="hidden">{icon}</div>}
         {/* Mitra (the one AI agent) lives here on pages without a hero banner. */}
-        <div data-agent-home aria-hidden className="-my-2 size-[76px] shrink-0" />
+        {!FOCUS_MODE && <div data-agent-home aria-hidden className="-my-2 size-[76px] shrink-0" />}
         <div className="min-w-0">
           <h1 className="font-light-display text-[34px] leading-tight md:text-[40px]">{title}</h1>
           {subtitle && <p className="mt-1 text-[14px] text-muted">{subtitle}</p>}

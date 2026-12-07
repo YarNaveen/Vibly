@@ -2,7 +2,7 @@ import path from "node:path";
 
 /** Central runtime configuration. Every external provider is optional: when a key is
  *  missing the platform runs that capability in demo mode so the product is usable locally. */
-export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "NFC Marketing Mitra";
+export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Vibly";
 
 export const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data");
 export const STORAGE_DIR = path.join(DATA_DIR, "storage");
@@ -47,7 +47,7 @@ export const env = {
   resendKey: process.env.RESEND_API_KEY || "",
   outreachFrom: process.env.OUTREACH_FROM || "",
   outreachReplyTo: process.env.OUTREACH_REPLY_TO || "",
-  outreachCompany: process.env.OUTREACH_COMPANY || "NFC Marketing Mitra",
+  outreachCompany: process.env.OUTREACH_COMPANY || "Vibly",
   outreachAddress: process.env.OUTREACH_ADDRESS || "",
   outreachDailyLimit: Number(process.env.OUTREACH_DAILY_LIMIT || 40),
   inboundSecret: process.env.INBOUND_EMAIL_SECRET || "",

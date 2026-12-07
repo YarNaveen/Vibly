@@ -36,12 +36,12 @@ export const ENGINES: Engine[] = [
   { id: "gemini-image-pro", kind: "image", provider: "gemini", name: "Nano Banana Pro", maker: "Google Gemini", badge: "Best", free: false, needs: "GEMINI_API_KEY", blurb: "Gemini's highest-quality images, sharp detail and lighting, up to 2K." },
   { id: "free-flux", kind: "image", provider: "pollinations", name: "FLUX Schnell", maker: "Black Forest Labs · Pollinations", badge: "Free", free: true, blurb: "Free image model, no key needed. Good for drafts and backgrounds." },
   { id: "free-zimage", kind: "image", provider: "pollinations", name: "Z-Image Turbo", maker: "Pollinations", badge: "Free", free: true, blurb: "Free, fast photoreal images, no key needed." },
-  { id: "demo-image", kind: "image", provider: "demo", name: "Demo artwork", maker: "NFC Marketing Mitra", free: true, blurb: "Instant gradient artwork for testing layouts offline." },
+  { id: "demo-image", kind: "image", provider: "demo", name: "Demo artwork", maker: "Vibly", free: true, blurb: "Instant gradient artwork for testing layouts offline." },
 
   /* ------------------------------- Video ------------------------------- */
   { id: "kie-video", kind: "video", provider: "kie", name: "Kling / Grok Imagine (kie.ai)", maker: "kie.ai", free: false, needs: "KIE_API_KEY", blurb: "Animates your product photo, or creates a clip from text." },
   { id: "gemini-video", kind: "video", provider: "gemini", name: "Gemini Omni Flash", maker: "Google Gemini", badge: "New", free: false, needs: "GEMINI_API_KEY", blurb: "Google's video model (successor to Veo): text or photo to an 8-second clip with your Gemini key." },
-  { id: "demo-video", kind: "video", provider: "demo", name: "Motion graphics", maker: "NFC Marketing Mitra", badge: "Free", free: true, blurb: "Smooth zoom and pan animation of your photos. Free, no AI key." },
+  { id: "demo-video", kind: "video", provider: "demo", name: "Motion graphics", maker: "Vibly", badge: "Free", free: true, blurb: "Smooth zoom and pan animation of your photos. Free, no AI key." },
 
   /* ------------------------------- Voice ------------------------------- */
   { id: "kie-voice", kind: "voice", provider: "kie", name: "ElevenLabs (kie.ai)", maker: "ElevenLabs", badge: "Studio", free: false, needs: "KIE_API_KEY", blurb: "Studio-quality human voices." },
