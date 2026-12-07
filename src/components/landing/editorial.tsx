@@ -1,0 +1,289 @@
+"use client";
+/* eslint-disable @next/next/no-img-element */
+/* Editorial sections under the hero: cream paper, tall serif with italic capitals, scroll-driven motion. */
+import Link from "next/link";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowRight, ArrowUpRight, ChevronRight, Plus } from "lucide-react";
+import { WorkPosterCard } from "@/components/work/media";
+import { useInView, useProgress } from "@/components/work/kit";
+import { WORK, px } from "@/content/work";
+import { BASE_PATH } from "@/lib/base-path";
+
+export const PAPER = "#f3efe7";
+export const INK = "#171512";
+const DISPLAY = "var(--l-display)";
+const SANS = "var(--l-sans)";
+const EASE = "cubic-bezier(.2,.75,.2,1)";
+const vid = (n: string) => `${BASE_PATH}/videos/${n}.mp4`;
+
+/* ------------------------------------------------------------------ */
+/* Type helpers                                                        */
+/* ------------------------------------------------------------------ */
+
+/** A word whose first letter is set in italic, the signature of this style. */
+function W({ w }: { w: string }) {
+  return <><em className="italic">{w[0]}</em>{w.slice(1)}</>;
+}
+
+/** Words that unblur and rise one after another when the line scrolls into view. */
+function BlurIn({ text, className = "", style, delay = 0, caps = true }: { text: string; className?: string; style?: CSSProperties; delay?: number; caps?: boolean }) {
+  const [ref, on] = useInView<HTMLSpanElement>(0.3);
+  return (
+    <span ref={ref} className={className} style={style}>
+      {text.split(" ").map((w, i) => (
+        <span key={i} className="inline-block whitespace-pre" style={{ opacity: on ? 1 : 0, filter: on ? "blur(0)" : "blur(12px)", transform: on ? "none" : "translateY(.25em)", transition: `opacity 1s ${EASE} ${delay + i * 70}ms, filter 1s ${EASE} ${delay + i * 70}ms, transform 1s ${EASE} ${delay + i * 70}ms` }}>
+          {caps ? <W w={w} /> : w}{" "}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const Label = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
+  <span className={`text-[11px] font-medium uppercase tracking-[.14em] ${className}`} style={{ fontFamily: SANS }}>{children}</span>
+);
+
+/** Progress through a tall section: 0 when its top reaches the viewport top, 1 when its bottom reaches the viewport bottom. */
+function useStickyProgress<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const el = ref.current; if (!el) return;
+      const r = el.getBoundingClientRect();
+      setP(Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight))));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    tick();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+  }, []);
+  return [ref, p] as const;
+}
+
+/** Muted looping video that only plays while on screen. */
+function LoopVideo({ src, className = "", style }: { src: string; className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current; if (!v) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.05 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return <video ref={ref} src={src} muted loop playsInline preload="metadata" className={className} style={style} />;
+}
+
+/* ------------------------------------------------------------------ */
+/* 1 · Full-bleed band                                                 */
+/* ------------------------------------------------------------------ */
+export function Band() {
+  const [ref, p] = useProgress<HTMLElement>();
+  const lines = [["Made", "by", "AI,"], ["loved", "by", "customers."]];
+  let n = 0;
+  return (
+    <section id="services" ref={ref} className="relative h-[100svh] min-h-[560px] scroll-mt-0 overflow-hidden bg-black text-white">
+      <div className="absolute inset-0" style={{ transform: `translateY(${(p - 0.5) * -90}px) scale(${1.18 - p * 0.14})` }}>
+        <LoopVideo src={vid("ad-06")} className="size-full object-cover" />
+      </div>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.1)_60%),linear-gradient(0deg,rgba(0,0,0,.45),transparent_35%)]" />
+      <h2 className="absolute left-[3vw] top-1/2 -translate-y-1/2 text-[clamp(48px,8vw,128px)] leading-[.9] tracking-[-.02em]" style={{ fontFamily: DISPLAY }}>
+        {lines.map((l, li) => (
+          <span key={li} className="block">
+            {l.map((w) => {
+              const i = n++;
+              // each word fills in as the band scrolls up through the viewport
+              const o = Math.min(1, Math.max(0.22, (p - 0.18 - i * 0.035) * 5));
+              return <span key={w} className="inline-block transition-opacity duration-300" style={{ opacity: o }}><W w={w} />&nbsp;</span>;
+            })}
+          </span>
+        ))}
+      </h2>
+      <div className="absolute inset-x-[3vw] bottom-7 flex items-end justify-between gap-6">
+        <p className="max-w-[260px] text-[13px] leading-snug text-white/85" style={{ fontFamily: SANS }}>Written, designed and edited by Vibly, in minutes, in your own colours.</p>
+        <span className="hidden items-center gap-2 text-white/80 sm:flex"><span className="relative h-[18px] w-[12px] rounded-full border border-white/70"><span className="absolute left-1/2 top-1 size-[3px] -translate-x-1/2 rounded-full bg-white" style={{ animation: "ed-dot 1.6s ease-in-out infinite" }} /></span><Label>Scroll</Label></span>
+        <a href="#work" className="group flex items-center gap-2 border-b border-white/60 pb-1 italic" style={{ fontFamily: DISPLAY, fontSize: 15 }}>
+          <span className="not-italic"><Label>Explore our work</Label></span><ArrowRight className="size-3.5 transition group-hover:translate-x-1" />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 2 · Four formats bento                                              */
+/* ------------------------------------------------------------------ */
+type Tile = { n: string; title: string; note: string; href: string; img?: string; video?: string; span: string };
+const TILES: Tile[] = [
+  { n: "01", title: "Websites.", note: "Live in one click.", href: "/work/home-interiors", img: px(WORK[0].photos[0], 1200), span: "md:col-span-5" },
+  { n: "02", title: "Posters.", note: "Every size, one design.", href: "#posters", img: px(WORK[6].photos[0], 1600), span: "md:col-span-7" },
+  { n: "03", title: "Videos.", note: "Reels that stop the scroll.", href: "#posters", video: vid("ad-02"), span: "md:col-span-7" },
+  { n: "04", title: "Social posts.", note: "A month, planned for you.", href: "/signup", img: px(WORK[5].photos[0], 1200), span: "md:col-span-5" },
+];
+
+function TileCard({ t, i }: { t: Tile; i: number }) {
+  const [ref, on] = useInView<HTMLAnchorElement>(0.2);
+  const inner = (
+    <>
+      <div className="absolute inset-0 transition-transform duration-[1.4s] group-hover:scale-[1.05]" style={{ transform: on ? undefined : "scale(1.18)", transition: `transform 1.6s ${EASE} ${i * 90}ms` }}>
+        {t.video ? <LoopVideo src={t.video} className="size-full object-cover" /> : <img src={t.img} alt="" className="size-full object-cover" />}
+      </div>
+      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.5),transparent_45%)]" />
+      <span className="absolute left-5 top-4 text-[15px] italic text-white opacity-0 transition duration-500 group-hover:opacity-100" style={{ fontFamily: DISPLAY }}>{t.n}</span>
+      <span className="absolute bottom-6 right-5 max-w-[120px] translate-y-2 text-right text-[11.5px] leading-snug text-white opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100" style={{ fontFamily: SANS }}>{t.note}</span>
+      <div className="absolute bottom-5 left-5 text-white">
+        <p className="text-[clamp(32px,3.4vw,52px)] leading-none" style={{ fontFamily: DISPLAY }}><W w={t.title} /></p>
+        <span className="mt-3 flex max-h-0 items-center gap-2 overflow-hidden border-b border-white/0 opacity-0 transition-all duration-500 group-hover:max-h-8 group-hover:border-white/60 group-hover:pb-1 group-hover:opacity-100"><Label>Explore</Label><ArrowRight className="size-3.5" /></span>
+      </div>
+    </>
+  );
+  const cls = `group relative block h-[clamp(300px,38vw,560px)] overflow-hidden rounded-[20px] bg-[#d9d2c4] ${t.span}`;
+  const st: CSSProperties = { clipPath: on ? "inset(0 0 0 0 round 20px)" : "inset(14% 0 0 0 round 20px)", opacity: on ? 1 : 0, transition: `clip-path 1.2s ${EASE} ${i * 90}ms, opacity .8s ease ${i * 90}ms` };
+  return t.href.startsWith("/") ? <Link ref={ref} href={t.href} className={cls} style={st}>{inner}</Link> : <a ref={ref} href={t.href} className={cls} style={st}>{inner}</a>;
+}
+
+export function Formats() {
+  return (
+    <section id="work" className="scroll-mt-16 px-3 pb-3 pt-24 sm:px-6" style={{ background: PAPER, color: INK }}>
+      <div className="flex flex-wrap items-end justify-between gap-6 px-1 pb-8">
+        <h2 className="text-[clamp(44px,6.4vw,96px)] leading-[.92] tracking-[-.02em]" style={{ fontFamily: DISPLAY }}>
+          <BlurIn text="Four Formats." className="block" /><BlurIn text="Endless Stories." className="block" delay={180} />
+        </h2>
+        <p className="max-w-[260px] text-right text-[13px] leading-snug" style={{ fontFamily: SANS }}>Each piece is written for your business and finished by hand-tuned AI, in small batches.</p>
+      </div>
+      <div className="grid gap-2.5 md:grid-cols-12">{TILES.map((t, i) => <TileCard key={t.n} t={t} i={i} />)}</div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3 · Sticky showcase: one sample business per scroll step            */
+/* ------------------------------------------------------------------ */
+export function Showcase() {
+  const [ref, p] = useStickyProgress<HTMLElement>();
+  const N = WORK.length;
+  const pos = p * (N - 1); // continuous position through the businesses
+  const active = Math.round(pos);
+  const site = WORK[active];
+  return (
+    <section id="posters" ref={ref} className="relative" style={{ height: `${N * 60 + 60}vh`, background: PAPER }}>
+      <span id="reels" className="absolute top-[40%]" />
+      <div className="sticky top-0 grid h-[100svh] gap-2.5 px-3 pb-3 pt-[84px] sm:px-6 md:grid-cols-2">
+        {/* Left: the business, its photo and the facts */}
+        <div className="relative hidden overflow-hidden rounded-[20px] bg-[#cfc6b6] md:block">
+          {WORK.map((w, i) => (
+            <img key={w.slug} src={px(w.photos[0], 1400)} alt="" className="absolute inset-0 size-full object-cover" style={{ opacity: i === active ? 1 : 0, transform: i === active ? "scale(1)" : "scale(1.08)", transition: `opacity .8s ${EASE}, transform 1.4s ${EASE}` }} />
+          ))}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45),transparent_32%,transparent_58%,rgba(0,0,0,.55))]" />
+          <p key={site.slug} className="absolute inset-x-0 top-7 text-center text-[clamp(30px,2.8vw,44px)] text-white" style={{ fontFamily: DISPLAY, textShadow: "0 2px 24px rgba(0,0,0,.35)", animation: `ed-in .8s ${EASE} both` }}><W w={`${site.name.split(" ")[0]}.`} /></p>
+          <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-3 text-white">
+            <div className="flex items-center gap-1.5">
+              <Link href={`/work/${site.slug}`} className="flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[.08em] text-black backdrop-blur transition hover:bg-white" style={{ fontFamily: SANS }}><ArrowUpRight className="size-3.5" />Visit site</Link>
+              <span className="rounded-full bg-white/85 px-3 py-1.5 text-[11px] font-medium text-black backdrop-blur" style={{ fontFamily: SANS }}>{site.kind}</span>
+            </div>
+            <p className="flex items-center gap-2 text-[12.5px]" style={{ fontFamily: SANS }}>{site.label}<span className="opacity-60">•</span>{site.city}<span className="opacity-60">•</span>Site, posters & reels</p>
+          </div>
+        </div>
+        {/* Right: the posters on a turning carousel */}
+        <div className="relative overflow-hidden rounded-[20px] bg-[#0b0a09] text-white">
+          <span className="absolute left-1/2 top-5 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-white/85"><span className="size-2 rounded-full border border-white/70" /><Label>Scroll to explore</Label></span>
+          {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y], i) => <Plus key={i} aria-hidden className="absolute size-3 text-white/30" style={{ left: `calc(50% + ${x * 34}%)`, top: `calc(50% + ${y * 28}%)` }} strokeWidth={1.2} />)}
+          <div className="absolute inset-0 grid place-items-center" style={{ perspective: 1300 }}>
+            {WORK.map((w, i) => {
+              const d = i - pos;
+              const ad = Math.abs(d);
+              if (ad > 2.6) return null;
+              return (
+                <div key={w.slug} className="absolute" style={{ transform: `translateX(calc(${d} * min(340px, 26vw))) translateZ(${-ad * 200}px) rotateY(${-d * 34}deg) scale(${1 - Math.min(0.4, ad * 0.2)})`, opacity: Math.max(0, 1 - ad * 0.5), zIndex: 10 - Math.round(ad), filter: `brightness(${1 - Math.min(0.6, ad * 0.35)})` }}>
+                  <div style={{ animation: ad < 0.5 ? "ed-float 6s ease-in-out infinite" : undefined }}>
+                    <div className="overflow-hidden rounded-[10px] shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)]"><WorkPosterCard site={w} poster={w.posters[0]} maxHeight={360} /></div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="absolute inset-x-0 bottom-12 text-center text-[13px] text-white/60 md:hidden" style={{ fontFamily: SANS }}>{site.name} · {site.label}</p>
+          <div className="absolute inset-x-0 bottom-6 flex justify-center gap-1.5">{WORK.map((w, i) => <span key={w.slug} className="h-1 rounded-full transition-all duration-500" style={{ width: i === active ? 18 : 4, background: i === active ? "#fff" : "rgba(255,255,255,.3)" }} />)}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 4 · Editorial statement                                             */
+/* ------------------------------------------------------------------ */
+export function Statement() {
+  const [ref, p] = useProgress<HTMLElement>();
+  let n = 0;
+  // Big words light up in reading order as the card scrolls through the view.
+  const big = (text: string, className = "") => (
+    <span className={`text-[clamp(30px,4.3vw,62px)] leading-[1] tracking-[-.02em] ${className}`} style={{ fontFamily: DISPLAY }}>
+      {text.split(" ").map((w) => { const i = n++; const o = Math.min(1, Math.max(0.15, (p - 0.22 - i * 0.012) * 7)); return <span key={i} className="inline-block transition-[opacity,filter] duration-300" style={{ opacity: o, filter: `blur(${(1 - o) * 4}px)` }}><W w={w} />&nbsp;</span>; })}
+    </span>
+  );
+  const small = (children: ReactNode, className = "") => <span className={`block text-[13px] leading-snug ${className}`} style={{ fontFamily: SANS }}>{children}</span>;
+  return (
+    <section id="story" ref={ref} className="relative scroll-mt-16 overflow-hidden px-3 py-[12vh] sm:px-6">
+      <div className="absolute inset-0" style={{ transform: `translateY(${(p - 0.5) * -120}px) scale(1.15)` }}>
+        <img src={px(WORK[6].photos[2], 1800)} alt="" className="size-full object-cover" />
+      </div>
+      <div className="absolute inset-0 bg-[#f3efe7]/10" />
+      <div className="relative mx-auto max-w-[1180px] rounded-[22px] px-5 py-10 text-center sm:px-10 sm:py-14" style={{ background: PAPER, color: INK, transform: `translateY(${(0.5 - p) * 60}px)` }}>
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 md:justify-between">{big("Marketing Doesn't")}{small(<>Some brands blend in.<br />Yours doesn&apos;t have to.</>, "order-last md:order-none")}{big("Need To Be Loud.")}</div>
+        <div className="mt-1">{big("We Like Unusual Ideas.")}</div>
+        <div className="mx-auto mt-6 grid max-w-[760px] items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
+          {small(<>bold colours,<br />unexpected hooks</>, "md:text-right")}
+          <div className="relative mx-auto aspect-[4/3.3] w-[min(300px,80vw)] overflow-hidden rounded-[18px]">
+            <LoopVideo src={vid("ad-07")} className="size-full scale-[1.06] object-cover" />
+            <a href="#pricing" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full bg-black/60 px-3.5 py-2 text-white backdrop-blur transition hover:bg-black/80"><Label>See plans</Label><ChevronRight className="size-3.5" /></a>
+          </div>
+          {small(<>and posts that<br />get better every week</>, "md:text-left")}
+        </div>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 md:justify-between">{big("The Longer You")}{small(<>the kind of details that become more interesting the longer you look</>, "order-last max-w-[240px] md:order-none")}{big("Look At Them.")}</div>
+        <div className="mt-1">{big("Keep It Interesting.")}</div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 5 · Footer                                                          */
+/* ------------------------------------------------------------------ */
+export function EdFooter() {
+  const cols: [string, [string, string][]][] = [
+    ["Make", [["Websites", "#work"], ["Posters", "#posters"], ["Video reels", "#reels"], ["Social posts", "/signup"]]],
+    ["Explore", [["Sample sites", "/work/restaurant"], ["Our story", "#story"], ["Pricing", "#pricing"]]],
+    ["Help", [["FAQ", "#faq"], ["Sign in", "/login"], ["Start free", "/signup"]]],
+  ];
+  return (
+    <footer className="bg-[#0b0a09] px-5 pb-8 pt-14 text-white sm:px-8">
+      <div className="mx-auto grid max-w-[1320px] gap-10 md:grid-cols-[1.2fr_2fr_1.4fr]">
+        <div>
+          <p className="text-[34px] italic leading-none" style={{ fontFamily: DISPLAY }}>Vibly</p>
+          <Label className="mt-2 block text-white/45">AI marketing studio</Label>
+        </div>
+        <div className="grid grid-cols-3 gap-6" style={{ fontFamily: SANS }}>
+          {cols.map(([h, links]) => (
+            <div key={h}>
+              <Label className="text-white">{h}</Label>
+              <ul className="mt-4 space-y-2 text-[13px] text-white/60">{links.map(([l, href]) => <li key={l}>{href.startsWith("/") ? <Link href={href} className="transition hover:text-white">{l}</Link> : <a href={href} className="transition hover:text-white">{l}</a>}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <div style={{ fontFamily: SANS }}>
+          <p className="text-[13px] text-white/60">Notes on new templates, sample work and things worth trying.</p>
+          <Link href="/signup" className="group mt-5 flex items-center justify-between border-b border-white/30 pb-2.5 transition hover:border-white"><Label>Start free with Vibly</Label><ArrowRight className="size-4 transition group-hover:translate-x-1" /></Link>
+        </div>
+      </div>
+      <div className="mx-auto mt-14 flex max-w-[1320px] flex-wrap justify-between gap-3 text-[12px] text-white/40" style={{ fontFamily: SANS }}>
+        <span>Sample work shows fictional businesses. Photos & footage: <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">Pexels</a>.</span>
+        <span>© {new Date().getFullYear()} Vibly</span>
+      </div>
+    </footer>
+  );
+}
+
+export { BlurIn, W, Label, DISPLAY, SANS };

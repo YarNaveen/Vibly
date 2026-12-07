@@ -16,7 +16,7 @@ const SLIDES: { name: string; kind: string; cta: string; C: ComponentType<SlideP
   { name: "VELL studio", kind: "Fashion", cta: "Style my brand", C: dynamic(() => import("./slides/vell").then((m) => m.VellSlide), { ssr: false, loading }) },
 ];
 const AUTOPLAY = 12000;
-const NAV: [string, string][] = [["#services", "Services"], ["#work", "Our work"], ["#posters", "Posters"], ["#reels", "Videos"], ["#pricing", "Pricing"]];
+const NAV: [string, string][] = [["#services", "Services"], ["#work", "Our work"], ["#posters", "Showcase"], ["#story", "Story"], ["#pricing", "Pricing"]];
 const EASE = "cubic-bezier(.77,0,.18,1)";
 
 export function HeroSlider() {
