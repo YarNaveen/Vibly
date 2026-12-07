@@ -153,7 +153,7 @@ export default function Landing() {
           <div className="rise-in"><Eyebrow>AI marketing studio for local businesses</Eyebrow></div>
           <h1 className="rise-in mx-auto mt-6 max-w-[1180px] text-[clamp(46px,6.6vw,108px)] font-extrabold leading-[0.92] tracking-[-0.06em]" style={{ animationDelay: "80ms" }}>
             Make your{" "}
-            <span className="relative inline-block min-w-[3.2ch] [perspective:600px]">
+            <span className="relative inline-block [perspective:600px]">
               <em key={word} className="word-in text-shine pr-[0.06em] font-normal italic tracking-[-0.03em]" style={{ fontFamily: "var(--font-playfair)" }}>{ROTATE[word]}</em>
             </span>
             <br />impossible to <span className="relative whitespace-nowrap">scroll past.<svg viewBox="0 0 300 20" className="absolute -bottom-[0.12em] left-0 h-[0.18em] w-full" preserveAspectRatio="none"><path d="M3 15 C 80 3, 200 3, 297 12" stroke="#ff3d8b" strokeWidth="6" fill="none" strokeLinecap="round" /></svg></span>
