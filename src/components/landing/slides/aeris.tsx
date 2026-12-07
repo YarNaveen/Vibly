@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 
 const IMG = (file: string, w: number, q: number) =>
   "https://images.higgs.ai/?default=1&output=webp&url=" + encodeURIComponent("https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/" + file) + "&w=" + w + "&q=" + q;
@@ -45,16 +44,8 @@ const PICS: [string, string, number, string][] = [
 const N = PICS.length;
 /* Water ripple: [top, half-width, widen] by picture index. */
 const RIPPLE: Record<number, [number, number, number]> = { 0: [0.59, 1, 0], 1: [0.675, 1, 0], 2: [0.835, 1, 0], 5: [0.735, 0.24, 1.05] };
-const CHAPTERS: [string, string, string][] = [
-  ["01 · The Tower", "Fall Into", "the Sky"],
-  ["02 · The Hills", "Follow", "the Light"],
-  ["03 · The Villa", "Every Door", "Stands Open"],
-  ["04 · The Shore", "Arrive at", "the Water"],
-];
-const chapterOf = (i: number) => (i < 17 ? 0 : i < 21 ? 1 : i < 28 ? 2 : 3);
 const wrap = (i: number) => ((i % N) + N) % N;
 const dist = (i: number, k: number) => Math.round(((i - k + N + N / 2) % N) - N / 2); // signed wrapped distance
-const EASE = "cubic-bezier(.77,0,.18,1)";
 const RISE = "cubic-bezier(.16,1,.3,1)";
 
 const VS = `#version 300 es
@@ -126,10 +117,7 @@ export function AerisSlide({ active }: { active: boolean }) {
   const push = useRef<(dv: number) => void>(() => {});
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
-  const [cur, setCur] = useState(4);
   const [hint, setHint] = useState(true);
-  const [shown, setShown] = useState(0);
-  const [phase, setPhase] = useState<"in" | "out" | "pre">("in");
   const [fallback, setFallback] = useState(false);
 
   useEffect(() => { activeRef.current = active; }, [active]);
@@ -331,7 +319,7 @@ export function AerisSlide({ active }: { active: boolean }) {
     const ro = new ResizeObserver(resize); ro.observe(el); resize();
 
     // ---------- loop ----------
-    let last = performance.now(), shownH = PICS[4][2], lastCur = -1;
+    let last = performance.now(), shownH = PICS[4][2];
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -360,9 +348,6 @@ export function AerisSlide({ active }: { active: boolean }) {
       }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      // picture filling most of the screen: k+1 once it covers more than half the view
-      const c = f > 0.5 ? wrap(k + 1) : kk;
-      if (c !== lastCur) { lastCur = c; setCur(c); }
       const target = PICS[kk][2] + (PICS[wrap(k + 1)][2] - PICS[kk][2]) * f;
       shownH += (target - shownH) * (1 - Math.exp(-6 * dt));
       if (heightEl.current) heightEl.current.textContent = String(Math.round(shownH));
@@ -380,27 +365,6 @@ export function AerisSlide({ active }: { active: boolean }) {
     };
   }, []);
 
-  // Headline swaps only when the chapter changes: old lines slide up and out, new ones slide in.
-  const chapter = chapterOf(cur);
-  const swapping = useRef(false);
-  useEffect(() => {
-    if (chapter === shown || swapping.current) return;
-    swapping.current = true;
-    const a = setTimeout(() => setPhase("out"), 0);
-    const b = setTimeout(() => {
-      setShown(chapter); setPhase("pre");
-      requestAnimationFrame(() => requestAnimationFrame(() => { setPhase("in"); swapping.current = false; }));
-    }, 820);
-    return () => { clearTimeout(a); clearTimeout(b); swapping.current = false; };
-  }, [chapter, shown]);
-
-  const next = wrap(cur + 1);
-  const [label, l1, l2] = CHAPTERS[shown];
-  const line = (d: number): React.CSSProperties => ({
-    display: "block",
-    transform: phase === "in" ? "translateY(0)" : phase === "out" ? "translateY(-108%)" : "translateY(108%)",
-    transition: phase === "pre" ? "none" : `transform .8s ${EASE} ${d}ms`,
-  });
   const rise = (d: number): React.CSSProperties => ({ opacity: ready ? 1 : 0, transform: ready ? "none" : "translateY(16px)", transition: `opacity 1s ${RISE} ${d}s, transform 1s ${RISE} ${d}s` });
 
   if (fallback) {
@@ -416,35 +380,6 @@ export function AerisSlide({ active }: { active: boolean }) {
       <div className="pointer-events-none absolute left-1/2 top-[calc(58px+clamp(12px,2.2vh,24px))] -translate-x-1/2 text-center" style={rise(0.15)}>
         <div className="leading-none tracking-[.2em]" style={{ fontFamily: "var(--l-marcellus)", fontSize: "clamp(30px,3.1vw,46px)", paddingLeft: ".2em" }}>AERIS</div>
         <div className="mt-2 text-[10px] font-semibold tracking-[.42em]" style={{ paddingLeft: ".42em" }}>SKY HOMES</div>
-      </div>
-
-      {/* Chapter + headline */}
-      <div className="pointer-events-none absolute left-[4.2vw] bottom-[calc(66px+clamp(18px,3.6vh,40px))] max-[760px]:bottom-[230px] max-[760px]:right-[20px]" style={rise(0.3)}>
-        <div className="flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[.28em]" style={{ opacity: phase === "in" ? 1 : 0, transition: "opacity .5s ease" }}>
-          <span className="h-px w-7 bg-white" />{label}
-        </div>
-        <h2 className="mt-3.5 font-bold leading-[.98] tracking-[-.035em] max-[760px]:!text-[12vw]" style={{ fontSize: "clamp(44px,6.1vw,104px)", textShadow: "0 2px 30px rgba(0,0,0,.22)" }}>
-          <span className="block overflow-hidden pb-[.06em]"><span style={line(0)}>{l1}</span></span>
-          <span className="block overflow-hidden pb-[.06em]"><span style={line(60)}>{l2}</span></span>
-        </h2>
-      </div>
-
-      {/* Cards */}
-      <div className="absolute bottom-[calc(66px+clamp(18px,3.6vh,40px))] right-[4.2vw] flex items-stretch gap-4 text-[#121418] max-[760px]:bottom-[80px] max-[760px]:left-5 max-[760px]:right-5 max-[760px]:gap-2.5" style={rise(0.45)}>
-        <button onClick={() => push.current(1.5)} className="relative flex min-w-[270px] items-center gap-3.5 rounded-[20px] bg-white p-3 pr-12 text-left shadow-[0_20px_50px_-18px_rgba(0,0,0,.45)] transition-transform duration-300 hover:-translate-y-1 max-[760px]:min-w-0 max-[760px]:flex-1 max-[760px]:pr-3" aria-label={`Dive to ${PICS[next][0]}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={next} src={IMG(PICS[next][3], 512, 72)} alt="" className="h-[74px] w-[96px] shrink-0 rounded-[13px] object-cover max-[760px]:h-[52px] max-[760px]:w-[64px]" style={{ animation: "lp-fade .35s ease both" }} />
-          <span key={`t${next}`} className="min-w-0" style={{ animation: "lp-fade .35s ease both" }}>
-            <span className="block text-[10px] font-semibold tracking-[.22em] text-[#9aa1ad]">NEXT</span>
-            <span className="mt-0.5 block truncate text-[15px] font-semibold">{PICS[next][0]}</span>
-            <span className="block truncate text-[11px] text-[#6b7280]">{PICS[next][1]}</span>
-          </span>
-          <span className="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-black text-white max-[760px]:hidden"><ArrowUpRight className="size-3.5" /></span>
-        </button>
-        <div className="flex flex-col justify-center rounded-[20px] bg-white px-5 py-3 shadow-[0_20px_50px_-18px_rgba(0,0,0,.45)] transition-transform duration-300 hover:-translate-y-1">
-          <div className="text-[34px] font-semibold leading-none tabular-nums max-[760px]:text-[26px]"><span ref={heightEl}>{PICS[4][2]}</span><span className="ml-0.5 text-[18px]">m</span></div>
-          <div className="mt-1 whitespace-nowrap text-[12px] text-[#8b93a1]">above sea level</div>
-        </div>
       </div>
 
       {/* Height ruler */}

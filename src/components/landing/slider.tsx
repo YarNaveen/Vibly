@@ -123,7 +123,6 @@ export function HeroSlider() {
                 className={`relative w-[132px] overflow-hidden rounded-[14px] px-3.5 pb-2.5 pt-2 text-left transition ${i === cur ? "bg-white/[.09] text-white" : "text-white/50 hover:bg-white/[.05] hover:text-white"}`}>
                 <span className="block truncate text-[13px] font-medium">{s.name}</span>
                 <span className="block truncate text-[11px] text-white/40">{s.kind}</span>
-                <span className="absolute inset-x-3.5 bottom-1.5 h-[2px] overflow-hidden rounded-full bg-white/10"><span ref={(el) => { bars.current[i] = el; }} className="block h-full origin-left bg-white" style={{ transform: i < cur ? "scaleX(1)" : "scaleX(0)" }} /></span>
               </button>
             ))}
           </div>
