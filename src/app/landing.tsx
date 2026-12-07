@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check, Menu, Plus, X } from "lucide-react";
 import { VibelyLogo } from "@/components/brand";
 import { HeroSlider } from "@/components/landing/slider";
-import { Band, BlurIn, DISPLAY, EdFooter, Formats, INK, Label, PAPER, SANS, Showcase, Statement, W } from "@/components/landing/editorial";
+import { Orbit } from "@/components/landing/orbit";
+import { BlurIn, DISPLAY, EdFooter, Formats, INK, Label, PAPER, SANS, Showcase, Statement, W } from "@/components/landing/editorial";
 
 const PLANS = [
   { name: "Starter", desc: "One campaign for one offer", price: "₹499", per: "/campaign", items: ["2 posters in every size", "1 short video reel", "Captions & hashtags", "1 revision round"] },
@@ -53,7 +54,7 @@ export default function Landing() {
       </header>
 
       <HeroSlider />
-      <Band />
+      <Orbit />
       <Formats />
       <Showcase />
       <Statement />
@@ -61,7 +62,7 @@ export default function Landing() {
       {/* ---------------- Pricing ---------------- */}
       <section id="pricing" className="scroll-mt-16 px-3 pb-24 pt-28 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-6 px-1 pb-8">
-          <h2 className="text-[clamp(44px,6.4vw,96px)] leading-[.92] tracking-[-.02em]" style={{ fontFamily: DISPLAY }}>
+          <h2 className="text-[clamp(40px,5.4vw,84px)] font-medium leading-[.95] tracking-[-.045em]" style={{ fontFamily: DISPLAY }}>
             <BlurIn text="Three Plans." className="block" /><BlurIn text="One Studio." className="block" delay={180} />
           </h2>
           <p className="max-w-[260px] text-right text-[13px] leading-snug">Start free. Upgrade when you&apos;re ready. Cancel anytime.</p>
@@ -70,7 +71,7 @@ export default function Landing() {
           {PLANS.map((p) => (
             <div key={p.name} className={`flex flex-col rounded-[20px] p-7 sm:p-8 ${p.hot ? "bg-[#171512] text-white" : "bg-[#fbf9f5]"}`}>
               <div className="flex items-center justify-between"><Label>{p.name}</Label>{p.hot && <span className="rounded-full bg-white/10 px-3 py-1 text-[11px]">Most popular</span>}</div>
-              <p className="mt-10 text-[clamp(52px,5vw,76px)] leading-none" style={{ fontFamily: DISPLAY }}><W w={p.price} /><span className="ml-1 text-[16px] opacity-60" style={{ fontFamily: SANS }}>{p.per}</span></p>
+              <p className="mt-10 text-[clamp(44px,4.4vw,64px)] font-medium leading-none tracking-[-.05em]" style={{ fontFamily: DISPLAY }}><W w={p.price} /><span className="ml-1 text-[16px] opacity-60" style={{ fontFamily: SANS }}>{p.per}</span></p>
               <p className={`mt-2 text-[13.5px] ${p.hot ? "text-white/60" : "text-[#6b655c]"}`}>{p.desc}</p>
               <ul className="mt-8 space-y-2.5 text-[13.5px]">{p.items.map((it) => <li key={it} className="flex items-center gap-2.5"><Check className="size-3.5 opacity-70" strokeWidth={2.5} />{it}</li>)}</ul>
               <Link href="/signup" className={`group mt-10 flex items-center justify-between border-b pb-2.5 ${p.hot ? "border-white/40" : "border-black/30"}`}><Label>Get started</Label><ArrowRight className="size-4 transition group-hover:translate-x-1" /></Link>
@@ -82,11 +83,11 @@ export default function Landing() {
       {/* ---------------- FAQ ---------------- */}
       <section id="faq" className="scroll-mt-16 px-3 pb-28 sm:px-6">
         <div className="mx-auto grid max-w-[1320px] gap-10 md:grid-cols-[1fr_1.6fr]">
-          <h2 className="text-[clamp(40px,5vw,76px)] leading-[.95] tracking-[-.02em]" style={{ fontFamily: DISPLAY }}><BlurIn text="Questions," className="block" /><BlurIn text="Answered." className="block" delay={150} /></h2>
+          <h2 className="text-[clamp(36px,4.4vw,68px)] font-medium leading-[.95] tracking-[-.045em]" style={{ fontFamily: DISPLAY }}><BlurIn text="Questions," className="block" /><BlurIn text="Answered." className="block" delay={150} /></h2>
           <div className="border-t border-black/15">
             {FAQS.map((f, i) => (
               <div key={f.q} className="border-b border-black/15">
-                <button onClick={() => setFaq(faq === i ? null : i)} className="flex w-full items-center justify-between gap-4 py-5 text-left text-[clamp(20px,1.8vw,26px)]" style={{ fontFamily: DISPLAY }}><span><W w={f.q.split(" ")[0]} /> {f.q.split(" ").slice(1).join(" ")}</span><Plus className={`size-5 shrink-0 transition duration-500 ${faq === i ? "rotate-45" : ""}`} strokeWidth={1.4} /></button>
+                <button onClick={() => setFaq(faq === i ? null : i)} className="flex w-full items-center justify-between gap-4 py-5 text-left text-[clamp(17px,1.5vw,21px)] font-medium tracking-[-.02em]" style={{ fontFamily: DISPLAY }}><span><W w={f.q.split(" ")[0]} /> {f.q.split(" ").slice(1).join(" ")}</span><Plus className={`size-5 shrink-0 transition duration-500 ${faq === i ? "rotate-45" : ""}`} strokeWidth={1.4} /></button>
                 <div className="grid transition-[grid-template-rows] duration-500" style={{ gridTemplateRows: faq === i ? "1fr" : "0fr" }}><p className="overflow-hidden pr-10 text-[14.5px] leading-relaxed text-[#5e584f]"><span className="block pb-6">{f.a}</span></p></div>
               </div>
             ))}

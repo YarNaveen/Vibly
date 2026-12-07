@@ -11,7 +11,7 @@ import { BASE_PATH } from "@/lib/base-path";
 
 export const PAPER = "#f3efe7";
 export const INK = "#171512";
-const DISPLAY = "var(--l-display)";
+const DISPLAY = "var(--l-sans)"; // headings use the hero slider's font (Geist)
 const SANS = "var(--l-sans)";
 const EASE = "cubic-bezier(.2,.75,.2,1)";
 const vid = (n: string) => `${BASE_PATH}/videos/${n}.mp4`;
@@ -20,9 +20,9 @@ const vid = (n: string) => `${BASE_PATH}/videos/${n}.mp4`;
 /* Type helpers                                                        */
 /* ------------------------------------------------------------------ */
 
-/** A word whose first letter is set in italic, the signature of this style. */
+/** A heading word (kept as a component so the type treatment can change in one place). */
 function W({ w }: { w: string }) {
-  return <><em className="italic">{w[0]}</em>{w.slice(1)}</>;
+  return <>{w}</>;
 }
 
 /** Words that unblur and rise one after another when the line scrolls into view. */
@@ -77,42 +77,6 @@ function LoopVideo({ src, className = "", style }: { src: string; className?: st
 }
 
 /* ------------------------------------------------------------------ */
-/* 1 · Full-bleed band                                                 */
-/* ------------------------------------------------------------------ */
-export function Band() {
-  const [ref, p] = useProgress<HTMLElement>();
-  const lines = [["Made", "by", "AI,"], ["loved", "by", "customers."]];
-  let n = 0;
-  return (
-    <section id="services" ref={ref} className="relative h-[100svh] min-h-[560px] scroll-mt-0 overflow-hidden bg-black text-white">
-      <div className="absolute inset-0" style={{ transform: `translateY(${(p - 0.5) * -90}px) scale(${1.18 - p * 0.14})` }}>
-        <LoopVideo src={vid("ad-06")} className="size-full object-cover" />
-      </div>
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.1)_60%),linear-gradient(0deg,rgba(0,0,0,.45),transparent_35%)]" />
-      <h2 className="absolute left-[3vw] top-1/2 -translate-y-1/2 text-[clamp(48px,8vw,128px)] leading-[.9] tracking-[-.02em]" style={{ fontFamily: DISPLAY }}>
-        {lines.map((l, li) => (
-          <span key={li} className="block">
-            {l.map((w) => {
-              const i = n++;
-              // each word fills in as the band scrolls up through the viewport
-              const o = Math.min(1, Math.max(0.22, (p - 0.18 - i * 0.035) * 5));
-              return <span key={w} className="inline-block transition-opacity duration-300" style={{ opacity: o }}><W w={w} />&nbsp;</span>;
-            })}
-          </span>
-        ))}
-      </h2>
-      <div className="absolute inset-x-[3vw] bottom-7 flex items-end justify-between gap-6">
-        <p className="max-w-[260px] text-[13px] leading-snug text-white/85" style={{ fontFamily: SANS }}>Written, designed and edited by Vibly, in minutes, in your own colours.</p>
-        <span className="hidden items-center gap-2 text-white/80 sm:flex"><span className="relative h-[18px] w-[12px] rounded-full border border-white/70"><span className="absolute left-1/2 top-1 size-[3px] -translate-x-1/2 rounded-full bg-white" style={{ animation: "ed-dot 1.6s ease-in-out infinite" }} /></span><Label>Scroll</Label></span>
-        <a href="#work" className="group flex items-center gap-2 border-b border-white/60 pb-1 italic" style={{ fontFamily: DISPLAY, fontSize: 15 }}>
-          <span className="not-italic"><Label>Explore our work</Label></span><ArrowRight className="size-3.5 transition group-hover:translate-x-1" />
-        </a>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* 2 · Four formats bento                                              */
 /* ------------------------------------------------------------------ */
 type Tile = { n: string; title: string; note: string; href: string; img?: string; video?: string; span: string };
@@ -131,10 +95,10 @@ function TileCard({ t, i }: { t: Tile; i: number }) {
         {t.video ? <LoopVideo src={t.video} className="size-full object-cover" /> : <img src={t.img} alt="" className="size-full object-cover" />}
       </div>
       <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.5),transparent_45%)]" />
-      <span className="absolute left-5 top-4 text-[15px] italic text-white opacity-0 transition duration-500 group-hover:opacity-100" style={{ fontFamily: DISPLAY }}>{t.n}</span>
+      <span className="absolute left-5 top-4 text-[13px] text-white opacity-0 transition duration-500 group-hover:opacity-100" style={{ fontFamily: DISPLAY }}>{t.n}</span>
       <span className="absolute bottom-6 right-5 max-w-[120px] translate-y-2 text-right text-[11.5px] leading-snug text-white opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100" style={{ fontFamily: SANS }}>{t.note}</span>
       <div className="absolute bottom-5 left-5 text-white">
-        <p className="text-[clamp(32px,3.4vw,52px)] leading-none" style={{ fontFamily: DISPLAY }}><W w={t.title} /></p>
+        <p className="text-[clamp(28px,2.8vw,44px)] font-medium leading-none tracking-[-.04em]" style={{ fontFamily: DISPLAY }}><W w={t.title} /></p>
         <span className="mt-3 flex max-h-0 items-center gap-2 overflow-hidden border-b border-white/0 opacity-0 transition-all duration-500 group-hover:max-h-8 group-hover:border-white/60 group-hover:pb-1 group-hover:opacity-100"><Label>Explore</Label><ArrowRight className="size-3.5" /></span>
       </div>
     </>
@@ -148,7 +112,7 @@ export function Formats() {
   return (
     <section id="work" className="scroll-mt-16 px-3 pb-3 pt-24 sm:px-6" style={{ background: PAPER, color: INK }}>
       <div className="flex flex-wrap items-end justify-between gap-6 px-1 pb-8">
-        <h2 className="text-[clamp(44px,6.4vw,96px)] leading-[.92] tracking-[-.02em]" style={{ fontFamily: DISPLAY }}>
+        <h2 className="text-[clamp(40px,5.4vw,84px)] font-medium leading-[.95] tracking-[-.045em]" style={{ fontFamily: DISPLAY }}>
           <BlurIn text="Four Formats." className="block" /><BlurIn text="Endless Stories." className="block" delay={180} />
         </h2>
         <p className="max-w-[260px] text-right text-[13px] leading-snug" style={{ fontFamily: SANS }}>Each piece is written for your business and finished by hand-tuned AI, in small batches.</p>
@@ -177,7 +141,7 @@ export function Showcase() {
             <img key={w.slug} src={px(w.photos[0], 1400)} alt="" className="absolute inset-0 size-full object-cover" style={{ opacity: i === active ? 1 : 0, transform: i === active ? "scale(1)" : "scale(1.08)", transition: `opacity .8s ${EASE}, transform 1.4s ${EASE}` }} />
           ))}
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45),transparent_32%,transparent_58%,rgba(0,0,0,.55))]" />
-          <p key={site.slug} className="absolute inset-x-0 top-7 text-center text-[clamp(30px,2.8vw,44px)] text-white" style={{ fontFamily: DISPLAY, textShadow: "0 2px 24px rgba(0,0,0,.35)", animation: `ed-in .8s ${EASE} both` }}><W w={`${site.name.split(" ")[0]}.`} /></p>
+          <p key={site.slug} className="absolute inset-x-0 top-7 text-center text-[clamp(26px,2.4vw,38px)] font-medium tracking-[-.04em] text-white" style={{ fontFamily: DISPLAY, textShadow: "0 2px 24px rgba(0,0,0,.35)", animation: `ed-in .8s ${EASE} both` }}><W w={`${site.name.split(" ")[0]}.`} /></p>
           <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-3 text-white">
             <div className="flex items-center gap-1.5">
               <Link href={`/work/${site.slug}`} className="flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[.08em] text-black backdrop-blur transition hover:bg-white" style={{ fontFamily: SANS }}><ArrowUpRight className="size-3.5" />Visit site</Link>
@@ -220,7 +184,7 @@ export function Statement() {
   let n = 0;
   // Big words light up in reading order as the card scrolls through the view.
   const big = (text: string, className = "") => (
-    <span className={`text-[clamp(30px,4.3vw,62px)] leading-[1] tracking-[-.02em] ${className}`} style={{ fontFamily: DISPLAY }}>
+    <span className={`text-[clamp(26px,3.6vw,52px)] font-medium leading-[1.05] tracking-[-.04em] ${className}`} style={{ fontFamily: DISPLAY }}>
       {text.split(" ").map((w) => { const i = n++; const o = Math.min(1, Math.max(0.15, (p - 0.22 - i * 0.012) * 7)); return <span key={i} className="inline-block transition-[opacity,filter] duration-300" style={{ opacity: o, filter: `blur(${(1 - o) * 4}px)` }}><W w={w} />&nbsp;</span>; })}
     </span>
   );
@@ -262,7 +226,7 @@ export function EdFooter() {
     <footer className="bg-[#0b0a09] px-5 pb-8 pt-14 text-white sm:px-8">
       <div className="mx-auto grid max-w-[1320px] gap-10 md:grid-cols-[1.2fr_2fr_1.4fr]">
         <div>
-          <p className="text-[34px] italic leading-none" style={{ fontFamily: DISPLAY }}>Vibly</p>
+          <p className="text-[30px] font-medium leading-none tracking-[-.04em]" style={{ fontFamily: DISPLAY }}>vibly</p>
           <Label className="mt-2 block text-white/45">AI marketing studio</Label>
         </div>
         <div className="grid grid-cols-3 gap-6" style={{ fontFamily: SANS }}>
