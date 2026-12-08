@@ -203,3 +203,7 @@ body {
 
 /* Hero video slides: slow push-in */
 @keyframes lp-push { from { transform: scale(1.0); } to { transform: scale(1.07); } }
+@keyframes lp-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes lp-rise { from { opacity: 0; transform: translateY(40px) scale(.96); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes lp-scrollshot { 0%, 8% { transform: translateY(0); } 92%, 100% { transform: translateY(calc(-100% + min(430px, 70vw))); } }
+@keyframes lp-scrollpage { 0%, 6% { transform: translateY(0); } 94%, 100% { transform: translateY(calc(-100% + var(--vh))); } }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { FRAME, LogoNotch } from "@/components/landing/notch";
 import { Sites } from "@/components/landing/sites";
-import { BeforeAfter, Languages, Process, ReelsWall } from "@/components/landing/more";
+import { BeforeAfter, Industries, Process, ReelsWall } from "@/components/landing/more";
 import { HeroSlider, SITE_SLIDES, VIDEO_SLIDES } from "@/components/landing/slider";
 import { Orbit } from "@/components/landing/orbit";
 import { BlurIn, DISPLAY, EdFooter, Formats, INK, PAPER, SANS, Showcase, Statement, W } from "@/components/landing/editorial";
@@ -43,7 +43,7 @@ export default function Landing() {
       <Showcase />
       <Process />
       <BeforeAfter />
-      <Languages />
+      <Industries />
       <Statement />
 
       {/* ---------------- FAQ ---------------- */}

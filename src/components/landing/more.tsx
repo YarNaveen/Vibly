@@ -1,10 +1,15 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight, Check, MoveHorizontal } from "lucide-react";
+import { ArrowUpRight, Camera, Check, Coffee, Dumbbell, Gem, MoveHorizontal, Shirt, Sofa, Sparkles, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { Marquee, useInView, useProgress } from "@/components/work/kit";
 import { WORK, px } from "@/content/work";
 import { BlurIn, INK, Label, LoopVideo, PAPER, useStickyProgress, vid } from "./editorial";
+import { BASE_PATH } from "@/lib/base-path";
+
+/** A full-page screenshot of a sample site, saved in public/sites. */
+export const shot = (slug: string) => `${BASE_PATH}/sites/${slug}.jpg`;
 
 const F = "var(--l-sans)";
 const EASE = "cubic-bezier(.2,.75,.2,1)";
@@ -83,78 +88,135 @@ export function Process() {
 /* ------------------------------------------------------------------ */
 /* Before / after: drag to compare a phone photo with the Vibly poster */
 /* ------------------------------------------------------------------ */
-const PAIRS = [4, 5, 6, 1].map((k) => {
-  const s = WORK[k];
-  const it = s.items[0];
-  return { key: s.slug, kind: s.kind, name: s.name, photo: px(s.photos[it.photo % s.photos.length] ?? s.photos[0], 1400), item: it.name, price: it.price ?? "", accent: s.theme.accent };
-});
+type Pair = { key: string; kind: string; name: string; clip: string; at: number; pos?: string; tag: string; item: string; price: string; accent: string; lines: string[] };
+const PAIRS: Pair[] = [
+  { key: "burger", kind: "Restaurant", name: "Smoke House · Hyderabad", clip: "ai/burger", at: 2, tag: "Weekend special", item: "Double smash burger", price: "₹249", accent: "#e8590c", lines: ["Fresh off the grill", "Double smash burger", "₹249 · order on WhatsApp"] },
+  { key: "cafe", kind: "Café", name: "Brew & Bloom · Chennai", clip: "hero/cafe-lunch", at: 3, tag: "Lunch combo", item: "Soup, salad & a cold brew", price: "₹320", accent: "#b7791f", lines: ["Your lunch break, sorted", "Soup, salad & cold brew", "₹320 · 12 to 3 pm"] },
+  { key: "jewellery", kind: "Jewellery", name: "Tara Jewels · Jaipur", clip: "hero/rings", at: 2.5, pos: "50% 45%", tag: "New collection", item: "Solitaire rings", price: "From ₹38,000", accent: "#a16207", lines: ["Made to be noticed", "The solitaire edit", "Book a viewing today"] },
+  { key: "saree", kind: "Saree boutique", name: "Vastra Studio · Delhi", clip: "ai/saree", at: 2, pos: "60% 35%", tag: "Festive edit", item: "Silk sarees", price: "From ₹4,999", accent: "#be123c", lines: ["Festive season is here", "Handwoven silk sarees", "Visit us or shop on WhatsApp"] },
+  { key: "beauty", kind: "Beauty salon", name: "Glow Lab · Pune", clip: "ai/beauty", at: 2, tag: "Bridal package", item: "Bridal glow facial", price: "₹2,499", accent: "#db2777", lines: ["Glow for the big day", "Bridal glow facial", "₹2,499 · book your slot"] },
+];
+
+/** A still frame from the clip: the "phone photo" and the poster are both the same moment. */
+function Still({ src, at, pos, style }: { src: string; at: number; pos?: string; style?: CSSProperties }) {
+  return <video src={`${src}#t=${at}`} muted playsInline preload="auto" className="size-full object-cover" style={{ objectPosition: pos, ...style }} />;
+}
 
 export function BeforeAfter() {
   const [tab, setTab] = useState(0);
+  const [mode, setMode] = useState<"poster" | "video">("video");
   const [pos, setPos] = useState(50);
   const [drag, setDrag] = useState(false);
+  const [line, setLine] = useState(0);
   const box = useRef<HTMLDivElement>(null);
-  const [vref, on] = useInView<HTMLDivElement>(0.35);
+  const live = useRef<HTMLVideoElement>(null);
+  const [vref, on] = useInView<HTMLDivElement>(0.35, false);
+  const d = PAIRS[tab];
 
-  // A short sweep when the frame scrolls into view or the business changes, so the comparison explains itself.
+  // A short sweep when the frame comes into view or the business changes, so the comparison explains itself.
+  // It settles left of centre so most of the finished ad stays readable.
   useEffect(() => {
     if (!on) return;
     const t0 = performance.now();
     let raf = requestAnimationFrame(function f(t) {
-      const k = Math.min(1, (t - t0) / 1800);
-      setPos(50 + Math.sin(k * Math.PI * 2) * 32 * (1 - k * 0.4) * (k < 1 ? 1 : 0));
+      const k = Math.min(1, (t - t0) / 1600);
+      const ease = 1 - Math.pow(1 - k, 3);
+      setPos(80 - ease * 52 + Math.sin(k * Math.PI) * 8);
       if (k < 1) raf = requestAnimationFrame(f);
     });
     return () => cancelAnimationFrame(raf);
-  }, [on, tab]);
+  }, [on, tab, mode]);
+
+  // Video mode: play the clip and step through the caption lines like a reel.
+  useEffect(() => {
+    setLine(0);
+    const v = live.current;
+    if (mode !== "video" || !on) { v?.pause(); return; }
+    if (v) { v.currentTime = 0; v.play().catch(() => {}); }
+    const id = setInterval(() => setLine((n) => (n + 1) % d.lines.length), 2200);
+    return () => clearInterval(id);
+  }, [mode, on, tab, d.lines.length]);
 
   const move = (x: number) => { const r = box.current?.getBoundingClientRect(); if (r) setPos(clamp(((x - r.left) / r.width) * 100, 2, 98)); };
-  const d = PAIRS[tab];
+  const src = vid(d.clip);
   return (
     <section className="px-4 py-24 sm:px-8 sm:py-28" style={{ background: PAPER, color: INK, fontFamily: F }}>
-      <div className="mx-auto grid max-w-[1320px] items-center gap-10 lg:grid-cols-[.8fr_1.2fr]">
+      <div className="mx-auto grid max-w-[1320px] items-center gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-14">
         <div>
           <Label className="text-black/50">Before → after</Label>
-          <h2 className="mt-4 text-[clamp(36px,4.6vw,70px)] font-medium leading-[.92] tracking-[-.05em]"><BlurIn text="Your photo." className="block" /><BlurIn text="Our poster." className="block" delay={160} /></h2>
-          <p className="mt-5 max-w-[380px] text-[15px] leading-relaxed text-black/60">Snap it on your phone. Vibly colour-grades it, writes the headline, adds your price and turns it into a poster for every platform.</p>
-          <div className="mt-8 flex flex-wrap gap-2">
+          <h2 className="mt-4 text-[clamp(36px,4.6vw,70px)] font-medium leading-[.92] tracking-[-.05em]"><BlurIn text="Your photo." className="block" /><BlurIn text={mode === "video" ? "Our video ad." : "Our poster."} className="block" delay={160} key={mode} /></h2>
+          <p className="mt-5 max-w-[400px] text-[15px] leading-relaxed text-black/60">
+            {mode === "video"
+              ? "Send one photo of your product. Vibly brings it to life as a short video ad with motion, captions and your offer, ready for Reels, Shorts and WhatsApp status."
+              : "Snap it on your phone. Vibly colour-grades it, writes the headline, adds your price and turns it into a poster for every platform."}
+          </p>
+
+          <div className="mt-8 inline-flex rounded-full bg-black/[.06] p-1" role="tablist" aria-label="Output">
+            {(["video", "poster"] as const).map((m) => (
+              <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={`rounded-full px-5 py-2 text-[13px] font-medium transition ${mode === m ? "bg-[#171512] text-white shadow" : "text-black/60 hover:text-black"}`}>{m === "video" ? "Video ad" : "Poster"}</button>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
             {PAIRS.map((q, i) => (
-              <button key={q.key} onClick={() => setTab(i)} className={`rounded-full px-4 py-2 text-[13px] transition ${i === tab ? "bg-[#171512] text-white" : "bg-black/[.06] hover:bg-black/10"}`}>{q.kind}</button>
+              <button key={q.key} onClick={() => setTab(i)} className={`rounded-full border px-4 py-2 text-[13px] transition ${i === tab ? "border-[#171512] bg-white text-black" : "border-black/10 text-black/60 hover:border-black/30 hover:text-black"}`}>{q.kind}</button>
             ))}
           </div>
           <ul className="mt-8 space-y-2.5 text-[13.5px] text-black/70">
-            {["Colour and light corrected", "Headline written for your offer", "Sized for feed, story and WhatsApp"].map((t) => <li key={t} className="flex items-center gap-2.5"><Check className="size-3.5" strokeWidth={2.5} />{t}</li>)}
+            {(mode === "video"
+              ? ["Motion, captions and music added", "Your offer and price on screen", "Sized 9:16 for Reels, 1:1 for feed"]
+              : ["Colour and light corrected", "Headline written for your offer", "Sized for feed, story and WhatsApp"]
+            ).map((t) => <li key={t} className="flex items-center gap-2.5"><Check className="size-3.5" strokeWidth={2.5} />{t}</li>)}
           </ul>
         </div>
 
         <div ref={vref}>
-          <div ref={box} className="relative aspect-[4/3] cursor-ew-resize touch-none select-none overflow-hidden rounded-[24px] bg-black"
+          <div ref={box} className="relative aspect-[4/3] cursor-ew-resize touch-none select-none overflow-hidden rounded-[24px] bg-black shadow-[0_30px_80px_-30px_rgba(0,0,0,.45)]"
             onPointerDown={(e) => { setDrag(true); e.currentTarget.setPointerCapture(e.pointerId); move(e.clientX); }}
             onPointerMove={(e) => { if (drag) move(e.clientX); }} onPointerUp={() => setDrag(false)} onPointerCancel={() => setDrag(false)}>
-            {/* After: the finished poster */}
-            <div key={`a${d.key}`} className="absolute inset-0 animate-[lp-fade_.7s_ease]">
-              <img src={d.photo} alt="" className="size-full object-cover" style={{ filter: "saturate(1.25) contrast(1.08) brightness(1.02)" }} />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.15)_45%,rgba(0,0,0,.78))]" />
-              <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-9">
-                <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[.14em]" style={{ background: d.accent }}>This week only</span>
-                <p className="mt-3 text-[clamp(28px,4vw,58px)] font-semibold leading-[.92] tracking-[-.045em]">{d.item}</p>
-                <div className="mt-3 flex items-center justify-between gap-4">
-                  <span className="text-[13px] text-white/75">{d.name}</span>
-                  {d.price && <span className="rounded-full bg-white px-3.5 py-1.5 text-[14px] font-semibold text-black">{d.price}</span>}
+            {/* After: the finished ad */}
+            <div key={`a${d.key}${mode}`} className="absolute inset-0 animate-[lp-fade_.7s_ease]">
+              {mode === "video"
+                ? <video ref={live} src={src} muted loop playsInline preload="auto" className="size-full object-cover" style={{ objectPosition: d.pos, animation: "lp-push 10s linear both" }} />
+                : <Still src={src} at={d.at} pos={d.pos} style={{ filter: "saturate(1.15) contrast(1.06)" }} />}
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.25),transparent_30%,transparent_45%,rgba(0,0,0,.8))]" />
+              {mode === "poster" ? (
+                <div className="absolute bottom-0 right-0 flex w-[68%] flex-col items-end p-6 text-right text-white sm:p-9">
+                  <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[.14em]" style={{ background: d.accent }}>{d.tag}</span>
+                  <p className="mt-3 max-w-[14ch] text-[clamp(26px,3.6vw,52px)] font-semibold leading-[.95] tracking-[-.045em]">{d.item}</p>
+                  <div className="mt-4 flex items-center justify-end gap-4">
+                    <span className="text-[13px] text-white/75">{d.name}</span>
+                    <span className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[14px] font-semibold text-black">{d.price}</span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <>
+                  <div className="absolute bottom-0 right-0 w-[68%] p-6 text-right text-white sm:p-9">
+                    <div className="relative h-[2.3em] overflow-hidden text-[clamp(24px,3.2vw,46px)] font-semibold leading-[1.1] tracking-[-.04em]">
+                      {d.lines.map((t, k) => (
+                        <p key={t} className="absolute inset-x-0 bottom-0" style={{ opacity: k === line ? 1 : 0, transform: k === line ? "none" : `translateY(${k < line ? -60 : 60}%)`, filter: k === line ? "none" : "blur(8px)", transition: `all .6s ${EASE}` }}>{t}</p>
+                      ))}
+                    </div>
+                    <div className="mt-4 flex items-center gap-3">
+                      <span className="text-[13px] text-white/75">{d.name}</span>
+                      <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/25"><span key={`${tab}${line}`} className="block h-full origin-left bg-white" style={{ animation: "lp-bar 2.2s linear both" }} /></span>
+                    </div>
+                  </div>
+                  <span className="absolute right-4 top-14 flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[11px] text-white backdrop-blur"><span className="size-1.5 animate-pulse rounded-full bg-red-500" />0:15 · 9:16 ready</span>
+                </>
+              )}
             </div>
             {/* Before: the plain phone photo, revealed left of the handle */}
             <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-              <img src={d.photo} alt="" className="size-full object-cover" style={{ filter: "saturate(.55) contrast(.88) brightness(.9) sepia(.12)" }} />
+              <Still src={src} at={d.at} pos={d.pos} style={{ filter: "saturate(.45) contrast(.85) brightness(.88) sepia(.15) blur(.4px)" }} />
               <span className="absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1 text-[11px] uppercase tracking-[.14em] text-white backdrop-blur">Your photo</span>
             </div>
-            <span className="absolute right-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[11px] uppercase tracking-[.14em] text-black backdrop-blur">Vibly poster</span>
+            <span className="absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] uppercase tracking-[.14em] text-black backdrop-blur">{mode === "video" ? "Vibly video ad" : "Vibly poster"}</span>
             {/* Handle */}
             <div className="pointer-events-none absolute inset-y-0 w-px bg-white shadow-[0_0_0_1px_rgba(0,0,0,.08)]" style={{ left: `${pos}%` }}>
               <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-black shadow-xl"><MoveHorizontal className="size-5" /></span>
             </div>
           </div>
+          <p className="mt-3 text-center text-[12px] text-black/45">Drag the handle to compare. Sample businesses; footage is AI-generated.</p>
         </div>
       </div>
     </section>
@@ -207,7 +269,6 @@ export function ReelsWall() {
 /* ------------------------------------------------------------------ */
 /* Languages + platforms                                               */
 /* ------------------------------------------------------------------ */
-const LANGS: [string, string][] = [["language", "English"], ["भाषा", "Hindi"], ["భాష", "Telugu"], ["மொழி", "Tamil"], ["ಭಾಷೆ", "Kannada"], ["ভাষা", "Bengali"], ["ഭാഷ", "Malayalam"], ["भाषा", "Marathi"]];
 const PLATFORMS = ["Instagram", "Facebook", "WhatsApp", "Google Business", "YouTube Shorts", "Your website"];
 const pill = (t: string, dark: boolean, i: number) => (
   <span key={`${t}${i}`} className={`mx-2 inline-flex items-center gap-3 whitespace-nowrap rounded-full px-7 py-4 text-[clamp(18px,2vw,28px)] font-medium tracking-[-.03em] ${dark ? "bg-[#171512] text-white" : "bg-white text-[#171512]"}`}>
@@ -215,32 +276,119 @@ const pill = (t: string, dark: boolean, i: number) => (
   </span>
 );
 
-export function Languages() {
+/* ------------------------------------------------------------------ */
+/* Every business: pick an industry, see the video ad and the website  */
+/* (or poster) Vibly makes for it.                                     */
+/* ------------------------------------------------------------------ */
+type Industry = { name: string; icon: LucideIcon; accent: string; clip: string; pos?: string; hook: string; gets: string[]; site?: string; poster?: { tag: string; title: string; price: string } };
+const INDUSTRIES: Industry[] = [
+  { name: "Restaurants", icon: UtensilsCrossed, accent: "#e8590c", clip: "ai/burger", hook: "Fresh off the grill", site: "restaurant", gets: ["Dish reels for Instagram", "Menu website with table booking", "Weekend offer posters"] },
+  { name: "Cafés", icon: Coffee, accent: "#b7791f", clip: "ai/coffee", hook: "Your morning, sorted", site: "cafe", gets: ["Coffee and bakes reels", "Menu site with WhatsApp orders", "Daily specials posters"] },
+  { name: "Fashion & sarees", icon: Shirt, accent: "#be123c", clip: "ai/saree", pos: "60% 35%", hook: "The festive edit is here", site: "fashion", gets: ["New arrival video ads", "Online store with categories", "Festive sale posters"] },
+  { name: "Interiors", icon: Sofa, accent: "#8a6a4a", clip: "ai/living-room", hook: "Homes that feel calm", site: "home-interiors", gets: ["Room walkthrough videos", "Portfolio site with enquiry form", "Before and after posts"] },
+  { name: "Photographers", icon: Camera, accent: "#475569", clip: "ai/india-woman", hook: "Portraits that feel like you", site: "portfolio", gets: ["Showreel clips", "Gallery portfolio website", "Booking season posts"] },
+  { name: "Jewellery", icon: Gem, accent: "#a16207", clip: "hero/rings", pos: "50% 45%", hook: "Made to be noticed", gets: ["Close-up product films", "Collection launch posters", "Wedding season posts"], poster: { tag: "New collection", title: "The solitaire edit", price: "From ₹38,000" } },
+  { name: "Beauty & skincare", icon: Sparkles, accent: "#db2777", clip: "ai/skincare", hook: "Glow, every day", gets: ["Product launch reels", "Offer posters for every size", "Tips posts that build trust"], poster: { tag: "Launch offer", title: "Vitamin C glow cream", price: "₹699" } },
+  { name: "Gyms & fitness", icon: Dumbbell, accent: "#16a34a", clip: "ai/fitness", hook: "Your first week is free", gets: ["Workout reels with captions", "New batch posters", "Member offer posts"], poster: { tag: "New batch", title: "6-week body reset", price: "₹2,999" } },
+];
+
+export function Industries() {
   const [i, setI] = useState(0);
+  const [touched, setTouched] = useState(false);
   const [ref, on] = useInView<HTMLElement>(0.2, false);
+  // Cycles through businesses until the visitor picks one.
   useEffect(() => {
-    if (!on) return;
-    const id = setInterval(() => setI((v) => (v + 1) % LANGS.length), 1700);
+    if (!on || touched) return;
+    const id = setInterval(() => setI((v) => (v + 1) % INDUSTRIES.length), 5000);
     return () => clearInterval(id);
-  }, [on]);
-  const fade = (k: number): CSSProperties => ({ opacity: k === i ? 1 : 0, filter: k === i ? "blur(0)" : "blur(14px)", transform: k === i ? "none" : `translateY(${k < i ? -0.3 : 0.3}em)`, transition: `opacity .7s ${EASE}, filter .7s ${EASE}, transform .7s ${EASE}` });
+  }, [on, touched]);
+  const pick = (k: number) => { setI(k); setTouched(true); };
+  const d = INDUSTRIES[i];
+  const site = d.site ? WORK.find((w) => w.slug === d.site) : undefined;
+  const Icon = d.icon;
   return (
-    <section ref={ref} className="overflow-hidden py-28" style={{ background: PAPER, color: INK, fontFamily: F }}>
-      <div className="mx-auto max-w-[1320px] px-5 text-center sm:px-8">
-        <Label className="text-black/50">Chat, posters and voice-overs in 10+ languages</Label>
-        <h2 className="mt-5 text-[clamp(38px,6vw,96px)] font-medium leading-[1] tracking-[-.05em]">
-          <span className="block">Speak your</span>
-          <span className="block">customer&apos;s</span>
-          <span className="relative mx-auto block h-[1.2em] w-full">
-            {LANGS.map(([w, name], k) => (
-              <span key={k} className="absolute inset-0 grid place-items-center" style={fade(k)} aria-hidden={k !== i}>
-                <span className="bg-[linear-gradient(90deg,#f97316,#ec4899_50%,#8b5cf6)] bg-clip-text pb-[.08em] text-transparent">{w}<span className="sr-only"> ({name})</span></span>
-              </span>
-            ))}
-          </span>
-        </h2>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {LANGS.map(([, name], k) => <button key={name} onClick={() => setI(k)} className={`rounded-full px-3.5 py-1.5 text-[12.5px] transition ${k === i ? "bg-[#171512] text-white" : "bg-black/[.06] text-black/60 hover:bg-black/10"}`}>{name}</button>)}
+    <section ref={ref} id="industries" className="overflow-hidden py-24 sm:py-28" style={{ background: PAPER, color: INK, fontFamily: F }}>
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
+        <div className="text-center">
+          <Label className="text-black/50">Every business</Label>
+          <h2 className="mt-4 text-[clamp(36px,4.6vw,70px)] font-medium leading-[.92] tracking-[-.05em]"><BlurIn text="Whatever you sell," className="block" /><BlurIn text="we make it shine." className="block text-black/40" delay={160} /></h2>
+          <p className="mx-auto mt-5 max-w-[460px] text-[15px] leading-relaxed text-black/60">Choose your kind of business to see what Vibly makes for it.</p>
+        </div>
+
+        {/* Business picker */}
+        <div className="-mx-4 mt-10 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0">
+          <div role="tablist" aria-label="Kind of business" className="mx-auto flex w-max gap-2 sm:flex-wrap sm:justify-center lg:w-auto">
+            {INDUSTRIES.map((x, k) => {
+              const I = x.icon, act = k === i;
+              return (
+                <button key={x.name} role="tab" aria-selected={act} onClick={() => pick(k)}
+                  className={`relative flex items-center gap-2 overflow-hidden whitespace-nowrap rounded-full py-2.5 pl-2.5 pr-4 text-[14px] transition duration-300 ${act ? "text-white shadow-lg" : "bg-white text-black/70 ring-1 ring-black/[.07] hover:-translate-y-0.5 hover:text-black hover:shadow-md"}`}
+                  style={act ? { background: x.accent } : undefined}>
+                  <span className={`grid size-7 place-items-center rounded-full ${act ? "bg-white/20" : "bg-black/[.05]"}`}><I className="size-4" /></span>{x.name}
+                  {act && !touched && <span key={i} className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-white/60" style={{ animation: "lp-bar 5s linear both" }} />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Stage: what you get, the video ad, and the website or poster */}
+        <div className="relative mt-8 overflow-hidden rounded-[32px] p-5 transition-colors duration-700 sm:p-8 lg:p-10" style={{ background: `linear-gradient(135deg, ${d.accent}26, ${d.accent}0d 45%, #fff 100%)` }}>
+          <div className="grid items-center gap-8 lg:grid-cols-[.9fr_1.4fr] lg:gap-12">
+            <div key={`t${i}`} style={{ animation: `lp-rise .7s ${EASE} both` }}>
+              <span className="grid size-14 place-items-center rounded-[18px] text-white shadow-lg" style={{ background: d.accent }}><Icon className="size-6" /></span>
+              <p className="mt-6 text-[13px] uppercase tracking-[.14em] text-black/45">For {d.name.toLowerCase()}</p>
+              <h3 className="mt-2 text-[clamp(28px,3vw,44px)] font-medium leading-[1] tracking-[-.04em]">Everything you need to get noticed.</h3>
+              <ul className="mt-6 space-y-3 text-[15px]">
+                {d.gets.map((g, k) => (
+                  <li key={g} className="flex items-center gap-3" style={{ animation: `lp-rise .6s ${0.15 + k * 0.1}s ${EASE} both` }}>
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full text-white" style={{ background: d.accent }}><Check className="size-3.5" strokeWidth={3} /></span>{g}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8 flex flex-wrap gap-2.5">
+                <Link href="/signup" className="group inline-flex items-center gap-2 rounded-full bg-[#171512] px-5 py-3 text-[14px] font-medium text-white transition hover:-translate-y-0.5">Make mine free <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
+                {site && <Link href={`/work/${site.slug}`} target="_blank" className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-3 text-[14px] ring-1 ring-black/10 transition hover:ring-black/30">See the sample website <ArrowUpRight className="size-4" /></Link>}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-[.72fr_1.28fr] items-center gap-4 sm:gap-6">
+              {/* Reel */}
+              <div key={`r${i}`} className="relative aspect-[9/16] w-full min-w-0 overflow-hidden rounded-[24px] bg-black shadow-[0_30px_60px_-25px_rgba(0,0,0,.55)] ring-4 ring-white" style={{ animation: `lp-rise .8s .1s ${EASE} both` }}>
+                <video src={vid(d.clip)} autoPlay muted loop playsInline preload="auto" className="size-full object-cover" style={{ objectPosition: d.pos, animation: "lp-push 10s linear both" }} />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.35),transparent_30%,transparent_55%,rgba(0,0,0,.75))]" />
+                <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.12em] text-black"><span className="size-1.5 animate-pulse rounded-full bg-red-500" />Video ad</span>
+                <p className="absolute inset-x-4 bottom-5 text-[clamp(17px,1.8vw,24px)] font-semibold leading-[1.05] tracking-[-.03em] text-white" style={{ animation: `lp-rise .8s .35s ${EASE} both` }}>{d.hook}</p>
+              </div>
+              {/* Website or poster */}
+              <div key={`s${i}`} className="min-w-0" style={{ animation: `lp-rise .8s .2s ${EASE} both` }}>
+                {site ? (
+                  <Link href={`/work/${site.slug}`} target="_blank" className="group block overflow-hidden rounded-[18px] bg-white shadow-[0_30px_60px_-25px_rgba(0,0,0,.45)] ring-1 ring-black/10">
+                    <div className="flex items-center gap-1.5 border-b border-black/[.06] bg-[#f7f5f1] px-3 py-2">
+                      {["#ff5f57", "#febc2e", "#28c840"].map((c) => <span key={c} className="size-2 rounded-full" style={{ background: c }} />)}
+                      <span className="ml-2 truncate text-[10.5px] text-black/45">{site.name.toLowerCase().replace(/[^a-z0-9]+/g, "")}.com</span>
+                      <span className="ml-auto rounded-full px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[.12em] text-white" style={{ background: d.accent }}>Website</span>
+                    </div>
+                    <div className="relative h-[min(430px,70vw)] overflow-hidden" style={{ background: site.theme.bg }}>
+                      <img src={shot(site.slug)} alt={`${site.name} website`} className="w-full group-hover:[animation-play-state:paused]" style={{ animation: "lp-scrollshot 18s ease-in-out infinite alternate" }} />
+                      <span className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-black/80 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur transition group-hover:bg-black">Open website <ArrowUpRight className="size-3" /></span>
+                    </div>
+                  </Link>
+                ) : d.poster && (
+                  <div className="relative mx-auto aspect-[4/5] max-h-[470px] overflow-hidden rounded-[18px] bg-black shadow-[0_30px_60px_-25px_rgba(0,0,0,.45)] ring-4 ring-white">
+                    <video src={`${vid(d.clip)}#t=2`} muted playsInline preload="auto" className="size-full object-cover" style={{ objectPosition: d.pos, filter: "saturate(1.1) contrast(1.05)" }} />
+                    <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(0,0,0,.8))]" />
+                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.12em] text-black">Poster</span>
+                    <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                      <span className="rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.12em]" style={{ background: d.accent }}>{d.poster.tag}</span>
+                      <p className="mt-2.5 text-[clamp(22px,2.6vw,34px)] font-semibold leading-[.95] tracking-[-.04em]">{d.poster.title}</p>
+                      <span className="mt-3 inline-block rounded-full bg-white px-3 py-1 text-[13px] font-semibold text-black">{d.poster.price}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <div className="mt-20 space-y-4">

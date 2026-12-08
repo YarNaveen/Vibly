@@ -3,7 +3,8 @@
 /* Editorial sections under the hero: cream paper, tall serif with italic capitals, scroll-driven motion. */
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, ChevronRight, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight, Mail, Phone, Plus } from "lucide-react";
+import { CONTACT } from "@/lib/contact";
 import { WorkPosterCard } from "@/components/work/media";
 import { useInView, useProgress } from "@/components/work/kit";
 import { WORK, px } from "@/content/work";
@@ -116,7 +117,7 @@ export function Formats() {
         <h2 className="text-[clamp(40px,5.4vw,84px)] font-medium leading-[.95] tracking-[-.045em]" style={{ fontFamily: DISPLAY }}>
           <BlurIn text="Four Formats." className="block" /><BlurIn text="Endless Stories." className="block" delay={180} />
         </h2>
-        <p className="max-w-[260px] text-right text-[13px] leading-snug" style={{ fontFamily: SANS }}>Each piece is written for your business and finished by hand-tuned AI, in small batches.</p>
+        <p className="max-w-[260px] text-right text-[13px] leading-snug" style={{ fontFamily: SANS }}>Video ads, websites, posters and social posts, each written and designed for your business.</p>
       </div>
       <div className="grid gap-2.5 md:grid-cols-12">{TILES.map((t, i) => <TileCard key={t.n} t={t} i={i} />)}</div>
       </div>
@@ -198,18 +199,18 @@ export function Statement() {
       </div>
       <div className="absolute inset-0 bg-[#f3efe7]/10" />
       <div className="relative mx-auto max-w-[1180px] rounded-[22px] px-5 py-10 text-center sm:px-10 sm:py-14" style={{ background: PAPER, color: INK, transform: `translateY(${(0.5 - p) * 60}px)` }}>
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 md:justify-between">{big("Marketing Doesn't")}{small(<>Some brands blend in.<br />Yours doesn&apos;t have to.</>, "order-last md:order-none")}{big("Need To Be Loud.")}</div>
-        <div className="mt-1">{big("We Like Unusual Ideas.")}</div>
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 md:justify-between">{big("Great Marketing")}{small(<>No designer, no editor,<br />no agency needed.</>, "order-last md:order-none")}{big("Shouldn't Take")}</div>
+        <div className="mt-1">{big("All Week.")}</div>
         <div className="mx-auto mt-6 grid max-w-[760px] items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
-          {small(<>bold colours,<br />unexpected hooks</>, "md:text-right")}
+          {small(<>video ads, posters<br />and your website</>, "md:text-right")}
           <div className="relative mx-auto aspect-[4/3.3] w-[min(300px,80vw)] overflow-hidden rounded-[18px]">
             <LoopVideo src={vid("ai/coffee")} className="size-full scale-[1.06] object-cover" />
             <a href="#how" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full bg-black/60 px-3.5 py-2 text-white backdrop-blur transition hover:bg-black/80"><Label>How it works</Label><ChevronRight className="size-3.5" /></a>
           </div>
-          {small(<>and posts that<br />get better every week</>, "md:text-left")}
+          {small(<>made in one chat,<br />in your colours</>, "md:text-left")}
         </div>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 md:justify-between">{big("The Longer You")}{small(<>the kind of details that become more interesting the longer you look</>, "order-last max-w-[240px] md:order-none")}{big("Look At Them.")}</div>
-        <div className="mt-1">{big("Keep It Interesting.")}</div>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 md:justify-between">{big("Tell Us Once.")}{small(<>Vibly remembers your prices, photos and style, so every new post matches.</>, "order-last max-w-[240px] md:order-none")}{big("Post Every Day.")}</div>
+        <div className="mt-1">{big("Grow Every Week.")}</div>
       </div>
     </section>
   );
@@ -218,35 +219,87 @@ export function Statement() {
 /* ------------------------------------------------------------------ */
 /* 5 · Footer                                                          */
 /* ------------------------------------------------------------------ */
-export function EdFooter() {
+const FOOT_CLIPS = ["ai/saree", "ai/burger", "hero/rings", "ai/coffee", "ai/beauty"];
+
+/** Footer: a closing call to action with a fan of reels, link columns, and a giant wordmark filled with live AI footage. */
+export function EdFooter({ home = true }: { home?: boolean }) {
+  const [ref, on] = useInView<HTMLDivElement>(0.25);
+  const [wref, won] = useInView<HTMLDivElement>(0.2);
   const cols: [string, [string, string][]][] = [
-    ["Make", [["AI videos", "#videos"], ["Websites", "#sites"], ["Posters", "#posters"], ["Social posts", "/signup"]]],
-    ["Explore", [["Sample sites", "/work/restaurant"], ["Our story", "#story"], ["How it works", "#how"]]],
-    ["Help", [["FAQ", "#faq"], ["Sign in", "/login"], ["Start free", "/signup"]]],
+    ["Create", [["AI video ads", "#videos"], ["Websites", "#sites"], ["Posters", "#posters"], ["Social posts", "/signup"]]],
+    ["Sample websites", WORK.map((w) => [w.name, `/work/${w.slug}`] as [string, string])],
+    ["Vibly", [["How it works", "#how"], ["FAQ", "#faq"], ["Contact us", "/contact"], ["Sign in", "/login"]]],
   ];
+  const link = (l: string, href: string) => {
+    const cls = "group inline-flex items-center gap-1.5 transition hover:text-white";
+    const inner = <><span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-500 group-hover:bg-[length:100%_1px]">{l}</span>{href.startsWith("/work") && <ArrowUpRight className="size-3 opacity-0 transition group-hover:opacity-100" />}</>;
+    return href.startsWith("/") ? <Link href={href} className={cls} target={href.startsWith("/work") ? "_blank" : undefined}>{inner}</Link> : <a href={home ? href : `${BASE_PATH}/${href}`} className={cls}>{inner}</a>;
+  };
   return (
-    <footer className="bg-[#0b0b0f] px-6 pb-10 pt-16 text-white sm:px-10">
-      <div className="mx-auto grid max-w-[1320px] gap-10 md:grid-cols-[1.2fr_2fr_1.4fr]">
-        <div>
-          <p className="text-[30px] font-medium leading-none tracking-[-.04em]" style={{ fontFamily: DISPLAY }}>vibly</p>
-          <Label className="mt-2 block text-white/45">AI marketing studio</Label>
+    <footer className="overflow-hidden bg-[#0b0b0f] px-4 pt-6 text-white sm:px-6" style={{ fontFamily: SANS }}>
+      {/* Closing call to action */}
+      <div ref={ref} className="relative mx-auto max-w-[1360px] overflow-hidden rounded-[28px] bg-[radial-gradient(120%_120%_at_0%_0%,#2a1640_0%,#120c1c_45%,#0b0b0f_100%)] px-6 py-14 ring-1 ring-white/10 sm:px-12 sm:py-16">
+        <div className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(236,72,153,.35),transparent_65%)] blur-2xl" />
+        <div className="relative grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <Label className="text-white/50">Your next post is one chat away</Label>
+            <h2 className="mt-4 text-[clamp(38px,5.4vw,84px)] font-medium leading-[.92] tracking-[-.055em]">
+              <BlurIn text="Videos, posters" className="block" /><BlurIn text="and a website." className="block text-white/55" delay={140} />
+            </h2>
+            <p className="mt-5 max-w-[440px] text-[15px] leading-relaxed text-white/60">Tell Vibly about your business once. Get scroll-stopping video ads, posters for every platform and a website your customers can find, in minutes.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/signup" className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[14px] font-medium text-black transition hover:bg-[#f3efe7]">Start free <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
+              <Link href="/contact" className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-[14px] text-white ring-1 ring-white/25 transition hover:bg-white/10">Talk to us</Link>
+            </div>
+          </div>
+          {/* A fan of reels that spreads as it scrolls in */}
+          <div className="relative mx-auto h-[340px] w-full max-w-[460px] sm:h-[400px]">
+            {FOOT_CLIPS.map((c, i) => {
+              const k = i - 2;
+              return (
+                <div key={c} className="absolute left-1/2 top-1/2 aspect-[9/16] w-[38%] overflow-hidden rounded-[18px] bg-black shadow-[0_20px_60px_-20px_rgba(0,0,0,.8)] ring-1 ring-white/15 transition duration-[1100ms] hover:z-10 hover:!scale-105"
+                  style={{ transform: on ? `translate(-50%,-50%) translateX(${k * 52}%) rotate(${k * 7}deg) translateY(${Math.abs(k) * 6}%)` : "translate(-50%,-50%) scale(.85)", zIndex: 5 - Math.abs(k), opacity: on ? 1 : 0, transitionTimingFunction: EASE, transitionDelay: `${Math.abs(k) * 90}ms` }}>
+                  <LoopVideo src={vid(c)} className="size-full object-cover" />
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <div className="grid grid-cols-3 gap-6" style={{ fontFamily: SANS }}>
+      </div>
+
+      {/* Links */}
+      <div className="mx-auto grid max-w-[1360px] gap-12 px-2 pb-6 pt-16 md:grid-cols-[1.1fr_2.4fr] sm:px-6">
+        <div>
+          <p className="flex items-center gap-2.5 text-[26px] font-semibold tracking-[-.04em]"><span className="grid size-9 place-items-center rounded-[10px] bg-[linear-gradient(135deg,#f97316,#ec4899_55%,#8b5cf6)] text-[17px] text-white">v</span>vibly</p>
+          <p className="mt-4 max-w-[300px] text-[13.5px] leading-relaxed text-white/50">The AI marketing studio for local businesses in India. Video ads, posters and websites, made in a chat.</p>
+          <div className="mt-6 space-y-2 text-[14px] text-white/70">
+            <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-2.5 transition hover:text-white"><Mail className="size-4 text-white/40" />{CONTACT.email}</a>
+            <a href={`tel:${CONTACT.tel}`} className="flex items-center gap-2.5 transition hover:text-white"><Phone className="size-4 text-white/40" />{CONTACT.phone}</a>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           {cols.map(([h, links]) => (
-            <div key={h}>
-              <Label className="text-white">{h}</Label>
-              <ul className="mt-4 space-y-2 text-[13px] text-white/60">{links.map(([l, href]) => <li key={l}>{href.startsWith("/") ? <Link href={href} className="transition hover:text-white">{l}</Link> : <a href={href} className="transition hover:text-white">{l}</a>}</li>)}</ul>
+            <div key={h} className={h === "Sample websites" ? "col-span-2 sm:col-span-1" : ""}>
+              <Label className="text-white/40">{h}</Label>
+              <ul className="mt-4 space-y-2.5 text-[14px] text-white/70">{links.map(([l, href]) => <li key={l}>{link(l, href)}</li>)}</ul>
             </div>
           ))}
         </div>
-        <div style={{ fontFamily: SANS }}>
-          <p className="text-[13px] text-white/60">Notes on new templates, sample work and things worth trying.</p>
-          <Link href="/signup" className="group mt-5 flex items-center justify-between border-b border-white/30 pb-2.5 transition hover:border-white"><Label>Start free with Vibly</Label><ArrowRight className="size-4 transition group-hover:translate-x-1" /></Link>
+      </div>
+
+      {/* Giant wordmark filled with live AI footage */}
+      <div ref={wref} className="relative mx-auto max-w-[1360px] select-none overflow-hidden" aria-hidden>
+        <LoopVideo src={vid("ai/saree")} className="absolute inset-0 size-full object-cover" />
+        <div className="relative flex justify-center bg-black text-[clamp(120px,31vw,460px)] font-semibold leading-[.8] tracking-[-.07em] text-white mix-blend-multiply">
+          {"vibly".split("").map((c, i) => (
+            <span key={i} className="inline-block pb-[.06em]" style={{ transform: won ? "none" : "translateY(60%)", opacity: won ? 1 : 0, transition: `transform 1.1s ${i * 70}ms ${EASE}, opacity .8s ${i * 70}ms` }}>{c}</span>
+          ))}
         </div>
       </div>
-      <div className="mx-auto mt-14 flex max-w-[1320px] flex-wrap justify-between gap-3 text-[12px] text-white/40" style={{ fontFamily: SANS }}>
-        <span>Sample work shows fictional businesses. Photos: <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">Pexels</a>. AI video clips: <a href="https://pixabay.com" target="_blank" rel="noreferrer" className="underline">Pixabay</a>.</span>
-        <span>© {new Date().getFullYear()} Vibly</span>
+
+      <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 border-t border-white/10 px-2 py-6 text-[12px] text-white/40 sm:px-6">
+        <span>Sample work shows fictional businesses. Photos: <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline hover:text-white">Pexels</a>. AI video clips: <a href="https://pixabay.com" target="_blank" rel="noreferrer" className="underline hover:text-white">Pixabay</a>.</span>
+        <span className="flex items-center gap-5">© {new Date().getFullYear()} Vibly<a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="rounded-full px-3 py-1 text-white/70 ring-1 ring-white/15 transition hover:bg-white hover:text-black">Back to top ↑</a></span>
       </div>
     </footer>
   );
