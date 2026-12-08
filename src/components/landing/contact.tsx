@@ -1,9 +1,12 @@
 "use client";
 /** Contact page: email, call or WhatsApp the Vibly team, or fill a short brief that opens in WhatsApp or email. */
-import { useState, type ComponentType } from "react";
-import { ArrowUpRight, Check, Copy, Mail, MessageCircle, Phone } from "lucide-react";
+import { useState, useSyncExternalStore, type ComponentType } from "react";
+import { ArrowLeft, ArrowUpRight, Check, Copy, Mail, MessageCircle, Phone } from "lucide-react";
 import { useInView } from "@/components/work/kit";
 import { CONTACT } from "@/lib/contact";
+import { BASE_PATH } from "@/lib/base-path";
+import { FROM_KEY } from "@/components/nav-memory";
+import { WORK } from "@/content/work";
 import { FRAME, LogoNotch } from "./notch";
 import { BlurIn, EdFooter, INK, Label, PAPER, SANS } from "./editorial";
 
@@ -86,6 +89,8 @@ export function ContactPage() {
       <div className="pointer-events-none fixed inset-x-2.5 top-2.5 z-50 sm:inset-x-3 sm:top-3">
         <LogoNotch home={false} className="pointer-events-auto left-1/2 -translate-x-1/2" />
       </div>
+
+      <BackButton />
 
       <div className="px-2.5 pt-2.5 sm:px-3 sm:pt-3">
         <main className="relative overflow-clip rounded-[26px]" style={{ background: PAPER }}>
@@ -174,5 +179,32 @@ export function ContactPage() {
       </div>
       <div className="px-2.5 pb-2.5 sm:px-3 sm:pb-3"><EdFooter home={false} /></div>
     </div>
+  );
+}
+
+const noop = () => () => {};
+/** Top-left Back: returns to the page the visitor came from (home section or a sample site), else home. */
+function BackButton() {
+  const raw = useSyncExternalStore(noop, () => { try { return sessionStorage.getItem(FROM_KEY); } catch { return null; } }, () => null);
+  let from: { path: string; y: number } | null = null;
+  try { from = raw ? JSON.parse(raw) : null; } catch {}
+  const slug = from?.path.match(/\/work\/([^/?#]+)/)?.[1];
+  const site = slug ? WORK.find((w) => w.slug === slug)?.name : undefined;
+  const label = site ? `Back to ${site}` : "Back to home";
+  const go = () => {
+    if (from) {
+      try { sessionStorage.setItem(FROM_KEY, JSON.stringify({ ...from, back: true })); } catch {}
+      if (window.history.length > 1) { window.history.back(); return; }
+      window.location.href = from.path;
+      return;
+    }
+    window.location.href = `${BASE_PATH}/`;
+  };
+  return (
+    <button type="button" onClick={go} aria-label={label}
+      className="group fixed left-7 top-7 z-50 flex items-center gap-2 rounded-full bg-white/85 py-1.5 pl-1.5 pr-4 text-[13.5px] font-medium text-[#171512] shadow-[0_10px_30px_-12px_rgba(0,0,0,.35)] ring-1 ring-black/10 backdrop-blur transition hover:-translate-x-0.5 hover:bg-white sm:left-10 sm:top-9">
+      <span className="grid size-8 place-items-center rounded-full bg-[#171512] text-white transition group-hover:-translate-x-0.5"><ArrowLeft className="size-4" /></span>
+      <span className="max-w-[46vw] truncate sm:max-w-none"><span className="sm:hidden">Back</span><span className="hidden sm:inline">{label}</span></span>
+    </button>
   );
 }
