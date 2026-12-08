@@ -45,13 +45,39 @@ function WayCard({ w, i }: { w: Way; i: number }) {
 
 export function ContactPage() {
   const [need, setNeed] = useState<string[]>(["Video ads"]);
-  const [f, setF] = useState({ name: "", business: "", city: "", message: "" });
+  const [f, setF] = useState({ name: "", reach: "", business: "", city: "", message: "" });
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const brief = [
     `Hi Vibly, I'm ${f.name || "(your name)"}${f.business ? ` from ${f.business}` : ""}${f.city ? `, ${f.city}` : ""}.`,
     `I'm interested in: ${need.join(", ") || "not sure yet"}.`,
+    f.reach && `You can reach me at: ${f.reach}`,
     f.message,
   ].filter(Boolean).join("\n");
-  const ready = f.name.trim().length > 1;
+  const ready = f.name.trim().length > 1 && f.reach.trim().length > 4;
+
+  // Emails the brief straight to the Vibly inbox through FormSubmit (formsubmit.co), so it works without the visitor's mail app.
+  const send = async () => {
+    if (!ready || status === "sending") return;
+    setStatus("sending");
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${CONTACT.email}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          _subject: `New Vibly enquiry from ${f.name}${f.business ? ` (${f.business})` : ""}`,
+          _template: "table",
+          _captcha: "false",
+          ...(f.reach.includes("@") ? { _replyto: f.reach } : {}),
+          Name: f.name, "Phone or email": f.reach, Business: f.business || "-", City: f.city || "-",
+          "Interested in": need.join(", ") || "Not sure yet", Message: f.message || "-",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      setStatus(res.ok && String(data.success) === "true" ? "sent" : "error");
+    } catch {
+      setStatus("error");
+    }
+  };
   const input = "w-full rounded-[14px] bg-white px-4 py-3.5 text-[15px] outline-none ring-1 ring-black/10 transition placeholder:text-black/35 focus:ring-2 focus:ring-black/70";
 
   return (
@@ -85,13 +111,13 @@ export function ContactPage() {
             </div>
           </section>
 
-          {/* Brief form: opens in WhatsApp or email, already written */}
+          {/* Brief form: emailed straight to the Vibly inbox, or sent on WhatsApp */}
           <section className="px-4 pb-24 sm:px-8 sm:pb-28">
             <div className="mx-auto grid max-w-[1320px] gap-10 rounded-[28px] bg-[#ebe5da] p-6 sm:p-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-16 lg:p-14">
               <div>
                 <Label className="text-black/50">Send a brief</Label>
                 <h2 className="mt-4 text-[clamp(32px,3.6vw,54px)] font-medium leading-[.95] tracking-[-.045em]">Tell us what you need.</h2>
-                <p className="mt-4 max-w-[380px] text-[15px] leading-relaxed text-black/60">Fill in a few details and we&apos;ll write the message for you. Send it on WhatsApp or by email, whichever you prefer.</p>
+                <p className="mt-4 max-w-[380px] text-[15px] leading-relaxed text-black/60">Fill in a few details and send. Your message comes straight to our inbox, or send it on WhatsApp if you prefer.</p>
                 <ol className="mt-8 space-y-4 text-[14.5px]">
                   {["Tell us about your business", "We reply with ideas and a sample", "Your videos, posters or website go live"].map((t, k) => (
                     <li key={t} className="flex items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#171512] text-[13px] font-medium text-white">{k + 1}</span>{t}</li>
@@ -99,12 +125,23 @@ export function ContactPage() {
                 </ol>
               </div>
 
-              <form className="grid gap-3.5" onSubmit={(e) => { e.preventDefault(); if (ready) window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(brief)}`, "_blank"); }}>
+              {status === "sent" ? (
+                <div className="grid place-items-center rounded-[22px] bg-white p-10 text-center" style={{ animation: `lp-rise .7s ${EASE} both` }}>
+                  <span className="grid size-16 place-items-center rounded-full bg-[#16a34a] text-white"><Check className="size-8" strokeWidth={3} /></span>
+                  <p className="mt-6 text-[28px] font-medium tracking-[-.04em]">Thanks, {f.name.split(" ")[0]}!</p>
+                  <p className="mt-2 max-w-[360px] text-[15px] text-black/60">Your message has reached us. We&apos;ll get back to you at {f.reach} soon.</p>
+                  <button onClick={() => { setStatus("idle"); setF({ name: "", reach: "", business: "", city: "", message: "" }); }} className="mt-6 rounded-full px-5 py-2.5 text-[14px] ring-1 ring-black/15 transition hover:bg-black/5">Send another message</button>
+                </div>
+              ) : (
+              <form className="grid gap-3.5" onSubmit={(e) => { e.preventDefault(); send(); }}>
                 <div className="grid gap-3.5 sm:grid-cols-2">
                   <label className="grid gap-1.5 text-[13px] text-black/60">Your name<input required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Priya Sharma" className={input} /></label>
                   <label className="grid gap-1.5 text-[13px] text-black/60">Business name<input value={f.business} onChange={(e) => setF({ ...f, business: e.target.value })} placeholder="Priya's Boutique" className={input} /></label>
                 </div>
-                <label className="grid gap-1.5 text-[13px] text-black/60">City<input value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} placeholder="Hyderabad" className={input} /></label>
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <label className="grid gap-1.5 text-[13px] text-black/60">Phone or email<input required value={f.reach} onChange={(e) => setF({ ...f, reach: e.target.value })} placeholder="98765 43210" className={input} /></label>
+                  <label className="grid gap-1.5 text-[13px] text-black/60">City<input value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} placeholder="Hyderabad" className={input} /></label>
+                </div>
                 <fieldset className="grid gap-2">
                   <legend className="mb-1.5 text-[13px] text-black/60">I&apos;m interested in</legend>
                   <div className="flex flex-wrap gap-2">
@@ -116,12 +153,21 @@ export function ContactPage() {
                 </fieldset>
                 <label className="grid gap-1.5 text-[13px] text-black/60">Message<textarea rows={4} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} placeholder="What do you sell, and what would you like to make first?" className={`${input} resize-none`} /></label>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <button type="submit" disabled={!ready} className="inline-flex items-center gap-2 rounded-full bg-[#16a34a] px-6 py-3.5 text-[14.5px] font-medium text-white transition hover:-translate-y-0.5 hover:bg-[#15803d] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"><MessageCircle className="size-4" />Send on WhatsApp</button>
-                  <a href={ready ? `mailto:${CONTACT.email}?subject=${encodeURIComponent(`Enquiry from ${f.business || f.name}`)}&body=${encodeURIComponent(brief)}` : undefined} aria-disabled={!ready}
-                    className={`inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14.5px] font-medium ring-1 ring-black/20 transition ${ready ? "hover:bg-white" : "pointer-events-none opacity-40"}`}><Mail className="size-4" />Send by email</a>
-                  {!ready && <span className="text-[12.5px] text-black/45">Add your name to send.</span>}
+                  <button type="submit" disabled={!ready || status === "sending"} className="inline-flex items-center gap-2 rounded-full bg-[#171512] px-6 py-3.5 text-[14.5px] font-medium text-white transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0">
+                    {status === "sending" ? <><span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />Sending…</> : <><Mail className="size-4" />Send message</>}
+                  </button>
+                  <a href={ready ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(brief)}` : undefined} target="_blank" rel="noreferrer" aria-disabled={!ready}
+                    className={`inline-flex items-center gap-2 rounded-full bg-[#16a34a] px-6 py-3.5 text-[14.5px] font-medium text-white transition ${ready ? "hover:-translate-y-0.5 hover:bg-[#15803d]" : "pointer-events-none opacity-40"}`}><MessageCircle className="size-4" />Send on WhatsApp</a>
+                  {!ready && <span className="text-[12.5px] text-black/45">Add your name and a phone or email to send.</span>}
                 </div>
+                {status === "error" && (
+                  <p className="rounded-[14px] bg-[#fee2e2] px-4 py-3 text-[13.5px] text-[#991b1b]">
+                    Sorry, the message couldn&apos;t be sent just now. Please try again, send it on WhatsApp, or email us at{" "}
+                    <a className="underline" href={`mailto:${CONTACT.email}?subject=${encodeURIComponent(`Enquiry from ${f.business || f.name}`)}&body=${encodeURIComponent(brief)}`}>{CONTACT.email}</a>.
+                  </p>
+                )}
               </form>
+              )}
             </div>
           </section>
         </main>
