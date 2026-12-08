@@ -21,11 +21,11 @@ const clip = (src: string, pos = "50% 50%"): ComponentType<SlideProps> => {
 
 /** Hero 1: videos first — the main thing Vibly makes. */
 export const VIDEO_SLIDES: HeroSlide[] = [
-  { name: "Jewellery", kind: "Bridal collection", cta: "Make my jewellery ad", ms: 10000, C: clip("bridal-jewellery", "50% 30%") },
+  { name: "Jewellery", kind: "Engagement rings", cta: "Make my jewellery ad", ms: 9000, C: clip("jewellery-ring", "62% 50%") },
   { name: "Saree boutique", kind: "Festive reel", cta: "Make my saree reel", ms: 9000, C: clip("saree-river", "60% 35%") },
   { name: "Restaurant", kind: "Lunch promo", cta: "Make my restaurant reel", ms: 9000, C: clip("cafe-lunch") },
   { name: "Café", kind: "Breakfast reel", cta: "Make my café reel", ms: 9000, C: clip("cafe-breakfast", "50% 60%") },
-  { name: "Bridal & mehendi", kind: "Wedding season ad", cta: "Make my bridal reel", ms: 9000, C: clip("bridal-mehendi", "50% 35%") },
+  { name: "Mehendi artist", kind: "Bridal reel", cta: "Make my bridal reel", ms: 9000, C: clip("bridal-mehendi", "50% 35%") },
 ];
 
 /** Hero 2: the websites we build, each a live, interactive demo. */
