@@ -82,7 +82,7 @@ export function LoopVideo({ src, className = "", style }: { src: string; classNa
 type Tile = { n: string; title: string; note: string; href: string; img?: string; video?: string; span: string };
 const TILES: Tile[] = [
   { n: "01", title: "Videos.", note: "AI reels that stop the scroll.", href: "#videos", video: vid("ai/saree"), span: "md:col-span-7" },
-  { n: "02", title: "Websites.", note: "Live in one click.", href: "#websites", img: px(WORK[0].photos[0], 1200), span: "md:col-span-5" },
+  { n: "02", title: "Websites.", note: "Live in one click.", href: "#sites", img: px(WORK[0].photos[0], 1200), span: "md:col-span-5" },
   { n: "03", title: "Posters.", note: "Every size, one design.", href: "#posters", img: px(WORK[6].photos[0], 1600), span: "md:col-span-5" },
   { n: "04", title: "Social posts.", note: "A month, planned for you.", href: "/signup", video: vid("ai/cafe"), span: "md:col-span-7" },
 ];
@@ -110,14 +110,16 @@ function TileCard({ t, i }: { t: Tile; i: number }) {
 
 export function Formats() {
   return (
-    <section id="work" className="scroll-mt-16 px-3 pb-3 pt-24 sm:px-6" style={{ background: PAPER, color: INK }}>
-      <div className="flex flex-wrap items-end justify-between gap-6 px-1 pb-8">
+    <section id="work" className="scroll-mt-16 px-4 pb-24 pt-24 sm:px-8 sm:pb-28" style={{ background: PAPER, color: INK }}>
+      <div className="mx-auto max-w-[1320px]">
+      <div className="flex flex-wrap items-end justify-between gap-6 pb-8">
         <h2 className="text-[clamp(40px,5.4vw,84px)] font-medium leading-[.95] tracking-[-.045em]" style={{ fontFamily: DISPLAY }}>
           <BlurIn text="Four Formats." className="block" /><BlurIn text="Endless Stories." className="block" delay={180} />
         </h2>
         <p className="max-w-[260px] text-right text-[13px] leading-snug" style={{ fontFamily: SANS }}>Each piece is written for your business and finished by hand-tuned AI, in small batches.</p>
       </div>
       <div className="grid gap-2.5 md:grid-cols-12">{TILES.map((t, i) => <TileCard key={t.n} t={t} i={i} />)}</div>
+      </div>
     </section>
   );
 }
@@ -190,7 +192,7 @@ export function Statement() {
   );
   const small = (children: ReactNode, className = "") => <span className={`block text-[13px] leading-snug ${className}`} style={{ fontFamily: SANS }}>{children}</span>;
   return (
-    <section id="story" ref={ref} className="relative scroll-mt-16 overflow-hidden px-3 py-[12vh] sm:px-6">
+    <section id="story" ref={ref} className="relative scroll-mt-16 overflow-hidden px-4 py-[12vh] sm:px-8">
       <div className="absolute inset-0" style={{ transform: `translateY(${(p - 0.5) * -120}px) scale(1.15)` }}>
         <img src={px(WORK[6].photos[2], 1800)} alt="" className="size-full object-cover" />
       </div>
@@ -218,7 +220,7 @@ export function Statement() {
 /* ------------------------------------------------------------------ */
 export function EdFooter() {
   const cols: [string, [string, string][]][] = [
-    ["Make", [["AI videos", "#videos"], ["Websites", "#websites"], ["Posters", "#posters"], ["Social posts", "/signup"]]],
+    ["Make", [["AI videos", "#videos"], ["Websites", "#sites"], ["Posters", "#posters"], ["Social posts", "/signup"]]],
     ["Explore", [["Sample sites", "/work/restaurant"], ["Our story", "#story"], ["How it works", "#how"]]],
     ["Help", [["FAQ", "#faq"], ["Sign in", "/login"], ["Start free", "/signup"]]],
   ];

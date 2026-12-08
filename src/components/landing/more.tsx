@@ -111,7 +111,7 @@ export function BeforeAfter() {
   const move = (x: number) => { const r = box.current?.getBoundingClientRect(); if (r) setPos(clamp(((x - r.left) / r.width) * 100, 2, 98)); };
   const d = PAIRS[tab];
   return (
-    <section className="px-3 py-24 sm:px-6" style={{ background: PAPER, color: INK, fontFamily: F }}>
+    <section className="px-4 py-24 sm:px-8 sm:py-28" style={{ background: PAPER, color: INK, fontFamily: F }}>
       <div className="mx-auto grid max-w-[1320px] items-center gap-10 lg:grid-cols-[.8fr_1.2fr]">
         <div>
           <Label className="text-black/50">Before → after</Label>

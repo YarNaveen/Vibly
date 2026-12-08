@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { FRAME, LogoNotch } from "@/components/landing/notch";
+import { Sites } from "@/components/landing/sites";
 import { BeforeAfter, Languages, Process, ReelsWall } from "@/components/landing/more";
 import { HeroSlider, SITE_SLIDES, VIDEO_SLIDES } from "@/components/landing/slider";
 import { Orbit } from "@/components/landing/orbit";
@@ -9,6 +11,7 @@ import { BlurIn, DISPLAY, EdFooter, Formats, INK, PAPER, SANS, Showcase, Stateme
 
 const FAQS = [
   { q: "What do I need to get started?", a: "Just your business name and a few photos. Vibly asks you everything else in a short chat: what you sell, where you are and who your customers are." },
+  { q: "Can Vibly build my website too?", a: "Yes. Along with videos and posters, Vibly builds a complete website for your business: your photos, services or menu, prices you confirm, a map, and WhatsApp and call buttons. Open any of the seven sample sites above to see one." },
   { q: "Will the AI make up prices or offers?", a: "No. Prices, discounts, phone numbers and dates come only from what you confirm. A quality check flags anything that doesn't match your business profile." },
   { q: "Are these real client projects?", a: "The work on this page is sample work for fictional businesses, made with Vibly to show what it can do. Photos are free stock from Pexels. The video clips are AI-generated (free on Pixabay), and the Nocturne product scenes were generated with AI." },
   { q: "Can I use Hindi, Telugu or other languages?", a: "Yes. Chat by typing or voice in English, Hindi, Telugu, Tamil and more, and choose the language for your posters, captions and voice-overs." },
@@ -35,6 +38,7 @@ export default function Landing() {
       <main className="overflow-clip rounded-[26px]" style={{ background: PAPER }}>
       <Orbit />
       <ReelsWall />
+      <Sites />
       <Formats />
       <Showcase />
       <Process />
@@ -43,9 +47,16 @@ export default function Landing() {
       <Statement />
 
       {/* ---------------- FAQ ---------------- */}
-      <section id="faq" className="scroll-mt-16 px-3 pb-28 sm:px-6">
-        <div className="mx-auto grid max-w-[1320px] gap-10 md:grid-cols-[1fr_1.6fr]">
-          <h2 className="text-[clamp(36px,4.4vw,68px)] font-medium leading-[.95] tracking-[-.045em]" style={{ fontFamily: DISPLAY }}><BlurIn text="Questions," className="block" /><BlurIn text="Answered." className="block" delay={150} /></h2>
+      <section id="faq" className="scroll-mt-16 px-4 py-24 sm:px-8 sm:py-28">
+        <div className="mx-auto grid max-w-[1320px] items-start gap-10 md:grid-cols-[1fr_1.6fr] md:gap-16">
+          <div className="md:sticky md:top-28">
+            <h2 className="text-[clamp(36px,4.4vw,68px)] font-medium leading-[.95] tracking-[-.045em]" style={{ fontFamily: DISPLAY }}><BlurIn text="Questions," className="block" /><BlurIn text="Answered." className="block" delay={150} /></h2>
+            <p className="mt-5 max-w-[340px] text-[15px] leading-relaxed text-black/60">Everything you need to know about getting your videos, posters and website made with Vibly.</p>
+            <div className="mt-7 flex flex-wrap gap-2.5">
+              <Link href="/signup" className="inline-flex items-center gap-2 rounded-full bg-[#171512] px-5 py-3 text-[14px] font-medium text-white transition hover:-translate-y-0.5">Start free <ArrowUpRight className="size-4" /></Link>
+              <a href="#sites" className="inline-flex items-center rounded-full border border-black/20 px-5 py-3 text-[14px] font-medium transition hover:border-black">See websites</a>
+            </div>
+          </div>
           <div className="border-t border-black/15">
             {FAQS.map((f, i) => (
               <div key={f.q} className="border-b border-black/15">
