@@ -81,12 +81,65 @@ export function LoopVideo({ src, className = "", style }: { src: string; classNa
 /* ------------------------------------------------------------------ */
 /* 2 · Four formats bento                                              */
 /* ------------------------------------------------------------------ */
-type Tile = { n: string; title: string; note: string; href: string; img?: string; video?: string; span: string };
+type Tile = { n: string; title: string; note: string; href: string; img?: string; video?: string; art?: "posters" | "social"; span: string };
+
+/** Real Vibly posters in three sizes, fanned out like prints on a table. */
+function PostersArt({ on }: { on: boolean }) {
+  const cards = [
+    { site: WORK[5], poster: WORK[5].posters[0], photo: "33217892", h: 250, x: -78, r: -9, z: 1 },
+    { site: WORK[6], poster: WORK[6].posters[0], photo: PICK.fashion, h: 300, x: 0, r: 0, z: 3 },
+    { site: WORK[4], poster: WORK[4].posters[0], photo: PICK.restaurant, h: 190, x: 78, r: 8, z: 2 },
+  ];
+  return (
+    <div className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 15% 0%, #ffb88c, transparent 60%), radial-gradient(100% 80% at 100% 100%, #c9a7ff, transparent 60%), #ff8fab" }}>
+      <div className="absolute inset-x-0 top-[8%] flex justify-center">
+        {cards.map((c, k) => (
+          <div key={k} className="absolute top-0 overflow-hidden rounded-[10px] shadow-[0_30px_60px_-25px_rgba(60,20,40,.55)] transition-transform duration-700 group-hover:[transform:var(--hov)]"
+            style={{ zIndex: c.z, transform: on ? `translateX(${c.x}%) rotate(${c.r}deg)` : "translateY(30%) rotate(0deg)", ["--hov" as string]: `translateX(${c.x * 1.35}%) rotate(${c.r * 1.4}deg) translateY(-4%)`, transition: `transform 1.1s ${EASE} ${k * 120}ms` }}>
+            <WorkPosterCard site={c.site} poster={c.poster} photoId={c.photo} maxHeight={c.h} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A business's Instagram feed: posts Vibly designed and scheduled. */
+function SocialArt({ on }: { on: boolean }) {
+  const posts = [
+    { site: WORK[1], poster: { ...WORK[1].posters[1], format: "1:1" as const }, photo: PICK.furniture, likes: "1,284", cap: "Big sofa sale is on. Visit us this weekend!" },
+    { site: WORK[5], poster: WORK[5].posters[1], photo: PICK.cafe, likes: "2,031", cap: "Morning combo, every day till 11 am." },
+    { site: WORK[2], poster: { ...WORK[2].posters[0], format: "1:1" as const }, photo: "5998443", likes: "864", cap: "Full body check-up, results in 24 hours." },
+  ];
+  return (
+    <div className="absolute inset-0" style={{ background: "radial-gradient(90% 80% at 0% 100%, #fcb045, transparent 60%), radial-gradient(90% 80% at 100% 0%, #833ab4, transparent 60%), #fd1d1d" }}>
+      <div className="absolute inset-x-0 top-[7%] flex items-start justify-center gap-4 px-6">
+        {posts.map((p, k) => (
+          <div key={k} className={`w-[min(31%,210px)] shrink-0 overflow-hidden rounded-[14px] bg-white text-black shadow-[0_30px_60px_-25px_rgba(0,0,0,.6)] ${k === 1 ? "" : "max-sm:hidden"}`}
+            style={{ transform: on ? `translateY(${k === 1 ? 0 : 7}%)` : "translateY(40%)", opacity: on ? 1 : 0, transition: `transform 1.1s ${EASE} ${k * 130}ms, opacity .8s ${k * 130}ms` }}>
+            <div className="flex items-center gap-2 px-2.5 py-2">
+              <span className="grid size-6 place-items-center rounded-full bg-[linear-gradient(45deg,#fcb045,#fd1d1d,#833ab4)] p-[2px]"><span className="grid size-full place-items-center rounded-full bg-white text-[9px] font-bold">{p.site.name[0]}</span></span>
+              <span className="min-w-0 flex-1 truncate text-[10.5px] font-semibold">{p.site.name.toLowerCase().replace(/[^a-z]+/g, "")}</span>
+              <span className="text-[13px] leading-none text-black/40">•••</span>
+            </div>
+            <div className="pointer-events-none aspect-square overflow-hidden [&>*]:!w-full"><WorkPosterCard site={p.site} poster={p.poster} photoId={p.photo} maxHeight={210} /></div>
+            <div className="px-2.5 pb-2.5 pt-2 text-[10px] leading-snug">
+              <div className="flex gap-2.5 text-[14px]"><span className="text-[#ed4956]" style={{ animation: on ? `ig-like 1.2s ${0.8 + k * 0.4}s both` : undefined }}>♥</span><span>💬</span><span>➤</span></div>
+              <p className="mt-1 font-semibold">{p.likes} likes</p>
+              <p className="mt-0.5 line-clamp-2 text-black/70"><b className="text-black">{p.site.name.split(" ")[0].toLowerCase()}</b> {p.cap}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <style>{`@keyframes ig-like { 0% { transform: scale(1); } 30% { transform: scale(1.6); } 60% { transform: scale(.9); } 100% { transform: scale(1); } }`}</style>
+    </div>
+  );
+}
 const TILES: Tile[] = [
   { n: "01", title: "Videos.", note: "AI reels that stop the scroll.", href: "#videos", video: vid("ai/saree"), span: "md:col-span-7" },
   { n: "02", title: "Websites.", note: "Live in one click.", href: "#sites", img: `${BASE_PATH}/sites/restaurant-hero.jpg`, span: "md:col-span-5" },
-  { n: "03", title: "Posters.", note: "Every size, one design.", href: "#posters", img: px(PICK.fashion, 1600), span: "md:col-span-5" },
-  { n: "04", title: "Social posts.", note: "A month, planned for you.", href: "/contact", video: vid("ai/cafe"), span: "md:col-span-7" },
+  { n: "03", title: "Posters.", note: "Every size, one design.", href: "#posters", art: "posters", span: "md:col-span-5" },
+  { n: "04", title: "Social posts.", note: "A month, planned for you.", href: "#posters", art: "social", span: "md:col-span-7" },
 ];
 
 function TileCard({ t, i }: { t: Tile; i: number }) {
@@ -94,7 +147,7 @@ function TileCard({ t, i }: { t: Tile; i: number }) {
   const inner = (
     <>
       <div className="absolute inset-0 transition-transform duration-[1.4s] group-hover:scale-[1.05]" style={{ transform: on ? undefined : "scale(1.18)", transition: `transform 1.6s ${EASE} ${i * 90}ms` }}>
-        {t.video ? <LoopVideo src={t.video} className="size-full object-cover" /> : <img src={t.img} alt="" className="size-full object-cover" />}
+        {t.art === "posters" ? <PostersArt on={on} /> : t.art === "social" ? <SocialArt on={on} /> : t.video ? <LoopVideo src={t.video} className="size-full object-cover" /> : <img src={t.img} alt="" className="size-full object-cover" />}
       </div>
       <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.5),transparent_45%)]" />
       <span className="absolute left-5 top-4 text-[13px] text-white opacity-0 transition duration-500 group-hover:opacity-100" style={{ fontFamily: DISPLAY }}>{t.n}</span>

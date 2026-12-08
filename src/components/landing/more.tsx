@@ -281,7 +281,7 @@ const pill = (t: string, dark: boolean, i: number) => (
 /* Every business: pick an industry, see the video ad and the website  */
 /* (or poster) Vibly makes for it.                                     */
 /* ------------------------------------------------------------------ */
-type Industry = { name: string; icon: LucideIcon; accent: string; clip: string; pos?: string; hook: string; gets: string[]; site?: string; poster?: { tag: string; title: string; price: string } };
+type Industry = { name: string; icon: LucideIcon; accent: string; clip: string; imgs?: string[]; posterImg?: string; pos?: string; hook: string; gets: string[]; site?: string; poster?: { tag: string; title: string; price: string } };
 const INDUSTRIES: Industry[] = [
   { name: "Restaurants", icon: UtensilsCrossed, accent: "#e8590c", clip: "ai/burger", hook: "Fresh off the grill", site: "restaurant", gets: ["Dish reels for Instagram", "Menu website with table booking", "Weekend offer posters"] },
   { name: "Cafés", icon: Coffee, accent: "#b7791f", clip: "ai/coffee", hook: "Your morning, sorted", site: "cafe", gets: ["Coffee and bakes reels", "Menu site with WhatsApp orders", "Daily specials posters"] },
@@ -290,8 +290,22 @@ const INDUSTRIES: Industry[] = [
   { name: "Photographers", icon: Camera, accent: "#475569", clip: "ai/india-woman", hook: "Portraits that feel like you", site: "portfolio", gets: ["Showreel clips", "Gallery portfolio website", "Booking season posts"] },
   { name: "Jewellery", icon: Gem, accent: "#a16207", clip: "hero/rings", pos: "50% 45%", hook: "Made to be noticed", gets: ["Close-up product films", "Collection launch posters", "Wedding season posts"], poster: { tag: "New collection", title: "The solitaire edit", price: "From ₹38,000" } },
   { name: "Beauty & skincare", icon: Sparkles, accent: "#db2777", clip: "ai/skincare", hook: "Glow, every day", gets: ["Product launch reels", "Offer posters for every size", "Tips posts that build trust"], poster: { tag: "Launch offer", title: "Vitamin C glow cream", price: "₹699" } },
-  { name: "Gyms & fitness", icon: Dumbbell, accent: "#16a34a", clip: "ai/fitness", hook: "Your first week is free", gets: ["Workout reels with captions", "New batch posters", "Member offer posts"], poster: { tag: "New batch", title: "6-week body reset", price: "₹2,999" } },
+  { name: "Gyms & fitness", icon: Dumbbell, accent: "#16a34a", clip: "", imgs: ["1552106", "3253501", "2247179", "3289711"], posterImg: "1229356", hook: "Your first week is free", gets: ["Workout reels with captions", "New batch posters", "Member offer posts"], poster: { tag: "New batch", title: "6-week body reset", price: "₹2,999" } },
 ];
+
+/** A reel cut from photos: each shot slowly pushes in, then cross-fades to the next. */
+function Slides({ ids }: { ids: string[] }) {
+  const [k, setK] = useState(0);
+  useEffect(() => { const t = setInterval(() => setK((v) => (v + 1) % ids.length), 2600); return () => clearInterval(t); }, [ids.length]);
+  return (
+    <div className="absolute inset-0">
+      {ids.map((id, j) => (
+        <img key={id} src={px(id, 700)} alt="" className="absolute inset-0 size-full object-cover"
+          style={{ opacity: j === k ? 1 : 0, transform: j === k ? "scale(1.12)" : "scale(1)", transition: "opacity .7s ease, transform 3.2s linear" }} />
+      ))}
+    </div>
+  );
+}
 
 export function Industries() {
   const [i, setI] = useState(0);
@@ -356,7 +370,7 @@ export function Industries() {
             <div className="grid grid-cols-[.72fr_1.28fr] items-center gap-4 sm:gap-6">
               {/* Reel */}
               <div key={`r${i}`} className="relative aspect-[9/16] w-full min-w-0 overflow-hidden rounded-[24px] bg-black shadow-[0_30px_60px_-25px_rgba(0,0,0,.55)] ring-4 ring-white" style={{ animation: `lp-rise .8s .1s ${EASE} both` }}>
-                <video src={vid(d.clip)} autoPlay muted loop playsInline preload="auto" className="size-full object-cover" style={{ objectPosition: d.pos, animation: "lp-push 10s linear both" }} />
+                {d.imgs ? <Slides ids={d.imgs} /> : <video src={vid(d.clip)} autoPlay muted loop playsInline preload="auto" className="size-full object-cover" style={{ objectPosition: d.pos, animation: "lp-push 10s linear both" }} />}
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.35),transparent_30%,transparent_55%,rgba(0,0,0,.75))]" />
                 <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.12em] text-black"><span className="size-1.5 animate-pulse rounded-full bg-red-500" />Video ad</span>
                 <p className="absolute inset-x-4 bottom-5 text-[clamp(17px,1.8vw,24px)] font-semibold leading-[1.05] tracking-[-.03em] text-white" style={{ animation: `lp-rise .8s .35s ${EASE} both` }}>{d.hook}</p>
@@ -377,7 +391,9 @@ export function Industries() {
                   </Link>
                 ) : d.poster && (
                   <div className="relative mx-auto aspect-[4/5] max-h-[470px] overflow-hidden rounded-[18px] bg-black shadow-[0_30px_60px_-25px_rgba(0,0,0,.45)] ring-4 ring-white">
-                    <video src={`${vid(d.clip)}#t=2`} muted playsInline preload="auto" className="size-full object-cover" style={{ objectPosition: d.pos, filter: "saturate(1.1) contrast(1.05)" }} />
+                    {d.posterImg
+                      ? <img src={px(d.posterImg, 900)} alt="" className="size-full object-cover" />
+                      : <video src={`${vid(d.clip)}#t=2`} muted playsInline preload="auto" className="size-full object-cover" style={{ objectPosition: d.pos, filter: "saturate(1.1) contrast(1.05)" }} />}
                     <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(0,0,0,.8))]" />
                     <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.12em] text-black">Poster</span>
                     <div className="absolute inset-x-0 bottom-0 p-5 text-white">
