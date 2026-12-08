@@ -40,6 +40,7 @@ export function Orbit() {
   const grow = useRef<HTMLDivElement>(null);
   const growVid = useRef<HTMLVideoElement>(null);
   const copy = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLHeadingElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const words = useRef<(HTMLSpanElement | null)[]>([]);
   const [cat, setCat] = useState(0);
@@ -63,11 +64,14 @@ export function Orbit() {
       const mobile = vw < 760;
 
       // 1 · orbit
-      const R = Math.min(vh * 0.3, mobile ? vw * 0.36 : 250);
+      let R = Math.min(vh * 0.3, mobile ? vw * 0.36 : 250);
+      // desktop: sit the ring in the free space between the headline and the pills
+      let freeL = 0, freeR = vw;
+      if (!mobile && head.current) { freeL = head.current.getBoundingClientRect().right + 28; freeR = vw * 0.97 - 160; R = Math.min(R, Math.max(90, (freeR - freeL) / 2.7)); }
       const S = R * 0.62;
       const turn = (reduce ? 0 : (now - t0) / 1000 * 4) + span(p, 0, 0.5) * 200; // idle drift + scroll turn, degrees
       const fadeRing = ease(span(p, 0.5, 0.62));
-      const cx = mobile ? vw / 2 : vw * 0.5, cy = mobile ? vh * 0.6 : vh * 0.5;
+      const cx = mobile ? vw / 2 : Math.max(vw * 0.5, (freeL + freeR) / 2), cy = mobile ? vh * 0.6 : vh * 0.5;
       tiles.current.forEach((t, i) => {
         if (!t) return;
         const a = ((i * 45 + turn - 90) * Math.PI) / 180;
@@ -125,7 +129,7 @@ export function Orbit() {
 
         {/* left copy, right category pills, bottom bar */}
         <div ref={copy} className="absolute inset-0">
-          <h2 className="absolute left-[3vw] top-[18%] text-[clamp(40px,5.6vw,84px)] font-medium leading-[.98] tracking-[-.045em] md:top-1/2 md:-translate-y-1/2">
+          <h2 ref={head} className="absolute left-[3vw] top-[18%] text-[clamp(40px,5.6vw,84px)] font-medium leading-[.98] tracking-[-.045em] md:top-1/2 md:-translate-y-1/2">
             {lines.map((l, i) => <span key={l} className="block overflow-hidden pb-[.04em]"><span style={rise(i)}>{l}</span></span>)}
           </h2>
           <div className="absolute right-[3vw] top-1/2 hidden h-[140px] w-[130px] -translate-y-1/2 md:block" style={{ opacity: on ? 1 : 0, transition: "opacity 1s ease .6s" }}>
@@ -137,7 +141,7 @@ export function Orbit() {
               );
             })}
           </div>
-          <div className="absolute inset-x-[3vw] bottom-6 flex items-end justify-between gap-6 text-[12px]" style={{ opacity: on ? 1 : 0, transition: "opacity 1s ease .9s" }}>
+          <div className="absolute inset-x-[3vw] bottom-6 flex items-end justify-between gap-6 text-[12px] pr-[60px] sm:pr-[170px]" style={{ opacity: on ? 1 : 0, transition: "opacity 1s ease .9s" }}>
             <p className="max-w-[230px] leading-snug">AI-made videos, posters and websites, designed to grow your business.</p>
             <span className="hidden items-center gap-2 uppercase tracking-[.14em] text-black/60 sm:flex"><span className="relative h-[16px] w-[11px] rounded-full border border-black/40"><span className="absolute left-1/2 top-1 size-[3px] -translate-x-1/2 rounded-full bg-black/60" style={{ animation: "ed-dot 1.6s ease-in-out infinite" }} /></span>Scroll</span>
             <a href="#videos" className="group flex items-center gap-2 border-b border-black/40 pb-1 uppercase tracking-[.14em]">Explore our work<ArrowRight className="size-3.5 transition group-hover:translate-x-1" /></a>
@@ -172,7 +176,7 @@ export function Orbit() {
             <h2 className="absolute left-[3vw] top-1/2 max-w-[90vw] -translate-y-1/2 text-[clamp(44px,7vw,112px)] font-medium leading-[.95] tracking-[-.045em]">
               {[[0, 1, 2], [3, 4, 5]].map((line, li) => <span key={li} className="block">{line.map((i) => <span key={i} ref={(el) => { words.current[i] = el; }} className="inline-block" style={{ opacity: 0.2 }}>{bandWords[i]}&nbsp;</span>)}</span>)}
             </h2>
-            <div className="absolute inset-x-[3vw] bottom-7 flex items-end justify-between gap-6 text-[12px]">
+            <div className="absolute inset-x-[3vw] bottom-7 flex items-end justify-between gap-6 text-[12px] pr-[60px] sm:pr-[170px]">
               <p className="max-w-[260px] leading-snug text-white/85">Written, designed and edited by Vibly, in minutes, in your own colours.</p>
               <span className="hidden items-center gap-2 uppercase tracking-[.14em] text-white/80 sm:flex"><span className="relative h-[16px] w-[11px] rounded-full border border-white/70"><span className="absolute left-1/2 top-1 size-[3px] -translate-x-1/2 rounded-full bg-white" style={{ animation: "ed-dot 1.6s ease-in-out infinite" }} /></span>Scroll</span>
               <a href="#work" className="group flex items-center gap-2 border-b border-white/60 pb-1 uppercase tracking-[.14em]">Explore our work<ArrowRight className="size-3.5 transition group-hover:translate-x-1" /></a>

@@ -7,6 +7,7 @@ import { Sites } from "@/components/landing/sites";
 import { BeforeAfter, Industries, Process, ReelsWall } from "@/components/landing/more";
 import { HeroSlider, SITE_SLIDES, VIDEO_SLIDES } from "@/components/landing/slider";
 import { Orbit } from "@/components/landing/orbit";
+import { QuickContact } from "@/components/landing/quick-contact";
 import { BlurIn, DISPLAY, EdFooter, Formats, INK, PAPER, SANS, Showcase, Statement, W } from "@/components/landing/editorial";
 
 const FAQS = [
@@ -30,6 +31,7 @@ export default function Landing() {
       </div>
 
       {/* Hero 1 — videos, the main thing Vibly makes. Hero 2 — the websites we also build. */}
+      <QuickContact />
       <HeroSlider slides={VIDEO_SLIDES} label="AI videos Vibly makes" tag={["01", "AI videos for every business"]} />
       <HeroSlider slides={SITE_SLIDES} id="websites" label="Websites Vibly builds" tag={["02", "And websites, too"]} lazy />
 

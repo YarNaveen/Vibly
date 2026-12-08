@@ -48,6 +48,7 @@ function SiteCard({ s, i, total }: { s: WorkSite; i: number; total: number }) {
               <span className="font-medium tabular-nums">{String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
               <span className="rounded-full bg-black/[.06] px-3 py-1">{s.label} · {s.city}</span>
             </div>
+            <span aria-hidden className="mt-6 hidden select-none text-[clamp(96px,11vw,176px)] font-semibold leading-[.8] tracking-[-.07em] text-transparent lg:block" style={{ WebkitTextStroke: "1.5px rgba(23,21,18,.14)", backgroundImage: `linear-gradient(160deg, ${a?.tint ?? "#efe9df"}, transparent)`, WebkitBackgroundClip: "text" }}>{String(i + 1).padStart(2, "0")}</span>
             <h3 className="mt-6 text-[clamp(34px,4.2vw,64px)] font-medium leading-[.95] tracking-[-.045em] lg:mt-auto">{s.name}</h3>
             {a && <p className="mt-3 max-w-[380px] text-[15px] leading-relaxed text-black/60">{a.style}</p>}
             {a && (
