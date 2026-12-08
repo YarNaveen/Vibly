@@ -82,7 +82,7 @@ export function LoopVideo({ src, className = "", style }: { src: string; classNa
 type Tile = { n: string; title: string; note: string; href: string; img?: string; video?: string; span: string };
 const TILES: Tile[] = [
   { n: "01", title: "Videos.", note: "AI reels that stop the scroll.", href: "#videos", video: vid("ai/saree"), span: "md:col-span-7" },
-  { n: "02", title: "Websites.", note: "Live in one click.", href: "/work/home-interiors", img: px(WORK[0].photos[0], 1200), span: "md:col-span-5" },
+  { n: "02", title: "Websites.", note: "Live in one click.", href: "#websites", img: px(WORK[0].photos[0], 1200), span: "md:col-span-5" },
   { n: "03", title: "Posters.", note: "Every size, one design.", href: "#posters", img: px(WORK[6].photos[0], 1600), span: "md:col-span-5" },
   { n: "04", title: "Social posts.", note: "A month, planned for you.", href: "/signup", video: vid("ai/cafe"), span: "md:col-span-7" },
 ];
@@ -218,7 +218,7 @@ export function Statement() {
 /* ------------------------------------------------------------------ */
 export function EdFooter() {
   const cols: [string, [string, string][]][] = [
-    ["Make", [["AI videos", "#videos"], ["Websites", "#work"], ["Posters", "#posters"], ["Social posts", "/signup"]]],
+    ["Make", [["AI videos", "#videos"], ["Websites", "#websites"], ["Posters", "#posters"], ["Social posts", "/signup"]]],
     ["Explore", [["Sample sites", "/work/restaurant"], ["Our story", "#story"], ["How it works", "#how"]]],
     ["Help", [["FAQ", "#faq"], ["Sign in", "/login"], ["Start free", "/signup"]]],
   ];

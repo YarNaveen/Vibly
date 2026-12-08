@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { FRAME, LogoNotch } from "@/components/landing/notch";
 import { BeforeAfter, Languages, Process, ReelsWall } from "@/components/landing/more";
-import { HeroSlider } from "@/components/landing/slider";
+import { HeroSlider, SITE_SLIDES, VIDEO_SLIDES } from "@/components/landing/slider";
 import { Orbit } from "@/components/landing/orbit";
 import { BlurIn, DISPLAY, EdFooter, Formats, INK, PAPER, SANS, Showcase, Statement, W } from "@/components/landing/editorial";
 
@@ -26,7 +26,9 @@ export default function Landing() {
         <LogoNotch className="pointer-events-auto left-1/2 -translate-x-1/2" />
       </div>
 
-      <HeroSlider />
+      {/* Hero 1 — videos, the main thing Vibly makes. Hero 2 — the websites we also build. */}
+      <HeroSlider slides={VIDEO_SLIDES} label="AI videos Vibly makes" tag={["01", "AI videos for every business"]} />
+      <HeroSlider slides={SITE_SLIDES} id="websites" label="Websites Vibly builds" tag={["02", "And websites, too"]} lazy />
 
       {/* Everything below the hero lives on one paper card inside the same frame */}
       <div className="px-2.5 sm:px-3">
