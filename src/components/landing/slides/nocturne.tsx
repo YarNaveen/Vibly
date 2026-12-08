@@ -410,7 +410,7 @@ export function NocturneSlide({ active }: { active: boolean }) {
               <span className="pill">{s.tag}</span>
               <H className="hd"><span>{s.head[0]}</span><span>{s.head[1]}</span></H>
               <p className="bd"><span>{s.body[0]}</span> <span>{s.body[1]}</span></p>
-              <div className="btns"><a href="#" className="btn fill shop">Shop Now</a><a href="#" className="btn line" onClick={(e) => e.preventDefault()}>Learn More</a></div>
+              <div className="btns"><a href="#" className="btn fill shop">Shop Now</a><a href="#sites" className="btn line">Learn More</a></div>
             </div>
           </section>
         );

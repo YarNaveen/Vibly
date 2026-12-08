@@ -25,7 +25,7 @@ const C = {
   blue: "#1e5a8c", sky: "#8fc4f2", pale: "#d3e7f8", muted: "#5e636b", muted2: "#8d939c",
 };
 const DISPLAY: CSSProperties = { fontFamily: SANS, fontVariationSettings: "'opsz' 32", fontWeight: 360, letterSpacing: "-0.045em" };
-const WA = "https://wa.me/919000033333?text=";
+const WA = "https://wa.me/917036282178?text=";
 const wa = (t: string) => `${WA}${encodeURIComponent(t)}`;
 
 /* ---------- small pieces ---------- */
@@ -174,9 +174,9 @@ const DOCTORS = [
 ];
 
 const CLINICS = [
-  { area: "FC Road, Shivajinagar", n: "Sunrise Shivajinagar Clinic", a: "12 FC Road, Shivajinagar, Pune 411005", ph: "+91 90000 33333", wk: "8:00 AM – 9:00 PM", sun: "9:00 AM – 1:00 PM" },
-  { area: "Paud Road, Kothrud", n: "Sunrise Kothrud Child & Family Centre", a: "48 Paud Road, Kothrud, Pune 411038", ph: "+91 90000 33334", wk: "9:00 AM – 8:00 PM", sun: "9:00 AM – 1:00 PM" },
-  { area: "Baner Road, Baner", n: "Sunrise Baner Diagnostics", a: "7 Baner Road, Baner, Pune 411045", ph: "+91 90000 33335", wk: "7:00 AM – 8:00 PM", sun: "7:00 AM – 12:00 PM" },
+  { area: "FC Road, Shivajinagar", n: "Sunrise Shivajinagar Clinic", a: "12 FC Road, Shivajinagar, Pune 411005", ph: "+91 70362 82178", wk: "8:00 AM – 9:00 PM", sun: "9:00 AM – 1:00 PM" },
+  { area: "Paud Road, Kothrud", n: "Sunrise Kothrud Child & Family Centre", a: "48 Paud Road, Kothrud, Pune 411038", ph: "+91 70362 82178", wk: "9:00 AM – 8:00 PM", sun: "9:00 AM – 1:00 PM" },
+  { area: "Baner Road, Baner", n: "Sunrise Baner Diagnostics", a: "7 Baner Road, Baner, Pune 411045", ph: "+91 70362 82178", wk: "7:00 AM – 8:00 PM", sun: "7:00 AM – 12:00 PM" },
 ];
 
 const STORIES = [
@@ -587,14 +587,14 @@ export function ClinicSite({ site }: { site: WorkSite }) {
             <p className="mt-8 max-w-[400px] text-[clamp(28px,2.7vw,38px)] leading-[1.08]" style={DISPLAY}>Care that sees the family, not just the fever.</p>
             <div className="mt-7 flex flex-col gap-2">
               <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="hc-link w-max"><Mono className="font-medium">{site.contact.phone}</Mono></a>
-              <a href="mailto:hello@sunriseclinic.in" className="hc-link w-max"><Mono className="font-medium">hello@sunriseclinic.in</Mono></a>
+              <a href="mailto:naveenymsd@gmail.com" className="hc-link w-max"><Mono className="font-medium">naveenymsd@gmail.com</Mono></a>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             {[
               ["Care", [["Departments", "#departments"], ["Doctors", "#doctors"], ["Health packages", "#packages"], ["Locations", "#locations"]]],
               ["Patients", [["Book appointment", "#book"], ["Insurance", "#payments"], ["Health notes", "#insights"], ["About Sunrise", "#about"]]],
-              ["Contact", [["WhatsApp us", wa("Hi Sunrise!")], ["Call the desk", `tel:${site.contact.phone.replace(/\s/g, "")}`], ["Email us", "mailto:hello@sunriseclinic.in"], ["Get directions", `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.contact.address)}`]]],
+              ["Contact", [["WhatsApp us", wa("Hi Sunrise!")], ["Call the desk", `tel:${site.contact.phone.replace(/\s/g, "")}`], ["Email us", "mailto:naveenymsd@gmail.com"], ["Get directions", `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.contact.address)}`]]],
             ].map(([h, links]) => (
               <div key={h as string}>
                 <Mono className="text-[#f2f4f7]/45">{h as string}</Mono>

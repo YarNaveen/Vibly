@@ -53,7 +53,7 @@ export default function Landing() {
             <h2 className="text-[clamp(36px,4.4vw,68px)] font-medium leading-[.95] tracking-[-.045em]" style={{ fontFamily: DISPLAY }}><BlurIn text="Questions," className="block" /><BlurIn text="Answered." className="block" delay={150} /></h2>
             <p className="mt-5 max-w-[340px] text-[15px] leading-relaxed text-black/60">Everything you need to know about getting your videos, posters and website made with Vibly.</p>
             <div className="mt-7 flex flex-wrap gap-2.5">
-              <Link href="/signup" className="inline-flex items-center gap-2 rounded-full bg-[#171512] px-5 py-3 text-[14px] font-medium text-white transition hover:-translate-y-0.5">Start free <ArrowUpRight className="size-4" /></Link>
+              <Link href="/contact" className="inline-flex items-center gap-2 rounded-full bg-[#171512] px-5 py-3 text-[14px] font-medium text-white transition hover:-translate-y-0.5">Contact us <ArrowUpRight className="size-4" /></Link>
               <a href="#sites" className="inline-flex items-center rounded-full border border-black/20 px-5 py-3 text-[14px] font-medium transition hover:border-black">See websites</a>
             </div>
           </div>

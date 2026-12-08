@@ -533,7 +533,7 @@ export function FashionSite({ site }: { site: WorkSite }) {
               <div><p className="font-semibold">Help</p><ul className="mt-4 space-y-3 text-white/65">
                 <li><button type="button" onClick={() => setInfo("delivery")} className="transition hover:text-white">Delivery &amp; returns</button></li>
                 <li><button type="button" onClick={() => setInfo("size")} className="transition hover:text-white">Size guide</button></li>
-                <li><a href="mailto:hello@vastra.studio" className="transition hover:text-white">hello@vastra.studio</a></li>
+                <li><a href="mailto:naveenymsd@gmail.com" className="transition hover:text-white">naveenymsd@gmail.com</a></li>
               </ul></div>
               <div><p className="font-semibold">Visit</p><ul className="mt-4 space-y-3 text-white/65"><li>{site.contact.address}</li><li>{site.contact.hours}</li><li><a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="transition hover:text-white">{site.contact.phone}</a></li></ul></div>
               <div className="flex gap-2.5 md:justify-end">

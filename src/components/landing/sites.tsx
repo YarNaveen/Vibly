@@ -59,7 +59,7 @@ function SiteCard({ s, i, total }: { s: WorkSite; i: number; total: number }) {
               <Link href={`/work/${s.slug}`} target="_blank" className="group inline-flex items-center gap-2 rounded-full bg-[#171512] px-5 py-3 text-[14px] font-medium text-white transition hover:-translate-y-0.5 hover:shadow-lg">
                 Open live site <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
-              <Link href="/signup" className="inline-flex items-center rounded-full px-5 py-3 text-[14px] ring-1 ring-black/15 transition hover:bg-black/5">Make one like this</Link>
+              <Link href="/contact" className="inline-flex items-center rounded-full px-5 py-3 text-[14px] ring-1 ring-black/15 transition hover:bg-black/5">Make one like this</Link>
             </div>
           </div>
 
@@ -129,7 +129,7 @@ export function Sites() {
 
         <div className="mt-20 flex flex-col items-center gap-4 text-center">
           <p className="text-[clamp(22px,2.4vw,32px)] font-medium tracking-[-.03em]">Want one like these for your business?</p>
-          <Link href="/signup" className="group inline-flex items-center gap-2 rounded-full bg-[#171512] px-7 py-3.5 text-[15px] font-medium text-white transition hover:-translate-y-0.5">Build my website <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
+          <Link href="/contact" className="group inline-flex items-center gap-2 rounded-full bg-[#171512] px-7 py-3.5 text-[15px] font-medium text-white transition hover:-translate-y-0.5">Build my website <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
         </div>
       </div>
     </section>

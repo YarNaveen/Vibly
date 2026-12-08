@@ -50,9 +50,7 @@ export function LogoNotch({ className = "", style, home = true }: { className?: 
           <div className="flex min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap pl-2">
             <span className="mx-1.5 h-5 w-px bg-white/15" />
             {NAV.map(([h, l]) => <a key={h} href={home ? h : `${BASE_PATH}/${h}`} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="hidden rounded-full px-3 py-1.5 text-[13.5px] text-white/70 transition hover:bg-white/10 hover:text-white md:inline-block">{l}</a>)}
-            <Link href="/contact" tabIndex={open ? 0 : -1} className="rounded-full px-3 py-1.5 text-[13.5px] text-white/70 transition hover:bg-white/10 hover:text-white">Contact</Link>
-            <Link href="/login" tabIndex={open ? 0 : -1} className="rounded-full px-3 py-1.5 text-[13.5px] text-white/70 transition hover:bg-white/10 hover:text-white">Sign in</Link>
-            <Link href="/signup" tabIndex={open ? 0 : -1} className="ml-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-medium text-black transition hover:bg-white/85">Start free</Link>
+            <Link href="/contact" tabIndex={open ? 0 : -1} className="ml-1.5 mr-1 rounded-full bg-white px-4 py-1.5 text-[13px] font-medium text-black transition hover:bg-white/85">Contact us</Link>
           </div>
         </nav>
       </div>

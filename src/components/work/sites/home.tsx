@@ -433,7 +433,7 @@ export function HomeSite({ site }: { site: WorkSite }) {
           <div>
             <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-white/45">Get in touch</p>
             <ul className="mt-5 space-y-3 text-white/65">
-              <li><a href="mailto:hello@nestwell.example" className="transition-colors hover:text-white">hello@nestwell.example</a></li>
+              <li><a href="mailto:naveenymsd@gmail.com" className="transition-colors hover:text-white">naveenymsd@gmail.com</a></li>
               <li><a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="transition-colors hover:text-white">{site.contact.phone}</a></li>
               <li>{site.contact.hours}</li>
               <li>{site.contact.address}</li>

@@ -85,7 +85,7 @@ const TILES: Tile[] = [
   { n: "01", title: "Videos.", note: "AI reels that stop the scroll.", href: "#videos", video: vid("ai/saree"), span: "md:col-span-7" },
   { n: "02", title: "Websites.", note: "Live in one click.", href: "#sites", img: px(WORK[0].photos[0], 1200), span: "md:col-span-5" },
   { n: "03", title: "Posters.", note: "Every size, one design.", href: "#posters", img: px(WORK[6].photos[0], 1600), span: "md:col-span-5" },
-  { n: "04", title: "Social posts.", note: "A month, planned for you.", href: "/signup", video: vid("ai/cafe"), span: "md:col-span-7" },
+  { n: "04", title: "Social posts.", note: "A month, planned for you.", href: "/contact", video: vid("ai/cafe"), span: "md:col-span-7" },
 ];
 
 function TileCard({ t, i }: { t: Tile; i: number }) {
@@ -226,9 +226,9 @@ export function EdFooter({ home = true }: { home?: boolean }) {
   const [ref, on] = useInView<HTMLDivElement>(0.25);
   const [wref, won] = useInView<HTMLDivElement>(0.2);
   const cols: [string, [string, string][]][] = [
-    ["Create", [["AI video ads", "#videos"], ["Websites", "#sites"], ["Posters", "#posters"], ["Social posts", "/signup"]]],
+    ["Create", [["AI video ads", "#videos"], ["Websites", "#sites"], ["Posters", "#posters"], ["Social posts", "#posters"]]],
     ["Sample websites", WORK.map((w) => [w.name, `/work/${w.slug}`] as [string, string])],
-    ["Vibly", [["How it works", "#how"], ["FAQ", "#faq"], ["Contact us", "/contact"], ["Sign in", "/login"]]],
+    ["Vibly", [["How it works", "#how"], ["FAQ", "#faq"], ["Contact us", "/contact"]]],
   ];
   const link = (l: string, href: string) => {
     const cls = "group inline-flex items-center gap-1.5 transition hover:text-white";
@@ -248,8 +248,8 @@ export function EdFooter({ home = true }: { home?: boolean }) {
             </h2>
             <p className="mt-5 max-w-[440px] text-[15px] leading-relaxed text-white/60">Tell Vibly about your business once. Get scroll-stopping video ads, posters for every platform and a website your customers can find, in minutes.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/signup" className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[14px] font-medium text-black transition hover:bg-[#f3efe7]">Start free <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
-              <Link href="/contact" className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-[14px] text-white ring-1 ring-white/25 transition hover:bg-white/10">Talk to us</Link>
+              <Link href="/contact" className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[14px] font-medium text-black transition hover:bg-[#f3efe7]">Contact us <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
+              <a href={home ? "#sites" : `${BASE_PATH}/#sites`} className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-[14px] text-white ring-1 ring-white/25 transition hover:bg-white/10">See our websites</a>
             </div>
           </div>
           {/* A fan of reels that spreads as it scrolls in */}

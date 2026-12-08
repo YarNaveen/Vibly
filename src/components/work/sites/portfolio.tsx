@@ -185,7 +185,7 @@ export function PortfolioSite({ site }: { site: WorkSite }) {
             </a>
           ))}
         </nav>
-        <p className="mt-6 text-[13px]" style={{ fontFamily: M }}>{site.contact.phone} · hello@aaravmehta.in</p>
+        <p className="mt-6 text-[13px]" style={{ fontFamily: M }}>{site.contact.phone} · naveenymsd@gmail.com</p>
       </div>
 
       <main id="top">
@@ -611,7 +611,7 @@ function Contact({ site }: { site: WorkSite }) {
           <p className="mb-3 text-[12px] uppercase tracking-[.18em] text-white/50" style={label}>(09) Contact</p>
           <h2 className="text-[clamp(40px,5vw,80px)] uppercase leading-[.9]" style={{ fontFamily: D }}>Tell me about<br />your <span className="normal-case italic" style={{ fontFamily: SR, fontWeight: 300, color: RED }}>shoot</span></h2>
           <div className="mt-10 space-y-4 text-[15px]">
-            <a href="mailto:hello@aaravmehta.in" className="group flex items-center gap-2 text-[clamp(20px,2.2vw,30px)]"><span className="pf-link">hello@aaravmehta.in</span><ArrowUpRight className="size-5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" style={{ color: RED }} /></a>
+            <a href="mailto:naveenymsd@gmail.com" className="group flex items-center gap-2 text-[clamp(20px,2.2vw,30px)]"><span className="pf-link">naveenymsd@gmail.com</span><ArrowUpRight className="size-5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" style={{ color: RED }} /></a>
             <div className="flex flex-wrap gap-3 pt-2">
               <a href={`https://wa.me/${site.contact.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="rounded-full px-5 py-3 text-[13px] font-medium text-black transition hover:brightness-110" style={{ background: "#25d366" }}>WhatsApp</a>
               <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="rounded-full border border-white/30 px-5 py-3 text-[13px] transition hover:border-white hover:bg-white hover:text-black">Call {site.contact.phone}</a>
@@ -678,7 +678,7 @@ function Footer({ site }: { site: WorkSite }) {
           <ul className="space-y-1.5">
             <li><a href="https://www.instagram.com/" target="_blank" rel="noreferrer" className="pf-link text-white/75 hover:text-white">Instagram ↗</a></li>
             <li><a href="https://www.behance.net/" target="_blank" rel="noreferrer" className="pf-link text-white/75 hover:text-white">Behance ↗</a></li>
-            <li><a href="mailto:hello@aaravmehta.in" className="pf-link text-white/75 hover:text-white">Email ↗</a></li>
+            <li><a href="mailto:naveenymsd@gmail.com" className="pf-link text-white/75 hover:text-white">Email ↗</a></li>
           </ul>
         </div>
         <div className="md:text-right">

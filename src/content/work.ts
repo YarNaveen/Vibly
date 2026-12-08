@@ -60,7 +60,7 @@ export const WORK: WorkSite[] = [
       { name: "Full home", text: "Turnkey design and build, one team, one bill.", price: "From ₹9 L", photo: 6 },
     ],
     quote: { text: "They listened more than they talked. Our 3 BHK finally feels like us, and it was ready a week early.", who: "Priya & Karthik · Gachibowli" },
-    contact: { address: "Road No. 36, Jubilee Hills, Hyderabad", hours: "Mon–Sat · 10am–7pm", phone: "+91 90000 11111" },
+    contact: { address: "Road No. 36, Jubilee Hills, Hyderabad", hours: "Mon–Sat · 10am–7pm", phone: "+91 70362 82178" },
     posters: [
       { template: "split", format: "4:5", photo: 2, data: { headline: "Your Dream Living Room", subheadline: "Design + build in 45 days", offer: "Free 3D design this month", cta: "Book a visit", badge: "Limited slots", colors: { primary: "#b0784a", secondary: "#2a241d", accent: "#f3d7b5" }, headingFont: "Cormorant Garamond" } },
       { template: "estate", format: "9:16", photo: 0, data: { headline: "Calm Homes, Done Right", subheadline: "Apartments · Villas · Kitchens", offer: "10-year warranty", cta: "Call today", badge: "New", colors: { primary: "#8a5a35", secondary: "#2a241d", accent: "#e9c46a" }, headingFont: "Playfair Display" } },
@@ -91,7 +91,7 @@ export const WORK: WorkSite[] = [
       { name: "Tide dining table", text: "Solid teak, seats six.", price: "₹46,000", photo: 11 },
     ],
     quote: { text: "The sofa is even better in person. Delivery team assembled it and took the packaging away.", who: "Ananya R. · Indiranagar" },
-    contact: { address: "80 Feet Road, Koramangala, Bengaluru", hours: "Every day · 11am–9pm", phone: "+91 90000 22222" },
+    contact: { address: "80 Feet Road, Koramangala, Bengaluru", hours: "Every day · 11am–9pm", phone: "+91 70362 82178" },
     posters: [
       { template: "minimal", format: "4:5", photo: 5, data: { headline: "The Ember Chair", subheadline: "Solid teak · Rust fabric", offer: "₹18,900 · Free delivery", cta: "Shop now", badge: "Bestseller", colors: { primary: "#c4572b", secondary: "#1b1b1b", accent: "#f2c9a0" }, headingFont: "Montserrat" } },
       { template: "bold", format: "9:16", photo: 1, data: { headline: "Big Sofa Sale", subheadline: "Sofas · Chairs · Tables", offer: "Up to 30% OFF", cta: "Visit store", badge: "This weekend", colors: { primary: "#c4572b", secondary: "#141414", accent: "#ffd43b" }, headingFont: "Bebas Neue" } },
@@ -122,7 +122,7 @@ export const WORK: WorkSite[] = [
       { name: "Elder & physio care", text: "Home visits, mobility and pain care.", price: "From ₹800", photo: 12 },
     ],
     quote: { text: "Dr. Mehta explained everything to my mother in Marathi and followed up the next day. That is rare.", who: "Sneha K. · Kothrud" },
-    contact: { address: "FC Road, Shivajinagar, Pune", hours: "Mon–Sat · 8am–9pm · Sun · 9am–1pm", phone: "+91 90000 33333" },
+    contact: { address: "FC Road, Shivajinagar, Pune", hours: "Mon–Sat · 8am–9pm · Sun · 9am–1pm", phone: "+91 70362 82178" },
     posters: [
       { template: "split", format: "4:5", photo: 1, data: { headline: "Full Body Check-up", subheadline: "60+ tests · doctor review", offer: "₹2,499 only", cta: "Book today", badge: "Health month", colors: { primary: "#1f8a70", secondary: "#0f2e2a", accent: "#ffd166" }, headingFont: "Montserrat" } },
       { template: "story", format: "9:16", photo: 5, data: { headline: "Vaccines Due?", subheadline: "Child care clinic · same-day slots", offer: "Free growth check", cta: "WhatsApp us", badge: "", colors: { primary: "#1f8a70", secondary: "#082320", accent: "#7ee0a8" }, headingFont: "Poppins" } },
@@ -153,7 +153,7 @@ export const WORK: WorkSite[] = [
       { name: "Brand campaign", text: "Commercial · 2025", photo: 5 },
     ],
     quote: { text: "Aarav made our whole team relax in five minutes. The campaign images outperformed everything we've run.", who: "Marketing lead · D2C skincare brand" },
-    contact: { address: "Studio 4, Bandra West, Mumbai", hours: "By appointment", phone: "+91 90000 44444" },
+    contact: { address: "Studio 4, Bandra West, Mumbai", hours: "By appointment", phone: "+91 70362 82178" },
     posters: [
       { template: "minimal", format: "4:5", photo: 2, data: { headline: "Portrait Sessions", subheadline: "Studio · 1 hour · 10 edits", offer: "₹6,500 per session", cta: "Book a slot", badge: "Bookings open", colors: { primary: "#e8b04b", secondary: "#0d0d0d", accent: "#f4f1ec" }, headingFont: "Playfair Display" } },
       { template: "luxe", format: "9:16", photo: 1, data: { headline: "Wedding Season 2027", subheadline: "Candid · Portraits · Films", offer: "Early bird 15% off", cta: "DM to book", badge: "Limited dates", colors: { primary: "#e8b04b", secondary: "#0d0d0d", accent: "#e8b04b" }, headingFont: "Cormorant Garamond" } },
@@ -184,7 +184,7 @@ export const WORK: WorkSite[] = [
       { name: "Garden thali", text: "Seasonal greens, dal, pickles.", price: "₹620", photo: 4 },
     ],
     quote: { text: "The nihari alone is worth the drive across town. Service was warm without hovering.", who: "Food critic · Deccan weekly" },
-    contact: { address: "Road No. 10, Jubilee Hills, Hyderabad", hours: "Tue–Sun · 12–3:30pm · 7–11:30pm", phone: "+91 90000 55555" },
+    contact: { address: "Road No. 10, Jubilee Hills, Hyderabad", hours: "Tue–Sun · 12–3:30pm · 7–11:30pm", phone: "+91 70362 82178" },
     posters: [
       { template: "splash", format: "1:1", photo: 1, data: { headline: "Weekend Brunch", subheadline: "Live counters · bottomless chai", offer: "₹1,299 per person", cta: "Reserve now", badge: "Sat & Sun", colors: { primary: "#e0912f", secondary: "#140f0c", accent: "#ffd43b" }, headingFont: "Poppins", businessName: "Saffron Table" } },
       { template: "luxe", format: "4:5", photo: 0, data: { headline: "Chef's Table", subheadline: "8 courses · 8 seats · Fridays", offer: "₹3,500 per guest", cta: "Book your seat", badge: "Members first", colors: { primary: "#e0912f", secondary: "#140f0c", accent: "#e9c46a" }, headingFont: "Cormorant Garamond" } },
@@ -215,7 +215,7 @@ export const WORK: WorkSite[] = [
       { name: "Café art special", text: "Ask the barista for today's pour.", price: "₹230", photo: 13 },
     ],
     quote: { text: "My favourite place to work from. Great coffee, kind people, and they never rush you out.", who: "Rahul S. · Besant Nagar" },
-    contact: { address: "2nd Avenue, Besant Nagar, Chennai", hours: "Every day · 7am–10pm", phone: "+91 90000 66666" },
+    contact: { address: "2nd Avenue, Besant Nagar, Chennai", hours: "Every day · 7am–10pm", phone: "+91 70362 82178" },
     posters: [
       { template: "story", format: "9:16", photo: 4, data: { headline: "Iced Latte Season", subheadline: "Cold brew · iced lattes · cold foam", offer: "2nd cup at 50%", cta: "Visit today", badge: "", colors: { primary: "#d4622a", secondary: "#3a2316", accent: "#ffd43b" }, headingFont: "Poppins" } },
       { template: "splash", format: "1:1", photo: 1, data: { headline: "Morning Combo", subheadline: "Flat white + butter croissant", offer: "₹299 till 11am", cta: "Grab yours", badge: "Daily", colors: { primary: "#d4622a", secondary: "#3a2316", accent: "#ffd43b" }, headingFont: "Poppins", businessName: "Brew & Bloom" } },
@@ -246,7 +246,7 @@ export const WORK: WorkSite[] = [
       { name: "Silk evening drape", text: "Pure silk, hand-finished.", price: "₹7,500", photo: 5 },
     ],
     quote: { text: "The fit is unreal and the fabric feels expensive. Got compliments all night.", who: "Meher A. · South Delhi" },
-    contact: { address: "Shahpur Jat, New Delhi", hours: "Tue–Sun · 11am–8pm", phone: "+91 90000 77777" },
+    contact: { address: "Shahpur Jat, New Delhi", hours: "Tue–Sun · 11am–8pm", phone: "+91 70362 82178" },
     posters: [
       { template: "bold", format: "9:16", photo: 0, data: { headline: "New Season Drop", subheadline: "Suits · Co-ords · Silks", offer: "Flat 20% off", cta: "Shop now", badge: "48 hours", colors: { primary: "#a3123a", secondary: "#111111", accent: "#ffd43b" }, headingFont: "Bebas Neue" } },
       { template: "split", format: "4:5", photo: 2, data: { headline: "Monochrome Edit", subheadline: "Tailoring that moves with you", offer: "From ₹5,400", cta: "Visit studio", badge: "Collection 2027", colors: { primary: "#111111", secondary: "#a3123a", accent: "#f3f0ec" }, headingFont: "Bebas Neue" } },

@@ -728,7 +728,7 @@ function Footer({ site }: { site: WorkSite }) {
     { left: "8%", top: "70%", width: 54, ["--r" as string]: "15deg" }, { left: "28%", top: "82%", width: 44, ["--r" as string]: "-70deg" },
     { left: "55%", top: "78%", width: 50, ["--r" as string]: "35deg" }, { left: "80%", top: "84%", width: 46, ["--r" as string]: "-10deg" },
   ];
-  const email = "hello@brewandbloom.in";
+  const email = "naveenymsd@gmail.com";
   return (
     <footer className="relative overflow-hidden pb-8 pt-20 md:pt-24" style={{ background: FOOT }}>
       {beans.map((s, i) => <Bean key={i} style={{ ...s, animationDelay: `${i * 0.7}s`, animationDuration: `${7 + (i % 4)}s` }} />)}
@@ -743,7 +743,7 @@ function Footer({ site }: { site: WorkSite }) {
           <a href="#top" aria-label="Back to top" className="hidden size-14 shrink-0 place-items-center rounded-[12px] text-[34px] leading-none transition-transform hover:-rotate-12 sm:grid" style={{ background: BUTTER, color: CHOC, fontFamily: BLOB }}>b</a>
         </div>
         <div className="mt-6 flex gap-2">
-          {[["Instagram", "https://instagram.com", <IconIG key="i" />], ["YouTube", "https://youtube.com", <IconYT key="y" />], ["WhatsApp", "https://wa.me/919000066666", <IconWA key="w" />], ["Map", "https://www.google.com/maps/search/?api=1&query=Besant+Nagar+Chennai", <IconMap key="m" />]].map(([l, h, ic]) => (
+          {[["Instagram", "https://instagram.com", <IconIG key="i" />], ["YouTube", "https://youtube.com", <IconYT key="y" />], ["WhatsApp", "https://wa.me/917036282178", <IconWA key="w" />], ["Map", "https://www.google.com/maps/search/?api=1&query=Besant+Nagar+Chennai", <IconMap key="m" />]].map(([l, h, ic]) => (
             <a key={l as string} href={h as string} target="_blank" rel="noreferrer" aria-label={l as string} className="grid size-10 place-items-center rounded-[10px] transition-transform hover:-translate-y-1 hover:rotate-6" style={{ background: BUTTER, color: CHOC }}>{ic}</a>
           ))}
         </div>

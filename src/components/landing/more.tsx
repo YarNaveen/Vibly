@@ -259,7 +259,7 @@ export function ReelsWall() {
             <BlurIn text="Stop the" className="block" /><BlurIn text="scroll." className="block" delay={160} />
           </h2>
           <p className="mx-auto mt-5 max-w-[360px] text-[14.5px] leading-relaxed text-white/65">Every clip here was made with AI. Vibly adds your hook, captions, music and offer, cut for Reels, Shorts and Stories.</p>
-          <Link href="/signup" className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[14px] font-medium text-black transition hover:-translate-y-0.5">Make my reel <ArrowUpRight className="size-4" /></Link>
+          <Link href="/contact" className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[14px] font-medium text-black transition hover:-translate-y-0.5">Make my reel <ArrowUpRight className="size-4" /></Link>
         </div>
       </div>
     </section>
@@ -347,7 +347,7 @@ export function Industries() {
                 ))}
               </ul>
               <div className="mt-8 flex flex-wrap gap-2.5">
-                <Link href="/signup" className="group inline-flex items-center gap-2 rounded-full bg-[#171512] px-5 py-3 text-[14px] font-medium text-white transition hover:-translate-y-0.5">Make mine free <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
+                <Link href="/contact" className="group inline-flex items-center gap-2 rounded-full bg-[#171512] px-5 py-3 text-[14px] font-medium text-white transition hover:-translate-y-0.5">Ask for mine <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
                 {site && <Link href={`/work/${site.slug}`} target="_blank" className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-3 text-[14px] ring-1 ring-black/10 transition hover:ring-black/30">See the sample website <ArrowUpRight className="size-4" /></Link>}
               </div>
             </div>

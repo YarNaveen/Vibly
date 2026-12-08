@@ -678,7 +678,7 @@ export function FurnitureSite({ site }: { site: WorkSite }) {
         <div className="bg-white px-5 pb-8 pt-12 md:px-[50px] md:pt-[50px]">
           <div className="grid gap-10 md:grid-cols-[1fr_306px_434px]">
             <ul className="space-y-3 text-[17px] tracking-[-0.03em]" style={{ color: BODY }}>
-              {[["Instagram", "https://www.instagram.com/"], ["YouTube", "https://www.youtube.com/"], ["Pinterest", "https://www.pinterest.com/"], ["WhatsApp", "https://wa.me/919000022222"]].map(([l, h]) => (
+              {[["Instagram", "https://www.instagram.com/"], ["YouTube", "https://www.youtube.com/"], ["Pinterest", "https://www.pinterest.com/"], ["WhatsApp", "https://wa.me/917036282178"]].map(([l, h]) => (
                 <li key={l}><a href={h} target="_blank" rel="noreferrer" className="inline-block transition hover:translate-x-1 hover:text-[#392615]">{l}</a></li>
               ))}
             </ul>
