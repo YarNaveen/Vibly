@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { VibMark } from "@/components/brand";
 import { BASE_PATH } from "@/lib/base-path";
 import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
@@ -43,7 +44,7 @@ export function LogoNotch({ className = "", style, home = true }: { className?: 
       onFocus={() => setOpen(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
       <div className="flex h-[54px] items-center px-3 text-white" style={{ fontFamily: "var(--l-sans)" }}>
         <Link href="/" aria-label="Vibly home" aria-expanded={open} onClick={(e) => { if (!open) { e.preventDefault(); setOpen(true); } }} className="flex items-center gap-2 rounded-full px-2 py-1.5">
-          <span className="grid size-8 place-items-center rounded-[10px] text-[15px] font-bold text-white shadow-[0_6px_18px_-6px_rgba(236,72,153,.8)]" style={{ background: "linear-gradient(135deg,#f97316,#ec4899 55%,#8b5cf6)" }}>v</span>
+          <VibMark size={34} className="shrink-0 drop-shadow-[0_6px_14px_rgba(255,61,127,.45)] transition-transform duration-500 hover:rotate-[-8deg] hover:scale-110" />
           <span className="text-[17px] font-semibold tracking-[-.02em]">vibly</span>
         </Link>
         <nav className="grid overflow-hidden transition-[grid-template-columns,opacity] duration-500" style={{ gridTemplateColumns: open ? "1fr" : "0fr", opacity: open ? 1 : 0, transitionTimingFunction: EASE }}>

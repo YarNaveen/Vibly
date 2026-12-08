@@ -1,6 +1,7 @@
 "use client";
 /* Shared motion pieces for the sample websites. */
 import Link from "next/link";
+import { VibMark } from "@/components/brand";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { px, type WorkSite } from "@/content/work";
@@ -151,7 +152,7 @@ export function Parallax({ src, className = "", amount = 80, imgClass = "", alt 
 export function SampleBadge({ site, dark = true }: { site: WorkSite; dark?: boolean }) {
   return (
     <div className={`fixed bottom-4 left-4 z-[80] flex items-center gap-1 rounded-full p-1 text-[12px] shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)] backdrop-blur ${dark ? "bg-[#111]/90 text-white/85" : "bg-white/90 text-black/75"}`} style={{ fontFamily: "var(--font-inter)" }}>
-      <Link href="/#work" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 hover:opacity-100"><ArrowLeft className="size-3.5" /> Vibly</Link>
+      <Link href="/#work" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 hover:opacity-100"><ArrowLeft className="size-3.5" /><VibMark size={18} /> Vibly</Link>
       <span className="hidden pr-2 opacity-70 sm:block">Sample {site.label.toLowerCase()} site</span>
       <Link href="/contact" className={`rounded-full px-3 py-1.5 font-medium ${dark ? "bg-white text-[#111]" : "bg-[#111] text-white"}`}>Make mine</Link>
     </div>

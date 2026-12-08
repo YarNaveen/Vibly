@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 /* Editorial sections under the hero: cream paper, tall serif with italic capitals, scroll-driven motion. */
 import Link from "next/link";
+import { VibMark } from "@/components/brand";
 import { PICK, POSTER_PICK, type PickKey } from "./picks";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, ChevronRight, Mail, Phone, Plus } from "lucide-react";
@@ -324,7 +325,7 @@ export function EdFooter({ home = true }: { home?: boolean }) {
       {/* Links */}
       <div className="mx-auto grid max-w-[1360px] gap-12 px-2 pb-6 pt-16 md:grid-cols-[1.1fr_2.4fr] sm:px-6">
         <div>
-          <p className="flex items-center gap-2.5 text-[26px] font-semibold tracking-[-.04em]"><span className="grid size-9 place-items-center rounded-[10px] bg-[linear-gradient(135deg,#f97316,#ec4899_55%,#8b5cf6)] text-[17px] text-white">v</span>vibly</p>
+          <p className="flex items-center gap-2.5 text-[26px] font-semibold tracking-[-.04em]"><VibMark size={40} />vibly</p>
           <p className="mt-4 max-w-[300px] text-[13.5px] leading-relaxed text-white/50">The AI marketing studio for local businesses in India. Video ads, posters and websites, made in a chat.</p>
           <div className="mt-6 space-y-2 text-[14px] text-white/70">
             <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-2.5 transition hover:text-white"><Mail className="size-4 text-white/40" />{CONTACT.email}</a>
