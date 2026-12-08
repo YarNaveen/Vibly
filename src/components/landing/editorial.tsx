@@ -5,7 +5,7 @@ import Link from "next/link";
 import { VibMark } from "@/components/brand";
 import { PICK, POSTER_PICK, type PickKey } from "./picks";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, ChevronRight, Mail, Phone, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarCheck, Mail, MessageSquareText, Phone, Plus, TrendingUp } from "lucide-react";
 import { CONTACT } from "@/lib/contact";
 import { WorkPosterCard } from "@/components/work/media";
 import { useInView, useProgress } from "@/components/work/kit";
@@ -237,35 +237,56 @@ export function Showcase() {
 /* ------------------------------------------------------------------ */
 /* 4 · Editorial statement                                             */
 /* ------------------------------------------------------------------ */
+const STEPS = [
+  { icon: MessageSquareText, title: "Tell us once", text: "Share your prices, photos and style in one short chat. Vibly remembers them, so every new post matches.", tint: "#fde7d6", ink: "#c2410c" },
+  { icon: CalendarCheck, title: "Post every day", text: "Fresh video ads, posters and posts, ready for Instagram, WhatsApp and Facebook, every single day.", tint: "#fbe3ef", ink: "#be185d" },
+  { icon: TrendingUp, title: "Grow every week", text: "More people see you, message you and visit you. Your website brings them all to one place.", tint: "#ebe4fb", ink: "#6d28d9" },
+];
+
 export function Statement() {
   const [ref, p] = useProgress<HTMLElement>();
-  let n = 0;
-  // Big words light up in reading order as the card scrolls through the view.
-  const big = (text: string, className = "") => (
-    <span className={`text-[clamp(26px,3.6vw,52px)] font-medium leading-[1.05] tracking-[-.04em] ${className}`} style={{ fontFamily: DISPLAY }}>
-      {text.split(" ").map((w) => { const i = n++; const o = Math.min(1, Math.max(0.15, (p - 0.22 - i * 0.012) * 7)); return <span key={i} className="inline-block transition-[opacity,filter] duration-300" style={{ opacity: o, filter: `blur(${(1 - o) * 4}px)` }}><W w={w} />&nbsp;</span>; })}
-    </span>
-  );
-  const small = (children: ReactNode, className = "") => <span className={`block text-[13px] leading-snug ${className}`} style={{ fontFamily: SANS }}>{children}</span>;
+  const show = (i: number): CSSProperties => { const o = Math.min(1, Math.max(0, (p - 0.18 - i * 0.05) * 6)); return { opacity: o, transform: `translateY(${(1 - o) * 24}px)` }; };
   return (
     <section id="story" ref={ref} className="relative scroll-mt-16 overflow-hidden px-4 py-[12vh] sm:px-8">
       <div className="absolute inset-0" style={{ transform: `translateY(${(p - 0.5) * -120}px) scale(1.15)` }}>
         <img src={px(PICK.diningRoom, 1800)} alt="" className="size-full object-cover" />
       </div>
-      <div className="absolute inset-0 bg-[#f3efe7]/10" />
-      <div className="relative mx-auto max-w-[1180px] rounded-[22px] px-5 py-10 text-center sm:px-10 sm:py-14" style={{ background: PAPER, color: INK, transform: `translateY(${(0.5 - p) * 60}px)` }}>
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 md:justify-between">{big("Great Marketing")}{small(<>No designer, no editor,<br />no agency needed.</>, "order-last md:order-none")}{big("Shouldn't Take")}</div>
-        <div className="mt-1">{big("All Week.")}</div>
-        <div className="mx-auto mt-6 grid max-w-[760px] items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
-          {small(<>video ads, posters<br />and your website</>, "md:text-right")}
-          <div className="relative mx-auto aspect-[4/3.3] w-[min(300px,80vw)] overflow-hidden rounded-[18px]">
-            <LoopVideo src={vid("ai/coffee")} className="size-full scale-[1.06] object-cover" />
-            <a href="#how" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full bg-black/60 px-3.5 py-2 text-white backdrop-blur transition hover:bg-black/80"><Label>How it works</Label><ChevronRight className="size-3.5" /></a>
-          </div>
-          {small(<>made in one chat,<br />in your colours</>, "md:text-left")}
+      <div className="absolute inset-0 bg-black/25" />
+      <div className="relative mx-auto max-w-[1180px] rounded-[26px] px-5 py-10 sm:px-10 sm:py-14 lg:px-14" style={{ background: PAPER, color: INK, transform: `translateY(${(0.5 - p) * 60}px)` }}>
+        {/* one clear sentence */}
+        <div className="mx-auto max-w-[820px] text-center" style={show(0)}>
+          <h2 className="text-[clamp(32px,4.6vw,64px)] font-medium leading-[1.02] tracking-[-.045em]" style={{ fontFamily: DISPLAY }}>
+            Great marketing shouldn&apos;t take <span className="whitespace-nowrap bg-[linear-gradient(90deg,#f97316,#ec4899_55%,#8b5cf6)] bg-clip-text text-transparent">all week.</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-[560px] text-[16px] leading-relaxed text-black/60" style={{ fontFamily: SANS }}>
+            No designer, no editor, no agency. Vibly makes your video ads, posters and website in one chat, in your own colours.
+          </p>
         </div>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 md:justify-between">{big("Tell Us Once.")}{small(<>Vibly remembers your prices, photos and style, so every new post matches.</>, "order-last max-w-[240px] md:order-none")}{big("Post Every Day.")}</div>
-        <div className="mt-1">{big("Grow Every Week.")}</div>
+
+        <div className="mt-10 grid items-stretch gap-5 md:grid-cols-[1fr_1.15fr] lg:gap-7">
+          {/* the video */}
+          <div className="relative min-h-[280px] overflow-hidden rounded-[20px]" style={show(1)}>
+            <LoopVideo src={vid("ai/coffee")} className="absolute inset-0 size-full scale-[1.06] object-cover" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-white" style={{ fontFamily: SANS }}>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[12px] backdrop-blur"><span className="size-1.5 rounded-full bg-[#4ade80]" />Made with Vibly</span>
+              <p className="mt-2 text-[18px] font-medium leading-snug">A café reel, made in minutes.</p>
+            </div>
+          </div>
+
+          {/* three simple steps */}
+          <ol className="flex flex-col gap-3.5" style={{ fontFamily: SANS }}>
+            {STEPS.map((st, i) => (
+              <li key={st.title} className="flex flex-1 items-start gap-4 rounded-[20px] bg-white p-5 ring-1 ring-black/[.06] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,.35)] sm:p-6" style={show(2 + i)}>
+                <span className="grid size-12 shrink-0 place-items-center rounded-[14px]" style={{ background: st.tint, color: st.ink }}><st.icon className="size-[22px]" /></span>
+                <span>
+                  <span className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[.12em] text-black/40">Step {i + 1}</span>
+                  <span className="mt-0.5 block text-[22px] font-medium tracking-[-.02em]" style={{ fontFamily: DISPLAY }}>{st.title}</span>
+                  <span className="mt-1 block text-[15px] leading-relaxed text-black/60">{st.text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
