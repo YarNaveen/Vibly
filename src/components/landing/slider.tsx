@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { FRAME, LogoNotch, Notch } from "./notch";
+import { FRAME, Notch } from "./notch";
 
 export type SlideProps = { active: boolean };
 
@@ -15,17 +15,16 @@ const SLIDES: { name: string; kind: string; cta: string; C: ComponentType<SlideP
   { name: "Record Wall", kind: "Music store", cta: "Launch my store", C: dynamic(() => import("./slides/records").then((m) => m.RecordsSlide), { ssr: false, loading }) },
   { name: "VELL studio", kind: "Fashion", cta: "Style my brand", C: dynamic(() => import("./slides/vell").then((m) => m.VellSlide), { ssr: false, loading }) },
 ];
-const AUTOPLAY = 12000;
+const AUTOPLAY = [14000, 9000, 9000, 9000]; // AERIS gets longer: its pictures stream in first
 const EASE = "cubic-bezier(.77,0,.18,1)";
 
 export function HeroSlider() {
   const [cur, setCur] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
-  const [paused, setPaused] = useState(false);
-  const [held, setHeld] = useState(false); // interacted with a slide: no autoplay until the visitor changes slide
   const [t0, setT0] = useState(0);
   const root = useRef<HTMLElement>(null);
-  const bars = useRef<(HTMLSpanElement | null)[]>([]);
+  const acc = useRef(0); // ms the current slide has been on screen
+  const seen = useRef(true); // hero is in the viewport
 
   const go = useCallback((i: number) => {
     setCur((c) => {
@@ -35,7 +34,6 @@ export function HeroSlider() {
       return n;
     });
     setT0(performance.now());
-    setHeld(false);
   }, []);
 
   // Unmount the outgoing slide once the crossfade is over.
@@ -45,24 +43,28 @@ export function HeroSlider() {
     return () => clearTimeout(id);
   }, [prev, cur]);
 
-  // Autoplay with a progress fill on the active bar.
+  // Pause the clock while the hero is scrolled out of view.
+  useEffect(() => {
+    const el = root.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => { seen.current = e.isIntersecting; }, { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Autoplay: slides advance one after another forever; touching a slide only restarts its clock.
   useEffect(() => {
     let raf = 0;
-    let acc = 0;
     let last = performance.now();
+    acc.current = 0;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
-      const stopped = paused || held || document.hidden;
-      if (!stopped) acc += now - last;
+      if (seen.current && !document.hidden) acc.current += Math.min(100, now - last);
       last = now;
-      const p = Math.min(1, acc / AUTOPLAY);
-      const bar = bars.current[cur];
-      if (bar) bar.style.transform = `scaleX(${p})`;
-      if (p >= 1) { acc = 0; go(cur + 1); }
+      if (acc.current >= AUTOPLAY[cur]) { acc.current = 0; go(cur + 1); }
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [cur, paused, held, go, t0]);
+  }, [cur, go, t0]);
 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.target !== root.current) return; // inner widgets keep their own keys
@@ -73,7 +75,7 @@ export function HeroSlider() {
   return (
     <section ref={root} tabIndex={0} onKeyDown={onKey} aria-roledescription="carousel" aria-label="Websites we can build"
       className="relative h-[100svh] min-h-[560px] p-2.5 outline-none sm:p-3" style={{ background: FRAME, fontFamily: "var(--l-sans)" }}
-      onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)} onPointerDown={() => setHeld(true)} onWheel={() => setHeld(true)} onKeyDownCapture={() => setHeld(true)}>
+      onPointerDownCapture={() => { acc.current = 0; }} onKeyDownCapture={() => { acc.current = 0; }}>
       <div className="relative size-full overflow-hidden rounded-[26px] bg-black">
         {SLIDES.map((s, i) => {
           if (i !== cur && i !== prev) return null;
@@ -86,8 +88,7 @@ export function HeroSlider() {
           );
         })}
 
-        {/* Top-centre logo tab: expands into the Vibly menu on hover / focus / tap */}
-        <LogoNotch className="left-1/2 -translate-x-1/2" />
+        {/* The top-centre logo tab is held by the page frame (see landing.tsx), so it stays put while scrolling. */}
 
         {/* Bottom-left: the single line of copy */}
         <Notch edge="bottom-left" className="left-0">

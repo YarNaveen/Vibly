@@ -202,14 +202,16 @@ export function RecordsSlide({ active }: { active: boolean }) {
     return () => { ro.disconnect(); window.clearInterval(id); };
   }, []);
 
-  // Wheel on the cover row: one step per gesture, never scrolls the page.
+  // Sideways wheel on the cover row: one step per gesture.
   useEffect(() => {
     const el = strip.current;
     if (!el) return;
     let lastAt = 0;
     const onWheel = (e: WheelEvent) => {
+      // Only sideways swipes move the covers; vertical wheel keeps scrolling the page.
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
-      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const d = e.deltaX;
       const t = performance.now();
       if (Math.abs(d) < 2 || t - lastAt < 380) { if (Math.abs(d) >= 2) lastAt = t; return; }
       lastAt = t;

@@ -29,10 +29,10 @@ function StepPanel({ s, local }: { s: Step; local: number }) {
   // local: -1 (still to come) … 0 (centred) … 1 (gone past)
   const show = clamp(1 - Math.abs(local) * 1.4);
   return (
-    <article className="relative grid h-[min(calc(100svh-210px),600px)] w-[min(86vw,1080px)] shrink-0 overflow-hidden rounded-[26px] md:grid-cols-[1.05fr_1fr]" style={{ background: s.tint, color: INK }}>
-      <div className="flex flex-col justify-between p-7 sm:p-10">
+    <article className="relative grid h-[min(calc(100svh-210px),600px)] w-[min(86cqw,1080px)] shrink-0 grid-rows-[auto_1fr] overflow-hidden rounded-[26px] md:grid-cols-[1.05fr_1fr] md:grid-rows-1" style={{ background: s.tint, color: INK }}>
+      <div className="flex flex-col justify-between p-6 sm:p-10">
         <div>
-          <span className="block text-[clamp(70px,10vw,150px)] font-medium leading-[.8] tracking-[-.06em] text-black/10" style={{ transform: `translateX(${local * -60}px)` }}>{s.n}</span>
+          <span className="block text-[clamp(56px,10vw,150px)] font-medium leading-[.8] tracking-[-.06em] text-black/10" style={{ transform: `translateX(${local * -60}px)` }}>{s.n}</span>
           <h3 className="mt-4 max-w-[440px] text-[clamp(28px,3.3vw,50px)] font-medium leading-[.98] tracking-[-.045em]">{s.title}</h3>
           <p className="mt-4 max-w-[380px] text-[14.5px] leading-relaxed text-black/60">{s.text}</p>
         </div>
@@ -46,7 +46,7 @@ function StepPanel({ s, local }: { s: Step; local: number }) {
           })}
         </div>
       </div>
-      <div className="relative m-3 overflow-hidden rounded-[20px] max-md:hidden">
+      <div className="relative m-3 min-h-0 overflow-hidden rounded-[20px] max-md:mt-0">
         <div className="absolute inset-0" style={{ transform: `translateX(${local * 12}%) scale(1.25)` }}>
           {s.media.video ? <LoopVideo src={s.media.video} className="size-full object-cover" /> : <img src={s.media.img} alt="" className="size-full object-cover" />}
         </div>
@@ -61,7 +61,7 @@ export function Process() {
   const at = clamp((p - 0.06) / 0.88) * (n - 1); // which step is centred (fractional)
   return (
     <section id="how" ref={ref} className="relative h-[420vh]" style={{ background: PAPER, color: INK, fontFamily: F }}>
-      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+      <div className="@container sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
         <div className="mx-auto mb-5 flex w-full max-w-[1320px] items-end justify-between gap-6 px-5 pt-14 sm:px-8">
           <h2 className="text-[clamp(32px,4.4vw,68px)] font-medium leading-[.92] tracking-[-.05em]"><BlurIn text="How Vibly" className="block" /><BlurIn text="works." className="block" delay={150} /></h2>
           <div className="flex items-center gap-3">
@@ -72,7 +72,7 @@ export function Process() {
             ))}
           </div>
         </div>
-        <div className="flex gap-5 will-change-transform" style={{ paddingLeft: "max(20px, calc(50vw - min(43vw, 540px)))", transform: `translateX(calc(${-at} * (min(86vw, 1080px) + 20px)))` }}>
+        <div className="flex gap-5 will-change-transform" style={{ paddingLeft: "max(20px, calc(50cqw - min(43cqw, 540px)))", transform: `translateX(calc(${-at} * (min(86cqw, 1080px) + 20px)))` }}>
           {STEPS.map((s, i) => <StepPanel key={s.n} s={s} local={i - at} />)}
         </div>
       </div>

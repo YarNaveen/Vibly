@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Plus } from "lucide-react";
-import { LogoNotch } from "@/components/landing/notch";
+import { FRAME, LogoNotch } from "@/components/landing/notch";
 import { BeforeAfter, Languages, Process, ReelsWall } from "@/components/landing/more";
 import { HeroSlider } from "@/components/landing/slider";
 import { Orbit } from "@/components/landing/orbit";
@@ -17,24 +17,20 @@ const FAQS = [
 
 export default function Landing() {
   const [faq, setFaq] = useState<number | null>(0);
-  const [scrolled, setScrolled] = useState(false);
-
-  // The hero has its own logo tab, so the page's copy of it drops in once the hero is scrolled past.
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.85);
-    const id = requestAnimationFrame(onScroll); // pages opened at an anchor start scrolled
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { cancelAnimationFrame(id); window.removeEventListener("scroll", onScroll); };
-  }, []);
 
   return (
-    <div className="min-h-screen overflow-x-clip" style={{ background: PAPER, color: INK, fontFamily: SANS }}>
-      {/* ---------------- The hero's logo tab, pinned to the top of every section ---------------- */}
-      <div className={`fixed inset-x-0 top-0 z-50 h-0 transition-transform duration-500 ${scrolled ? "translate-y-0" : "-translate-y-[80px]"}`} style={{ transitionTimingFunction: "cubic-bezier(.77,0,.18,1)" }}>
-        <LogoNotch className="left-1/2 -translate-x-1/2" />
+    <div className="min-h-screen overflow-x-clip" style={{ background: FRAME, color: INK, fontFamily: SANS }}>
+      {/* ---------------- The hero's frame and logo tab, held around every section ---------------- */}
+      <div aria-hidden className="pointer-events-none fixed inset-2.5 z-40 rounded-[26px] sm:inset-3" style={{ boxShadow: `0 0 0 40px ${FRAME}` }} />
+      <div className="pointer-events-none fixed inset-x-2.5 top-2.5 z-50 sm:inset-x-3 sm:top-3">
+        <LogoNotch className="pointer-events-auto left-1/2 -translate-x-1/2" />
       </div>
 
       <HeroSlider />
+
+      {/* Everything below the hero lives on one paper card inside the same frame */}
+      <div className="px-2.5 sm:px-3">
+      <main className="overflow-clip rounded-[26px]" style={{ background: PAPER }}>
       <Orbit />
       <Formats />
       <Showcase />
@@ -58,6 +54,8 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      </main>
+      </div>
 
       <EdFooter />
     </div>

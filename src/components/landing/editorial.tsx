@@ -134,9 +134,9 @@ export function Showcase() {
   return (
     <section id="posters" ref={ref} className="relative" style={{ height: `${N * 60 + 60}vh`, background: PAPER }}>
       <span id="reels" className="absolute top-[40%]" />
-      <div className="sticky top-0 grid h-[100svh] gap-2.5 px-3 pb-3 pt-[84px] sm:px-6 md:grid-cols-2">
+      <div className="sticky top-0 grid h-[100svh] gap-2.5 px-3 pb-3 pt-[84px] sm:px-6 lg:grid-cols-2">
         {/* Left: the business, its photo and the facts */}
-        <div className="relative hidden overflow-hidden rounded-[20px] bg-[#cfc6b6] md:block">
+        <div className="relative hidden overflow-hidden rounded-[20px] bg-[#cfc6b6] lg:block">
           {WORK.map((w, i) => (
             <img key={w.slug} src={px(w.photos[0], 1400)} alt="" className="absolute inset-0 size-full object-cover" style={{ opacity: i === active ? 1 : 0, transform: i === active ? "scale(1)" : "scale(1.08)", transition: `opacity .8s ${EASE}, transform 1.4s ${EASE}` }} />
           ))}
@@ -168,7 +168,7 @@ export function Showcase() {
               );
             })}
           </div>
-          <p className="absolute inset-x-0 bottom-12 text-center text-[13px] text-white/60 md:hidden" style={{ fontFamily: SANS }}>{site.name} · {site.label}</p>
+          <p className="absolute inset-x-0 bottom-12 text-center text-[13px] text-white/60 lg:hidden" style={{ fontFamily: SANS }}>{site.name} · {site.label}</p>
           <div className="absolute inset-x-0 bottom-6 flex justify-center gap-1.5">{WORK.map((w, i) => <span key={w.slug} className="h-1 rounded-full transition-all duration-500" style={{ width: i === active ? 18 : 4, background: i === active ? "#fff" : "rgba(255,255,255,.3)" }} />)}</div>
         </div>
       </div>
@@ -223,7 +223,7 @@ export function EdFooter() {
     ["Help", [["FAQ", "#faq"], ["Sign in", "/login"], ["Start free", "/signup"]]],
   ];
   return (
-    <footer className="bg-[#0b0a09] px-5 pb-8 pt-14 text-white sm:px-8">
+    <footer className="bg-[#0b0b0f] px-6 pb-10 pt-16 text-white sm:px-10">
       <div className="mx-auto grid max-w-[1320px] gap-10 md:grid-cols-[1.2fr_2fr_1.4fr]">
         <div>
           <p className="text-[30px] font-medium leading-none tracking-[-.04em]" style={{ fontFamily: DISPLAY }}>vibly</p>

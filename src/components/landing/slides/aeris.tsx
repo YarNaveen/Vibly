@@ -117,7 +117,6 @@ export function AerisSlide({ active }: { active: boolean }) {
   const push = useRef<(dv: number) => void>(() => {});
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
-  const [hint, setHint] = useState(true);
   const [fallback, setFallback] = useState(false);
 
   useEffect(() => { activeRef.current = active; }, [active]);
@@ -137,43 +136,22 @@ export function AerisSlide({ active }: { active: boolean }) {
     let alive = true, raf = 0;
 
     // ---------- simulation ----------
-    let T = 4.1, v = 0.085, dir = 1, paused = false, dragging = false, lastY = 0, firstInput = true;
-    const DRIFT = reduce ? 0 : 0.085;
-    const touched = () => { if (firstInput) { firstInput = false; setHint(false); } };
-    const addSpeed = (dv: number) => { touched(); v = Math.max(-3.2, Math.min(3.2, v + dv)); if (dv) dir = Math.sign(dv); paused = false; };
+    let T = 4.1, v = 0.32, dir = 1, paused = false;
+    const DRIFT = reduce ? 0.04 : 0.32; // dives on its own: a new room roughly every 3 seconds
+    const addSpeed = (dv: number) => { v = Math.max(-3.2, Math.min(3.2, v + dv)); if (dv) dir = Math.sign(dv); paused = false; };
     push.current = addSpeed;
 
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1;
-      addSpeed(Math.max(-240, Math.min(240, e.deltaY * k)) * 0.0022);
-    };
-    const onDown = (e: PointerEvent) => {
-      if ((e.target as HTMLElement).closest("button,a")) return;
-      dragging = true; lastY = e.clientY; el.setPointerCapture(e.pointerId); el.style.cursor = "grabbing"; touched();
-    };
-    const onMove = (e: PointerEvent) => {
-      if (!dragging) return;
-      const dy = lastY - e.clientY; lastY = e.clientY;
-      T += dy * 0.008; if (dy) { dir = Math.sign(dy); v = 0.085 * dir; }
-    };
-    const onUp = () => { dragging = false; el.style.cursor = "grab"; };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowDown" || e.key === "PageDown") addSpeed(0.9);
       else if (e.key === "ArrowUp" || e.key === "PageUp") addSpeed(-0.9);
-      else if (e.key === " ") { touched(); paused = !paused; }
+      else if (e.key === " ") { paused = !paused; }
       else return;
       e.preventDefault(); e.stopPropagation();
     };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    el.addEventListener("pointerdown", onDown);
-    el.addEventListener("pointermove", onMove);
-    el.addEventListener("pointerup", onUp);
-    el.addEventListener("pointercancel", onUp);
+    // No wheel or drag capture: scrolling over the hero scrolls the page; the dive runs by itself.
     el.addEventListener("keydown", onKey);
     const cleanupInput = () => {
-      el.removeEventListener("wheel", onWheel); el.removeEventListener("pointerdown", onDown); el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerup", onUp); el.removeEventListener("pointercancel", onUp); el.removeEventListener("keydown", onKey);
+      el.removeEventListener("keydown", onKey);
     };
     if (!gl) return () => { alive = false; ctl.abort(); cleanupInput(); cv.remove(); };
 
@@ -324,7 +302,7 @@ export function AerisSlide({ active }: { active: boolean }) {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (!activeRef.current || !started) return;
-      if (!dragging && !paused) {
+      if (!paused) {
         const drift = DRIFT * dir;
         const rate = Math.abs(v) > Math.abs(drift) ? 1.6 : 0.8;
         v += (drift - v) * (1 - Math.exp(-rate * dt));
@@ -372,7 +350,7 @@ export function AerisSlide({ active }: { active: boolean }) {
   }
 
   return (
-    <div ref={root} tabIndex={0} className="relative size-full touch-none select-none overflow-hidden bg-[#0d1420] text-white outline-none" style={{ cursor: "grab", fontFamily: "var(--font-poppins)" }} aria-label="AERIS Sky Homes — scroll, drag or use the arrow keys to dive through the residence">
+    <div ref={root} tabIndex={0} className="relative size-full select-none overflow-hidden bg-[#0d1420] text-white outline-none" style={{ fontFamily: "var(--font-poppins)" }} aria-label="AERIS Sky Homes — an endless dive through the residence">
       <div ref={canvas} className="absolute inset-0" aria-hidden />
       <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(8,14,26,.42) 0%, rgba(8,14,26,0) 24%), linear-gradient(0deg, rgba(6,10,20,.6) 0%, rgba(6,10,20,0) 44%)" }} />
 
@@ -392,12 +370,6 @@ export function AerisSlide({ active }: { active: boolean }) {
           </div>
         ))}
         <span ref={dotEl} className="absolute right-[-5px] size-[11px] translate-y-1/2 rounded-full bg-white" style={{ bottom: "0%", boxShadow: "0 0 0 4px rgba(255,196,120,.25), 0 0 18px 4px rgba(255,180,90,.55)" }} />
-      </div>
-
-      {/* Scroll hint */}
-      <div className="pointer-events-none absolute bottom-[calc(66px+clamp(18px,3.6vh,40px))] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2.5 max-[980px]:hidden" style={{ opacity: ready && hint ? 1 : 0, transition: "opacity .6s ease" }}>
-        <span className="relative h-[30px] w-[19px] rounded-full border border-white/80"><span className="absolute left-1/2 top-1.5 size-1 -translate-x-1/2 rounded-full bg-white" style={{ animation: "lp-mouse 1.6s ease-in-out infinite" }} /></span>
-        <span className="text-[11px] font-semibold tracking-[.3em]">SCROLL TO DIVE IN</span>
       </div>
 
       {/* Loader */}
