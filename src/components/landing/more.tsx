@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { PICK } from "./picks";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpRight, Camera, Check, Coffee, Dumbbell, Gem, MoveHorizontal, Shirt, Sofa, Sparkles, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { Marquee, useInView, useProgress } from "@/components/work/kit";
@@ -21,11 +22,11 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 type Step = { n: string; title: string; text: string; chat: [boolean, string][]; media: { img?: string; video?: string }; tint: string };
 const STEPS: Step[] = [
   { n: "01", title: "Tell us about your business.", text: "Type or speak in your language. Share a few photos from your phone.", tint: "#e9dfcf",
-    chat: [[false, "Hi! What's your business called?"], [true, "Saffron Table, a restaurant in Hyderabad"], [true, "📷 4 photos"]], media: { img: px(WORK[4].photos[0], 1200) } },
+    chat: [[false, "Hi! What's your business called?"], [true, "Saffron Table, a restaurant in Hyderabad"], [true, "📷 4 photos"]], media: { img: px(PICK.restaurant, 1200) } },
   { n: "02", title: "Vibly designs everything.", text: "Your website, posters in every size, video reels and captions, all in one style.", tint: "#dfe3d6",
     chat: [[false, "Making your website…"], [false, "6 posters · 2 reels ready"], [true, "Wow, that was fast"]], media: { video: vid("ai/beauty") } },
   { n: "03", title: "Approve with one tap.", text: "Prices, phone numbers and offers come only from what you confirm. Ask for changes in plain words.", tint: "#e6d9dc",
-    chat: [[true, "Make the price ₹620"], [false, "Done. Updated on every poster ✓"], [true, "Perfect, approve"]], media: { img: px(WORK[5].photos[1], 1200) } },
+    chat: [[true, "Make the price ₹620"], [false, "Done. Updated on every poster ✓"], [true, "Perfect, approve"]], media: { img: px(PICK.cafe, 1200) } },
   { n: "04", title: "Publish everywhere.", text: "Instagram, Facebook, WhatsApp and Google, on a calendar that keeps you posting.", tint: "#d8dfe6",
     chat: [[false, "Scheduled: Fri 7 pm, Instagram + Facebook"], [false, "WhatsApp status: Sat 10 am"], [true, "🙌"]], media: { video: vid("ai/diwali") } },
 ];

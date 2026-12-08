@@ -52,8 +52,8 @@ export function ReelAd({ site, reel, className = "" }: { site: WorkSite; reel: W
 }
 
 /** A poster designed with Vibly's poster engine, using the business's photo. */
-export function WorkPosterCard({ site, poster, maxHeight }: { site: WorkSite; poster: WorkPoster; maxHeight?: number }) {
-  const photo = px(site.photos[poster.photo % site.photos.length], 1080);
+export function WorkPosterCard({ site, poster, maxHeight, photoId }: { site: WorkSite; poster: WorkPoster; maxHeight?: number; photoId?: string }) {
+  const photo = px(photoId ?? site.photos[poster.photo % site.photos.length], 1080);
   const data = SAMPLE_DATA({ businessName: site.name, contact: site.contact.address.split(",").slice(-2).join(",").trim(), bodyFont: "Inter", ...poster.data, backgroundUrl: photo, productUrl: photo });
   return <PosterCanvas template={poster.template} format={poster.format} data={data} maxHeight={maxHeight} />;
 }

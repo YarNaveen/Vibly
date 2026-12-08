@@ -8,6 +8,7 @@
  * Every frame is computed from the scroll position in one rAF loop that writes styles directly.
  */
 import { useEffect, useRef, useState } from "react";
+import { PICK } from "./picks";
 import { ArrowRight } from "lucide-react";
 import { WORK, px } from "@/content/work";
 import { BASE_PATH } from "@/lib/base-path";
@@ -16,14 +17,14 @@ const PAPER = "#f3efe7";
 const INK = "#171512";
 const SANS = "var(--l-sans)";
 const TILES = [
-  { img: px(WORK[6].photos[0], 500), tilt: -16 },
-  { img: px(WORK[4].photos[1], 500), tilt: 12 },
-  { img: px(WORK[5].photos[0], 500), tilt: -6 },
-  { img: px(WORK[0].photos[2], 500), tilt: 18 },
-  { img: px(WORK[3].photos[0], 500), tilt: -12 },
-  { img: px(WORK[1].photos[0], 500), tilt: 8 },
-  { img: px(WORK[6].photos[3], 500), tilt: -20 },
-  { img: px(WORK[2].photos[0], 500), tilt: 14 },
+  { img: px(PICK.fashion, 500), tilt: -16 },
+  { img: px(PICK.restaurant, 500), tilt: 12 },
+  { img: px(PICK.cafe, 500), tilt: -6 },
+  { img: px(PICK["home-interiors"], 500), tilt: 18 },
+  { img: px(PICK.portfolio, 500), tilt: -12 },
+  { img: px(PICK.furniture, 500), tilt: 8 },
+  { img: px(PICK.sareeGreen, 500), tilt: -20 },
+  { img: px(PICK.latteArt, 500), tilt: 14 },
 ];
 const CATS = ["Videos", "Posters", "Websites", "Social posts", "Captions"];
 const BAND = "ai/india-woman";

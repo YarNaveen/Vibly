@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 /* Editorial sections under the hero: cream paper, tall serif with italic capitals, scroll-driven motion. */
 import Link from "next/link";
+import { PICK, POSTER_PICK, type PickKey } from "./picks";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, ChevronRight, Mail, Phone, Plus } from "lucide-react";
 import { CONTACT } from "@/lib/contact";
@@ -83,8 +84,8 @@ export function LoopVideo({ src, className = "", style }: { src: string; classNa
 type Tile = { n: string; title: string; note: string; href: string; img?: string; video?: string; span: string };
 const TILES: Tile[] = [
   { n: "01", title: "Videos.", note: "AI reels that stop the scroll.", href: "#videos", video: vid("ai/saree"), span: "md:col-span-7" },
-  { n: "02", title: "Websites.", note: "Live in one click.", href: "#sites", img: px(WORK[0].photos[0], 1200), span: "md:col-span-5" },
-  { n: "03", title: "Posters.", note: "Every size, one design.", href: "#posters", img: px(WORK[6].photos[0], 1600), span: "md:col-span-5" },
+  { n: "02", title: "Websites.", note: "Live in one click.", href: "#sites", img: `${BASE_PATH}/sites/restaurant-hero.jpg`, span: "md:col-span-5" },
+  { n: "03", title: "Posters.", note: "Every size, one design.", href: "#posters", img: px(PICK.fashion, 1600), span: "md:col-span-5" },
   { n: "04", title: "Social posts.", note: "A month, planned for you.", href: "/contact", video: vid("ai/cafe"), span: "md:col-span-7" },
 ];
 
@@ -141,7 +142,7 @@ export function Showcase() {
         {/* Left: the business, its photo and the facts */}
         <div className="relative hidden overflow-hidden rounded-[20px] bg-[#cfc6b6] lg:block">
           {WORK.map((w, i) => (
-            <img key={w.slug} src={px(w.photos[0], 1400)} alt="" className="absolute inset-0 size-full object-cover" style={{ opacity: i === active ? 1 : 0, transform: i === active ? "scale(1)" : "scale(1.08)", transition: `opacity .8s ${EASE}, transform 1.4s ${EASE}` }} />
+            <img key={w.slug} src={px(PICK[w.slug as PickKey] ?? w.photos[0], 1400)} alt="" className="absolute inset-0 size-full object-cover" style={{ opacity: i === active ? 1 : 0, transform: i === active ? "scale(1)" : "scale(1.08)", transition: `opacity .8s ${EASE}, transform 1.4s ${EASE}` }} />
           ))}
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45),transparent_32%,transparent_58%,rgba(0,0,0,.55))]" />
           <p key={site.slug} className="absolute inset-x-0 top-7 text-center text-[clamp(26px,2.4vw,38px)] font-medium tracking-[-.04em] text-white" style={{ fontFamily: DISPLAY, textShadow: "0 2px 24px rgba(0,0,0,.35)", animation: `ed-in .8s ${EASE} both` }}><W w={`${site.name.split(" ")[0]}.`} /></p>
@@ -165,7 +166,7 @@ export function Showcase() {
               return (
                 <div key={w.slug} className="absolute" style={{ transform: `translateX(calc(${d} * min(340px, 26vw))) translateZ(${-ad * 200}px) rotateY(${-d * 34}deg) scale(${1 - Math.min(0.4, ad * 0.2)})`, opacity: Math.max(0, 1 - ad * 0.5), zIndex: 10 - Math.round(ad), filter: `brightness(${1 - Math.min(0.6, ad * 0.35)})` }}>
                   <div style={{ animation: ad < 0.5 ? "ed-float 6s ease-in-out infinite" : undefined }}>
-                    <div className="overflow-hidden rounded-[10px] shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)]"><WorkPosterCard site={w} poster={w.posters[0]} maxHeight={360} /></div>
+                    <div className="overflow-hidden rounded-[10px] shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)]"><WorkPosterCard site={w} poster={w.posters[0]} maxHeight={360} photoId={POSTER_PICK[w.slug]} /></div>
                   </div>
                 </div>
               );
@@ -195,7 +196,7 @@ export function Statement() {
   return (
     <section id="story" ref={ref} className="relative scroll-mt-16 overflow-hidden px-4 py-[12vh] sm:px-8">
       <div className="absolute inset-0" style={{ transform: `translateY(${(p - 0.5) * -120}px) scale(1.15)` }}>
-        <img src={px(WORK[6].photos[2], 1800)} alt="" className="size-full object-cover" />
+        <img src={px(PICK.diningRoom, 1800)} alt="" className="size-full object-cover" />
       </div>
       <div className="absolute inset-0 bg-[#f3efe7]/10" />
       <div className="relative mx-auto max-w-[1180px] rounded-[22px] px-5 py-10 text-center sm:px-10 sm:py-14" style={{ background: PAPER, color: INK, transform: `translateY(${(0.5 - p) * 60}px)` }}>
