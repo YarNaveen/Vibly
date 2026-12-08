@@ -31,7 +31,7 @@ export function Notch({ edge, className = "", style, children, ...rest }: { edge
   );
 }
 
-export const NAV: [string, string][] = [["#services", "Services"], ["#work", "Our work"], ["#posters", "Showcase"], ["#how", "How it works"], ["#story", "Story"]];
+export const NAV: [string, string][] = [["#services", "Services"], ["#videos", "AI videos"], ["#work", "Our work"], ["#posters", "Showcase"], ["#how", "How it works"], ["#story", "Story"]];
 
 /** The dark logo tab hanging from the top edge; hover, focus or tap expands it into the Vibly menu. */
 export function LogoNotch({ className = "", style }: { className?: string; style?: CSSProperties }) {

@@ -9,13 +9,12 @@ export type SlideProps = { active: boolean };
 
 const loading = () => <div className="size-full bg-[#0d1420]" />;
 /* Each slide is its own lazily loaded component; only the visible one (plus the one fading out) is mounted. */
-const SLIDES: { name: string; kind: string; cta: string; C: ComponentType<SlideProps> }[] = [
-  { name: "AERIS", kind: "Real estate", cta: "Build my website", C: dynamic(() => import("./slides/aeris").then((m) => m.AerisSlide), { ssr: false, loading }) },
-  { name: "Video ads", kind: "AI video", cta: "Make my video", C: dynamic(() => import("./slides/video").then((m) => m.VideoSlide), { ssr: false, loading }) },
-  { name: "Record Wall", kind: "Music store", cta: "Launch my store", C: dynamic(() => import("./slides/records").then((m) => m.RecordsSlide), { ssr: false, loading }) },
-  { name: "VELL studio", kind: "Fashion", cta: "Style my brand", C: dynamic(() => import("./slides/vell").then((m) => m.VellSlide), { ssr: false, loading }) },
+const SLIDES: { name: string; kind: string; cta: string; ms: number; C: ComponentType<SlideProps> }[] = [
+  { name: "Video ads", kind: "AI video", cta: "Make my video", ms: 16000, C: dynamic(() => import("./slides/video").then((m) => m.VideoSlide), { ssr: false, loading }) },
+  { name: "AERIS", kind: "Real estate", cta: "Build my website", ms: 14000, C: dynamic(() => import("./slides/aeris").then((m) => m.AerisSlide), { ssr: false, loading }) },
+  { name: "Nocturne", kind: "Cold brew", cta: "Launch my brand", ms: 14000, C: dynamic(() => import("./slides/nocturne").then((m) => m.NocturneSlide), { ssr: false, loading }) },
+  { name: "VELL studio", kind: "Fashion", cta: "Style my brand", ms: 10000, C: dynamic(() => import("./slides/vell").then((m) => m.VellSlide), { ssr: false, loading }) },
 ];
-const AUTOPLAY = [14000, 9000, 9000, 9000]; // AERIS gets longer: its pictures stream in first
 const EASE = "cubic-bezier(.77,0,.18,1)";
 
 export function HeroSlider() {
@@ -60,7 +59,7 @@ export function HeroSlider() {
       raf = requestAnimationFrame(loop);
       if (seen.current && !document.hidden) acc.current += Math.min(100, now - last);
       last = now;
-      if (acc.current >= AUTOPLAY[cur]) { acc.current = 0; go(cur + 1); }
+      if (acc.current >= SLIDES[cur].ms) { acc.current = 0; go(cur + 1); }
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
@@ -73,7 +72,7 @@ export function HeroSlider() {
   };
 
   return (
-    <section ref={root} tabIndex={0} onKeyDown={onKey} aria-roledescription="carousel" aria-label="Websites we can build"
+    <section ref={root} tabIndex={0} onKeyDown={onKey} aria-roledescription="carousel" aria-label="What Vibly makes"
       className="relative h-[100svh] min-h-[560px] p-2.5 outline-none sm:p-3" style={{ background: FRAME, fontFamily: "var(--l-sans)" }}
       onPointerDownCapture={() => { acc.current = 0; }} onKeyDownCapture={() => { acc.current = 0; }}>
       <div className="relative size-full overflow-hidden rounded-[26px] bg-black">

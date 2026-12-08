@@ -81,10 +81,10 @@ export function LoopVideo({ src, className = "", style }: { src: string; classNa
 /* ------------------------------------------------------------------ */
 type Tile = { n: string; title: string; note: string; href: string; img?: string; video?: string; span: string };
 const TILES: Tile[] = [
-  { n: "01", title: "Websites.", note: "Live in one click.", href: "/work/home-interiors", img: px(WORK[0].photos[0], 1200), span: "md:col-span-5" },
-  { n: "02", title: "Posters.", note: "Every size, one design.", href: "#posters", img: px(WORK[6].photos[0], 1600), span: "md:col-span-7" },
-  { n: "03", title: "Videos.", note: "Reels that stop the scroll.", href: "#posters", video: vid("ad-02"), span: "md:col-span-7" },
-  { n: "04", title: "Social posts.", note: "A month, planned for you.", href: "/signup", img: px(WORK[5].photos[0], 1200), span: "md:col-span-5" },
+  { n: "01", title: "Videos.", note: "AI reels that stop the scroll.", href: "#videos", video: vid("ai/saree"), span: "md:col-span-7" },
+  { n: "02", title: "Websites.", note: "Live in one click.", href: "/work/home-interiors", img: px(WORK[0].photos[0], 1200), span: "md:col-span-5" },
+  { n: "03", title: "Posters.", note: "Every size, one design.", href: "#posters", img: px(WORK[6].photos[0], 1600), span: "md:col-span-5" },
+  { n: "04", title: "Social posts.", note: "A month, planned for you.", href: "/signup", video: vid("ai/cafe"), span: "md:col-span-7" },
 ];
 
 function TileCard({ t, i }: { t: Tile; i: number }) {
@@ -201,7 +201,7 @@ export function Statement() {
         <div className="mx-auto mt-6 grid max-w-[760px] items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
           {small(<>bold colours,<br />unexpected hooks</>, "md:text-right")}
           <div className="relative mx-auto aspect-[4/3.3] w-[min(300px,80vw)] overflow-hidden rounded-[18px]">
-            <LoopVideo src={vid("ad-07")} className="size-full scale-[1.06] object-cover" />
+            <LoopVideo src={vid("ai/coffee")} className="size-full scale-[1.06] object-cover" />
             <a href="#how" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full bg-black/60 px-3.5 py-2 text-white backdrop-blur transition hover:bg-black/80"><Label>How it works</Label><ChevronRight className="size-3.5" /></a>
           </div>
           {small(<>and posts that<br />get better every week</>, "md:text-left")}
@@ -218,7 +218,7 @@ export function Statement() {
 /* ------------------------------------------------------------------ */
 export function EdFooter() {
   const cols: [string, [string, string][]][] = [
-    ["Make", [["Websites", "#work"], ["Posters", "#posters"], ["Video reels", "#reels"], ["Social posts", "/signup"]]],
+    ["Make", [["AI videos", "#videos"], ["Websites", "#work"], ["Posters", "#posters"], ["Social posts", "/signup"]]],
     ["Explore", [["Sample sites", "/work/restaurant"], ["Our story", "#story"], ["How it works", "#how"]]],
     ["Help", [["FAQ", "#faq"], ["Sign in", "/login"], ["Start free", "/signup"]]],
   ];
@@ -243,7 +243,7 @@ export function EdFooter() {
         </div>
       </div>
       <div className="mx-auto mt-14 flex max-w-[1320px] flex-wrap justify-between gap-3 text-[12px] text-white/40" style={{ fontFamily: SANS }}>
-        <span>Sample work shows fictional businesses. Photos & footage: <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">Pexels</a>.</span>
+        <span>Sample work shows fictional businesses. Photos: <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">Pexels</a>. AI video clips: <a href="https://pixabay.com" target="_blank" rel="noreferrer" className="underline">Pixabay</a>.</span>
         <span>© {new Date().getFullYear()} Vibly</span>
       </div>
     </footer>

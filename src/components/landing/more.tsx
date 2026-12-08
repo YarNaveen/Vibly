@@ -18,11 +18,11 @@ const STEPS: Step[] = [
   { n: "01", title: "Tell us about your business.", text: "Type or speak in your language. Share a few photos from your phone.", tint: "#e9dfcf",
     chat: [[false, "Hi! What's your business called?"], [true, "Saffron Table, a restaurant in Hyderabad"], [true, "📷 4 photos"]], media: { img: px(WORK[4].photos[0], 1200) } },
   { n: "02", title: "Vibly designs everything.", text: "Your website, posters in every size, video reels and captions, all in one style.", tint: "#dfe3d6",
-    chat: [[false, "Making your website…"], [false, "6 posters · 2 reels ready"], [true, "Wow, that was fast"]], media: { video: vid("ad-04") } },
+    chat: [[false, "Making your website…"], [false, "6 posters · 2 reels ready"], [true, "Wow, that was fast"]], media: { video: vid("ai/beauty") } },
   { n: "03", title: "Approve with one tap.", text: "Prices, phone numbers and offers come only from what you confirm. Ask for changes in plain words.", tint: "#e6d9dc",
     chat: [[true, "Make the price ₹620"], [false, "Done. Updated on every poster ✓"], [true, "Perfect, approve"]], media: { img: px(WORK[5].photos[1], 1200) } },
   { n: "04", title: "Publish everywhere.", text: "Instagram, Facebook, WhatsApp and Google, on a calendar that keeps you posting.", tint: "#d8dfe6",
-    chat: [[false, "Scheduled: Fri 7 pm, Instagram + Facebook"], [false, "WhatsApp status: Sat 10 am"], [true, "🙌"]], media: { video: vid("ad-05") } },
+    chat: [[false, "Scheduled: Fri 7 pm, Instagram + Facebook"], [false, "WhatsApp status: Sat 10 am"], [true, "🙌"]], media: { video: vid("ai/diwali") } },
 ];
 
 function StepPanel({ s, local }: { s: Step; local: number }) {
@@ -164,21 +164,27 @@ export function BeforeAfter() {
 /* ------------------------------------------------------------------ */
 /* Reels wall: dark, columns of vertical videos at parallax speeds      */
 /* ------------------------------------------------------------------ */
-const COLS = [["ad-01", "ad-05", "hero-11289"], ["ad-02", "ad-06", "ad-03"], ["ad-07", "ad-04", "ad-01"], ["ad-03", "hero-11289", "ad-02"]];
+// AI-generated clips (Pixabay, each labelled "AI generated"), one per kind of business.
+const COLS: [string, string][][] = [
+  [["ai/saree", "Saree boutique"], ["ai/cafe", "Café"], ["ai/fashion", "Fashion label"]],
+  [["ai/burger", "Burger joint"], ["ai/diwali", "Festival offer"], ["ai/living-room", "Interiors"]],
+  [["ai/beauty", "Beauty salon"], ["ai/coffee", "Coffee shop"], ["ai/india-woman", "Silk sarees"]],
+  [["ai/jewellery", "Jewellery"], ["ai/fashion-leopards", "Resort wear"], ["ai/saree", "Saree boutique"]],
+];
 const SPEED = [-160, 120, -220, 90];
 
 export function ReelsWall() {
   const [ref, p] = useProgress<HTMLElement>();
   return (
-    <section ref={ref} className="relative h-[115svh] min-h-[680px] overflow-hidden bg-[#0b0b0f] text-white" style={{ fontFamily: F }}>
+    <section ref={ref} id="videos" className="relative h-[115svh] min-h-[680px] scroll-mt-16 overflow-hidden bg-[#0b0b0f] text-white" style={{ fontFamily: F }}>
       <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,rgba(11,11,15,.82)_0%,rgba(11,11,15,.35)_45%,rgba(11,11,15,.9)_85%)]" />
       <div className="absolute inset-x-0 top-1/2 mx-auto grid max-w-[1320px] -translate-y-1/2 grid-cols-2 gap-3 px-3 sm:gap-4 md:grid-cols-4" style={{ transform: "rotate(-4deg) scale(1.08)" }}>
         {COLS.map((col, c) => (
           <div key={c} className={`flex flex-col gap-3 sm:gap-4 ${c > 1 ? "max-md:hidden" : ""}`} style={{ transform: `translateY(${(p - 0.5) * SPEED[c]}px)` }}>
-            {col.map((v, i) => (
+            {col.map(([v, label], i) => (
               <div key={i} className="relative aspect-[9/16] overflow-hidden rounded-[18px] bg-white/5">
                 <LoopVideo src={vid(v)} className="size-full object-cover" />
-                <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] uppercase tracking-[.14em] backdrop-blur">{["Reel", "Story", "Short", "Ad"][(c + i) % 4]}</span>
+                <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] uppercase tracking-[.14em] backdrop-blur">{label}</span>
               </div>
             ))}
           </div>
@@ -186,11 +192,11 @@ export function ReelsWall() {
       </div>
       <div className="absolute inset-0 z-20 grid place-items-center px-5 text-center">
         <div>
-          <Label className="text-white/60">Video reels</Label>
+          <Label className="text-white/60">AI video for every business</Label>
           <h2 className="mt-4 text-[clamp(42px,7vw,120px)] font-medium leading-[.88] tracking-[-.055em]" style={{ transform: `scale(${0.9 + clamp(p * 1.6) * 0.1})` }}>
             <BlurIn text="Stop the" className="block" /><BlurIn text="scroll." className="block" delay={160} />
           </h2>
-          <p className="mx-auto mt-5 max-w-[360px] text-[14.5px] leading-relaxed text-white/65">Hooks, captions, music and your call to action, cut for Reels, Shorts and Stories.</p>
+          <p className="mx-auto mt-5 max-w-[360px] text-[14.5px] leading-relaxed text-white/65">Every clip here was made with AI. Vibly adds your hook, captions, music and offer, cut for Reels, Shorts and Stories.</p>
           <Link href="/signup" className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[14px] font-medium text-black transition hover:-translate-y-0.5">Make my reel <ArrowUpRight className="size-4" /></Link>
         </div>
       </div>

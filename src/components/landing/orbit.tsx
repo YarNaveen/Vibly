@@ -25,8 +25,8 @@ const TILES = [
   { img: px(WORK[6].photos[3], 500), tilt: -20 },
   { img: px(WORK[2].photos[0], 500), tilt: 14 },
 ];
-const CATS = ["Websites", "Posters", "Videos", "Social posts", "Captions"];
-const BAND = "ad-06";
+const CATS = ["Videos", "Posters", "Websites", "Social posts", "Captions"];
+const BAND = "ai/india-woman";
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const span = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
@@ -137,9 +137,9 @@ export function Orbit() {
             })}
           </div>
           <div className="absolute inset-x-[3vw] bottom-6 flex items-end justify-between gap-6 text-[12px]" style={{ opacity: on ? 1 : 0, transition: "opacity 1s ease .9s" }}>
-            <p className="max-w-[230px] leading-snug">AI-made websites, posters and reels, designed to grow your business.</p>
+            <p className="max-w-[230px] leading-snug">AI-made videos, posters and websites, designed to grow your business.</p>
             <span className="hidden items-center gap-2 uppercase tracking-[.14em] text-black/60 sm:flex"><span className="relative h-[16px] w-[11px] rounded-full border border-black/40"><span className="absolute left-1/2 top-1 size-[3px] -translate-x-1/2 rounded-full bg-black/60" style={{ animation: "ed-dot 1.6s ease-in-out infinite" }} /></span>Scroll</span>
-            <a href="#work" className="group flex items-center gap-2 border-b border-black/40 pb-1 uppercase tracking-[.14em]">Explore our work<ArrowRight className="size-3.5 transition group-hover:translate-x-1" /></a>
+            <a href="#videos" className="group flex items-center gap-2 border-b border-black/40 pb-1 uppercase tracking-[.14em]">Explore our work<ArrowRight className="size-3.5 transition group-hover:translate-x-1" /></a>
           </div>
         </div>
 
@@ -157,7 +157,7 @@ export function Orbit() {
             <div style={{ transform: on ? "none" : "translateY(-60vh)", transition: "transform 1.4s cubic-bezier(.2,.75,.2,1) .1s" }}>
               <span className="absolute bottom-[min(13vh,100px)] left-1/2 h-[100vh] w-[1.5px] -translate-x-1/2" style={{ background: "repeating-linear-gradient(180deg,#b8955a 0 3px,#e8d3a3 3px 5px)" }} />
               <div className="absolute left-1/2 top-1/2 h-[min(26vh,200px)] w-[min(19vh,148px)] -translate-x-1/2 -translate-y-1/2 rounded-[50%] p-[7px] shadow-[0_24px_50px_-20px_rgba(60,40,10,.6)]" style={{ background: "conic-gradient(from 30deg,#f3e1b0,#b88a3e,#f6e7bf,#9b7232,#f3e1b0)" }}>
-                <div className="size-full overflow-hidden rounded-[50%] border-[3px] border-dotted border-[#f7ecd0]"><video src={`${BASE_PATH}/videos/ad-03.mp4`} autoPlay muted loop playsInline className="size-full scale-125 object-cover" /></div>
+                <div className="size-full overflow-hidden rounded-[50%] border-[3px] border-dotted border-[#f7ecd0]"><video src={`${BASE_PATH}/videos/ai/jewellery.mp4`} autoPlay muted loop playsInline className="size-full scale-125 object-cover" /></div>
               </div>
             </div>
           </div>
