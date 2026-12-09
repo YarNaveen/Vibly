@@ -46,5 +46,6 @@ next-env.d.ts
 
 # Static web preview builds
 /.pages-build
+/.samples-build
 /out-pages
 /.next-share
