@@ -1,14 +1,14 @@
 /**
- * Exports the 7 sample websites as one self-contained static folder, for use in other projects
+ * Exports the sample websites as one self-contained static folder, for use in other projects
  * (e.g. D:/AIAgentforContactingClients) or any static host.
  *
  *   node scripts/build-samples.mjs [destination]
  *     destination  default: D:/AIAgentforContactingClients/sample-websites
  *   Env: SAMPLES_BASE  URL path the folder is served from (default /sample-websites)
  *
- * Result:  <base>/            gallery of all 7 sites
+ * Result:  <base>/            gallery of all sites
  *          <base>/<slug>/     each website (home-interiors, furniture, health-clinic, portfolio,
- *                             restaurant, cafe, fashion)
+ *                             restaurant, cafe, fashion, jewellery, play-school, fitness)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -64,6 +64,11 @@ for (const v of ["living-room", "india-woman", "saree"]) {
   fs.mkdirSync(path.join(dest, "videos/ai"), { recursive: true });
   fs.copyFileSync(path.join(root, `public/videos/ai/${v}.mp4`), path.join(dest, `videos/ai/${v}.mp4`));
 }
+for (const v of ["jeweller-showroom", "bride-jewellery", "bride-look", "silk-saree-portrait", "wedding-couple", "diwali-diya", "yellow-saree", "green-saree-twirl"]) { // AI clips used by the jewellery site
+  fs.mkdirSync(path.join(dest, "videos/demo"), { recursive: true });
+  fs.copyFileSync(path.join(root, `public/videos/demo/${v}.mp4`), path.join(dest, `videos/demo/${v}.mp4`));
+}
+fs.cpSync(path.join(root, "public/work"), path.join(dest, "work"), { recursive: true }); // cut-out images (fitness coach)
 fs.mkdirSync(path.join(dest, "previews"), { recursive: true });
 for (const s of slugs) {
   const shot = path.join(root, `public/sites/${s}.jpg`);

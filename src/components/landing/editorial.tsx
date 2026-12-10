@@ -183,6 +183,20 @@ export function Formats() {
 /* ------------------------------------------------------------------ */
 /* 3 · Sticky showcase: one sample business per scroll step            */
 /* ------------------------------------------------------------------ */
+/** The AI demo clip shown for each sample business in the showcase. */
+const SHOW_CLIP: Record<string, string> = {
+  "home-interiors": "demo/living-room-family", furniture: "demo/furniture-assemble", "health-clinic": "demo/doctor-care",
+  portfolio: "demo/wedding-couple", restaurant: "demo/chef-family", cafe: "demo/friends-cafe", fashion: "demo/silk-saree-portrait",
+  jewellery: "demo/bride-jewellery",
+};
+
+/** A clip that only loads when it is close to being shown and only plays while it is shown. */
+function ShowClip({ src, on, near, style }: { src: string; on: boolean; near: boolean; style: CSSProperties }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => { const v = ref.current; if (!v) return; if (on) v.play().catch(() => {}); else v.pause(); }, [on]);
+  return <video ref={ref} src={near || on ? src : undefined} muted loop playsInline preload={near ? "auto" : "none"} className="absolute inset-0 size-full object-cover" style={style} />;
+}
+
 export function Showcase() {
   const [ref, p] = useStickyProgress<HTMLElement>();
   const N = WORK.length;
@@ -195,9 +209,13 @@ export function Showcase() {
       <div className="sticky top-0 grid h-[100svh] gap-2.5 px-3 pb-3 pt-[84px] sm:px-6 lg:grid-cols-2">
         {/* Left: the business, its photo and the facts */}
         <div className="relative hidden overflow-hidden rounded-[20px] bg-[#cfc6b6] lg:block">
-          {WORK.map((w, i) => (
-            <img key={w.slug} src={px(PICK[w.slug as PickKey] ?? w.photos[0], 1400)} alt="" className="absolute inset-0 size-full object-cover" style={{ opacity: i === active ? 1 : 0, transform: i === active ? "scale(1)" : "scale(1.08)", transition: `opacity .8s ${EASE}, transform 1.4s ${EASE}` }} />
-          ))}
+          {WORK.map((w, i) => {
+            const st: CSSProperties = { opacity: i === active ? 1 : 0, transform: i === active ? "scale(1)" : "scale(1.08)", transition: `opacity .8s ${EASE}, transform 1.4s ${EASE}` };
+            const clip = SHOW_CLIP[w.slug];
+            return clip
+              ? <ShowClip key={w.slug} src={vid(clip)} on={i === active} near={Math.abs(i - pos) < 1.6} style={st} />
+              : <img key={w.slug} src={px(PICK[w.slug as PickKey] ?? w.photos[0], 1400)} alt="" className="absolute inset-0 size-full object-cover" style={st} />;
+          })}
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45),transparent_32%,transparent_58%,rgba(0,0,0,.55))]" />
           <p key={site.slug} className="absolute inset-x-0 top-7 text-center text-[clamp(26px,2.4vw,38px)] font-medium tracking-[-.04em] text-white" style={{ fontFamily: DISPLAY, textShadow: "0 2px 24px rgba(0,0,0,.35)", animation: `ed-in .8s ${EASE} both` }}><W w={`${site.name.split(" ")[0]}.`} /></p>
           <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-3 text-white">

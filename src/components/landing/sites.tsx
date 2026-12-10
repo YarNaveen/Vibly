@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 /**
- * "Websites we've built": the seven sample sites as a deck of cards that stack as you scroll.
+ * "Websites we've built": the sample sites as a deck of cards that stack as you scroll.
  * Each card shows a real full-page screenshot of the site scrolling inside a browser window,
  * with what the site includes and a link to the live preview.
  */
@@ -26,6 +26,9 @@ const ABOUT: Record<string, { style: string; has: string[]; tint: string }> = {
   restaurant: { style: "Moody fine dining with a full menu.", has: ["Menu with prices", "Table booking", "Guest reviews"], tint: "#ede5dc" },
   cafe: { style: "Playful and colourful, made for regulars.", has: ["Menu and specials", "Order on WhatsApp", "Events and hours"], tint: "#f3eadb" },
   fashion: { style: "A bold online store with new arrivals up front.", has: ["Shop by category", "New arrivals", "Bag and checkout"], tint: "#efe6e6" },
+  jewellery: { style: "Quiet luxury with cinematic AI video and 3D collection cards.", has: ["Collections and new arrivals", "Store services", "Enquire on WhatsApp"], tint: "#f1e9dc" },
+  "play-school": { style: "Warm and playful, built for parents choosing a school.", has: ["Programs by age", "A day at school", "Fees and FAQs"], tint: "#e3eedf" },
+  fitness: { style: "Dark, loud and high-energy, made to sell memberships.", has: ["Programs and coaches", "Member results", "Passes and free trial"], tint: "#efe3de" },
 };
 
 const PERKS = [
@@ -117,7 +120,7 @@ export function Sites() {
               <BlurIn text="Not just videos." className="block" /><BlurIn text="Your website, too." className="block bg-[linear-gradient(90deg,#f97316,#ec4899_50%,#8b5cf6)] bg-clip-text text-transparent" delay={160} />
             </h2>
           </div>
-          <p className="max-w-[460px] text-[15.5px] leading-relaxed text-black/60 lg:pb-2">Seven websites Vibly made for sample businesses, each in its own style. Every one is a real, working site: scroll on to see them all, or open any of them live.</p>
+          <p className="max-w-[460px] text-[15.5px] leading-relaxed text-black/60 lg:pb-2">Ten websites Vibly made for sample businesses, each in its own style. Every one is a real, working site: scroll on to see them all, or open any of them live.</p>
         </div>
 
         <div className="mt-10 grid gap-3 px-1 sm:grid-cols-3">

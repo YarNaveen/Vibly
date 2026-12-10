@@ -22,13 +22,13 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 type Step = { n: string; title: string; text: string; chat: [boolean, string][]; media: { img?: string; video?: string }; tint: string };
 const STEPS: Step[] = [
   { n: "01", title: "Tell us about your business.", text: "Type or speak in your language. Share a few photos from your phone.", tint: "#e9dfcf",
-    chat: [[false, "Hi! What's your business called?"], [true, "Saffron Table, a restaurant in Hyderabad"], [true, "📷 4 photos"]], media: { img: px(PICK.restaurant, 1200) } },
+    chat: [[false, "Hi! What's your business called?"], [true, "Saffron Table, a restaurant in Hyderabad"], [true, "📷 4 photos"]], media: { video: vid("demo/butter-chicken-pov") } },
   { n: "02", title: "Vibly designs everything.", text: "Your website, posters in every size, video reels and captions, all in one style.", tint: "#dfe3d6",
-    chat: [[false, "Making your website…"], [false, "6 posters · 2 reels ready"], [true, "Wow, that was fast"]], media: { video: vid("ai/beauty") } },
+    chat: [[false, "Making your website…"], [false, "6 posters · 2 reels ready"], [true, "Wow, that was fast"]], media: { video: vid("demo/boutique-mirror") } },
   { n: "03", title: "Approve with one tap.", text: "Prices, phone numbers and offers come only from what you confirm. Ask for changes in plain words.", tint: "#e6d9dc",
-    chat: [[true, "Make the price ₹620"], [false, "Done. Updated on every poster ✓"], [true, "Perfect, approve"]], media: { img: px(PICK.cafe, 1200) } },
+    chat: [[true, "Make the price ₹620"], [false, "Done. Updated on every poster ✓"], [true, "Perfect, approve"]], media: { video: vid("demo/barista-coffee") } },
   { n: "04", title: "Publish everywhere.", text: "Instagram, Facebook, WhatsApp and Google, on a calendar that keeps you posting.", tint: "#d8dfe6",
-    chat: [[false, "Scheduled: Fri 7 pm, Instagram + Facebook"], [false, "WhatsApp status: Sat 10 am"], [true, "🙌"]], media: { video: vid("ai/diwali") } },
+    chat: [[false, "Scheduled: Fri 7 pm, Instagram + Facebook"], [false, "WhatsApp status: Sat 10 am"], [true, "🙌"]], media: { video: vid("demo/diwali-diya") } },
 ];
 
 function StepPanel({ s, local }: { s: Step; local: number }) {
@@ -288,9 +288,9 @@ const INDUSTRIES: Industry[] = [
   { name: "Fashion & sarees", icon: Shirt, accent: "#be123c", clip: "ai/saree", pos: "60% 35%", hook: "The festive edit is here", site: "fashion", gets: ["New arrival video ads", "Online store with categories", "Festive sale posters"] },
   { name: "Interiors", icon: Sofa, accent: "#8a6a4a", clip: "ai/living-room", hook: "Homes that feel calm", site: "home-interiors", gets: ["Room walkthrough videos", "Portfolio site with enquiry form", "Before and after posts"] },
   { name: "Photographers", icon: Camera, accent: "#475569", clip: "ai/india-woman", hook: "Portraits that feel like you", site: "portfolio", gets: ["Showreel clips", "Gallery portfolio website", "Booking season posts"] },
-  { name: "Jewellery", icon: Gem, accent: "#a16207", clip: "hero/rings", pos: "50% 45%", hook: "Made to be noticed", gets: ["Close-up product films", "Collection launch posters", "Wedding season posts"], poster: { tag: "New collection", title: "The solitaire edit", price: "From ₹38,000" } },
+  { name: "Jewellery", icon: Gem, accent: "#a16207", clip: "hero/rings", pos: "50% 45%", hook: "Made to be noticed", site: "jewellery", gets: ["Close-up product films", "Collection launch posters", "Wedding season posts"], poster: { tag: "New collection", title: "The solitaire edit", price: "From ₹38,000" } },
   { name: "Beauty & skincare", icon: Sparkles, accent: "#db2777", clip: "ai/skincare", hook: "Glow, every day", gets: ["Product launch reels", "Offer posters for every size", "Tips posts that build trust"], poster: { tag: "Launch offer", title: "Vitamin C glow cream", price: "₹699" } },
-  { name: "Gyms & fitness", icon: Dumbbell, accent: "#16a34a", clip: "", imgs: ["1552106", "3253501", "2247179", "3289711"], posterImg: "1229356", hook: "Your first week is free", gets: ["Workout reels with captions", "New batch posters", "Member offer posts"], poster: { tag: "New batch", title: "6-week body reset", price: "₹2,999" } },
+  { name: "Gyms & fitness", icon: Dumbbell, accent: "#16a34a", clip: "", imgs: ["1552106", "3253501", "2247179", "3289711"], posterImg: "1229356", hook: "Your first week is free", site: "fitness", gets: ["Workout reels with captions", "New batch posters", "Member offer posts"], poster: { tag: "New batch", title: "6-week body reset", price: "₹2,999" } },
 ];
 
 /** A reel cut from photos: each shot slowly pushes in, then cross-fades to the next. */

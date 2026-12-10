@@ -7,6 +7,9 @@ import { PortfolioSite } from "./sites/portfolio";
 import { RestaurantSite } from "./sites/restaurant";
 import { CafeSite } from "./sites/cafe";
 import { FashionSite } from "./sites/fashion";
+import { JewellerySite } from "./sites/jewellery";
+import { SchoolSite } from "./sites/school";
+import { FitnessSite } from "./sites/fitness";
 
 /** Each sample business has its own complete design. */
 const DESIGNS: Record<string, (p: { site: WorkSite }) => React.ReactElement> = {
@@ -17,6 +20,9 @@ const DESIGNS: Record<string, (p: { site: WorkSite }) => React.ReactElement> = {
   restaurant: RestaurantSite,
   cafe: CafeSite,
   fashion: FashionSite,
+  jewellery: JewellerySite,
+  "play-school": SchoolSite,
+  fitness: FitnessSite,
 };
 
 export function DemoSite({ site }: { site: WorkSite }) {
