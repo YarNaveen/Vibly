@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-/* Brew & Bloom — a playful neighbourhood café in Chennai.
+/* Koki Coffee & Co. — a playful neighbourhood café in Chennai.
    Chunky hand-drawn type, cocoa + butter palette, sticker labels and tilted cards. */
 import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Darumadrop_One, Familjen_Grotesk, Modak, Unbounded } from "next/font/google";
@@ -146,7 +146,7 @@ const SPECIALS = [
 
 const REGULARS = [
   { n: "flat white", d: "double ristretto, velvet milk.", p: "₹220", img: IMG.flatWhite, rot: -2.5 },
-  { n: "bloom mocha", d: "dark cocoa, espresso, whipped cream.", p: "₹260", img: IMG.mocha, rot: 1.8 },
+  { n: "koki mocha", d: "dark cocoa, espresso, whipped cream.", p: "₹260", img: IMG.mocha, rot: 1.8 },
   { n: "matcha latte", d: "ceremonial grade, whisked to order.", p: "₹280", img: IMG.matcha, rot: -1.5 },
   { n: "almond croissant", d: "twice-baked, frangipane, toasted almonds.", p: "₹240", img: IMG.almondCroissant, rot: 2.2 },
   { n: "cappuccino", d: "tall foam, a dust of cocoa.", p: "₹210", img: IMG.cappuccino, rot: 1.6 },
@@ -157,7 +157,7 @@ const REGULARS = [
 
 const DRINKS: [string, string][] = [
   ["filter kaapi", "₹120"], ["espresso", "₹150"], ["cortado", "₹200"], ["cappuccino", "₹210"], ["flat white", "₹220"], ["latte", "₹230"],
-  ["bloom mocha", "₹260"], ["pour-over of the day", "₹280"], ["iced latte", "₹240"], ["cold brew", "₹250"], ["matcha latte", "₹280"], ["masala chai", "₹140"], ["hot chocolate", "₹240"],
+  ["koki mocha", "₹260"], ["pour-over of the day", "₹280"], ["iced latte", "₹240"], ["cold brew", "₹250"], ["matcha latte", "₹280"], ["masala chai", "₹140"], ["hot chocolate", "₹240"],
 ];
 const FOOD: [string, string][] = [
   ["butter croissant", "₹180"], ["almond croissant", "₹240"], ["pain au chocolat", "₹220"], ["cinnamon bun", "₹190"], ["banana bread slice", "₹160"], ["avocado toast", "₹380"],
@@ -203,7 +203,7 @@ const BOARD = [
   { title: "journal", items: [["why we roast on mondays", "story"], ["a morning at the farm", "photo diary"], ["meet our new barista", "people"]] },
 ];
 
-const TICKER = ["filter kaapi", "cinnamon bun", "iced latte", "jam croissant", "cortado", "brown butter cookie", "almond croissant", "bloom mocha", "matcha latte", "tiramisu"];
+const TICKER = ["filter kaapi", "cinnamon bun", "iced latte", "jam croissant", "cortado", "brown butter cookie", "almond croissant", "koki mocha", "matcha latte", "tiramisu"];
 
 /* ---------- sections ---------- */
 
@@ -212,7 +212,7 @@ function Nav({ bag }: { bag: number }) {
   return (
     <header className="fixed inset-x-2.5 top-2.5 z-50 md:inset-x-5 md:top-3.5">
       <div className="flex items-center justify-between rounded-[16px] py-2 pl-4 pr-2 md:pl-6" style={{ background: CHOC }}>
-        <a href="#top" className="bb-logo text-[30px] leading-none md:text-[34px]" style={{ fontFamily: BLOB, color: BUTTER }} aria-label="Brew & Bloom home">brew&amp;bloom</a>
+        <a href="#top" className="bb-logo text-[30px] leading-none md:text-[34px]" style={{ fontFamily: BLOB, color: BUTTER }} aria-label="Koki Coffee & Co. home">koki&amp;co.</a>
         <nav className="hidden items-center gap-8 lg:flex">
           {NAV.map(([l, h]) => <a key={l} href={h} className="bb-link text-[13px] font-semibold" style={{ fontFamily: UNI, color: CREAM }}>{l}</a>)}
         </nav>
@@ -241,7 +241,7 @@ function Hero() {
   const { hm, open } = useCafeClock();
   return (
     <section id="top" className="relative h-[86svh] min-h-[620px] overflow-hidden" style={{ background: CHOC }}>
-      <img src={ph(IMG.hero, 2200)} alt="A guest biting into a croissant by the window at Brew & Bloom" className="bb-zoom absolute inset-0 size-full object-cover object-[50%_45%]" style={{ filter: "brightness(.74) contrast(1.08) saturate(.95) sepia(.22)" }} />
+      <img src={ph(IMG.hero, 2200)} alt="A guest biting into a croissant by the window at Koki Coffee & Co." className="bb-zoom absolute inset-0 size-full object-cover object-[50%_45%]" style={{ filter: "brightness(.74) contrast(1.08) saturate(.95) sepia(.22)" }} />
       <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(51,36,26,.45) 0%, rgba(51,36,26,0) 22%, rgba(51,36,26,0) 45%, rgba(51,36,26,.78) 80%, #33241a 100%)" }} />
       <div className="absolute inset-x-0 bottom-0 flex flex-col gap-8 px-5 pb-8 md:flex-row md:items-end md:justify-between md:px-10 md:pb-12">
         <p className="max-w-[640px] text-[clamp(23px,2.35vw,34px)] leading-[1.16]" style={{ fontFamily: HAND, color: CREAM }}>
@@ -267,8 +267,8 @@ function Wordmark() {
   const [ref, on] = useInView<HTMLDivElement>(0.25);
   return (
     <section aria-hidden className="overflow-hidden px-3 pb-[2vw] md:px-6" style={{ background: CHOC }}>
-      <div ref={ref} className="flex justify-center whitespace-nowrap text-[16.4vw] leading-[1.05]" style={{ fontFamily: BLOB, color: BUTTER }}>
-        {"brew&bloom".split("").map((c, i) => (
+      <div ref={ref} className="flex justify-center whitespace-nowrap text-[19vw] leading-[1.05]" style={{ fontFamily: BLOB, color: BUTTER }}>
+        {"koki&co.".split("").map((c, i) => (
           <span key={i} className="inline-block" style={{ transform: on ? "none" : "translateY(70%) scale(.8)", opacity: on ? 1 : 0, transition: `transform 1s ${i * 60}ms ${SPRING}, opacity .6s ${i * 60}ms` }}>{c}</span>
         ))}
       </div>
@@ -420,7 +420,7 @@ function Shop() {
         <Marquee seconds={38}>
           {[0, 1].map((k) => (
             <span key={k} className="whitespace-nowrap pr-8 text-[clamp(64px,8vw,120px)] leading-[1.1]" style={{ fontFamily: BLOB, color: CHOC }}>
-              brew&amp;bloom shop · beans · mugs · gift cards · filters ·{" "}
+              koki&amp;co. shop · beans · mugs · gift cards · filters ·{" "}
             </span>
           ))}
         </Marquee>
@@ -451,7 +451,7 @@ function Space() {
       </div>
       <div ref={ref} className="mt-14 flex justify-center">
         <div className="relative aspect-[16/10] overflow-hidden rounded-[22px] md:aspect-[16/9]" style={{ width: `${54 + k * 46}%`, minWidth: "min(100%, 520px)", transition: "width .15s linear" }}>
-          <img src={ph(IMG.space, 2000)} alt="Inside Brew & Bloom, tables by the big front window" loading="lazy" className="absolute inset-0 size-full object-cover" style={{ transform: `scale(${1.25 - k * 0.25})`, filter: "sepia(.12)" }} />
+          <img src={ph(IMG.space, 2000)} alt="Inside Koki Coffee & Co., tables by the big front window" loading="lazy" className="absolute inset-0 size-full object-cover" style={{ transform: `scale(${1.25 - k * 0.25})`, filter: "sepia(.12)" }} />
           {stickers.map((s, i) => (
             <span key={s.t} className={`absolute ${s.c} rounded-[12px] border-[1.5px] px-3 py-1.5 text-[clamp(16px,2vw,30px)] leading-none md:px-5 md:py-2.5`} style={{
               fontFamily: HAND, background: s.bg, color: s.light ? CREAM : CHOC, borderColor: CHOC, boxShadow: `4px 4px 0 ${CHOC}`,
@@ -523,11 +523,11 @@ function Insta() {
         {INSTA.map((id, i) => (
           <Pop key={id} rot={rot[i]} delay={Math.abs(i - 2) * 120} className={`relative -mx-[3.5vw] shrink-0 md:-mx-[1.6vw] ${i === 0 || i === 4 ? "hidden sm:block" : ""}`} style={{ zIndex: i === 2 ? 5 : 4 - Math.abs(i - 2), marginTop: lift[i] }}>
             <a href="https://instagram.com" target="_blank" rel="noreferrer" className="bb-fan block aspect-[3/4] w-[42vw] overflow-hidden rounded-[18px] border-[3px] sm:w-[26vw] md:w-[21vw] lg:w-[300px]" style={{ borderColor: CREAM, boxShadow: "0 24px 50px -20px rgba(30,18,10,.55)" }}>
-              <img src={ph(id, 700)} alt="A moment at Brew & Bloom" loading="lazy" className="size-full object-cover" />
+              <img src={ph(id, 700)} alt="A moment at Koki Coffee & Co." loading="lazy" className="size-full object-cover" />
               {i === 2 && (
                 <span className="absolute inset-0 flex flex-col items-center justify-between bg-[linear-gradient(180deg,rgba(30,18,10,.55),transparent_40%,transparent_70%,rgba(30,18,10,.45))] px-4 py-6 text-center">
                   <span className="text-[clamp(22px,2.3vw,32px)] leading-[1.05]" style={{ fontFamily: HAND, color: CREAM }}>follow us on instagram</span>
-                  <span className="rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ fontFamily: UNI, background: BUTTER, color: CHOC }}>@brewandbloom.chennai</span>
+                  <span className="rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ fontFamily: UNI, background: BUTTER, color: CHOC }}>@kokicoffee.chennai</span>
                 </span>
               )}
             </a>
@@ -558,7 +558,7 @@ function Reviews() {
     <section style={{ background: MOCHA }}>
       <h2 className="px-5 pb-10 text-center text-[clamp(40px,4.4vw,64px)] leading-[1.02]" style={{ fontFamily: HAND, color: CHOC }}><BlurWords text="overheard at the counter" /></h2>
       <div className="relative overflow-hidden">
-        <img src={ph(IMG.sipping, 2000)} alt="A guest sipping coffee at Brew & Bloom" loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_30%]" style={{ filter: "brightness(.85) sepia(.1)" }} />
+        <img src={ph(IMG.sipping, 2000)} alt="A guest sipping coffee at Koki Coffee & Co." loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_30%]" style={{ filter: "brightness(.85) sepia(.1)" }} />
         <div className="relative grid gap-4 px-4 py-14 md:grid-cols-[minmax(0,360px)_1fr_minmax(0,360px)] md:px-10 md:py-20">
           <div className="grid content-start gap-4">{left.map((r, i) => <Card key={r.who} r={r} i={i} side={-1} />)}</div>
           <div className="hidden md:block" />
@@ -575,7 +575,7 @@ function Crew() {
       <div className="flex flex-col items-center px-5 text-center">
         <Tag tone="butter">the crew</Tag>
         <p className="mt-8 max-w-[820px] text-[clamp(26px,2.7vw,40px)] leading-[1.22]" style={{ fontFamily: HAND, color: TAN }}>
-          <BlurWords text="we pull shots and bake things, often at the same time. brew & bloom is run by people who care about good coffee, good bakes and remembering your order." stagger={22} />
+          <BlurWords text="we pull shots and bake things, often at the same time. koki coffee & co. is run by people who care about good coffee, good bakes and remembering your order." stagger={22} />
         </p>
       </div>
       <div className="mt-16">
@@ -608,7 +608,7 @@ function Stamps() {
         <div className="flex items-start justify-between">
           <div>
             <p className="text-[10.5px] font-semibold uppercase tracking-[.08em]" style={{ fontFamily: UNI, color: COCOA }}>loyalty card · no app needed</p>
-            <p className="mt-2 text-[clamp(24px,2.2vw,32px)] leading-none" style={{ fontFamily: HAND, color: CHOC }}>the brew &amp; bloom stamp card</p>
+            <p className="mt-2 text-[clamp(24px,2.2vw,32px)] leading-none" style={{ fontFamily: HAND, color: CHOC }}>the koki coffee &amp; co. stamp card</p>
           </div>
           <span className="text-[40px] leading-none" style={{ fontFamily: BLOB, color: TOMATO }}>b</span>
         </div>
@@ -763,7 +763,7 @@ function Footer({ site }: { site: WorkSite }) {
         </Marquee>
       </div>
       <div className="relative mt-10 flex flex-col gap-2 px-4 text-[12px] font-semibold sm:flex-row sm:items-center sm:justify-between md:px-10" style={{ fontFamily: UNI, color: BUTTER }}>
-        <span>© 2026 Brew &amp; Bloom · Besant Nagar, Chennai</span>
+        <span>© 2026 Koki Coffee &amp; Co. · Besant Nagar, Chennai</span>
         <span className="opacity-80">FSSAI licensed · GST included in prices</span>
         <Link href="/" className="bb-under">sample site made with Vibly</Link>
       </div>
