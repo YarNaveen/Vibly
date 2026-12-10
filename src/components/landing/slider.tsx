@@ -12,20 +12,21 @@ export type SlideProps = { active: boolean };
 const loading = () => <div className="size-full bg-[#0d1420]" />;
 export type HeroSlide = { name: string; kind: string; cta: string; ms: number; C: ComponentType<SlideProps> };
 
-/* A full-bleed video that plays from the start each time its slide comes in. */
-const clip = (src: string, pos = "50% 50%"): ComponentType<SlideProps> => {
-  const C = ({ active }: SlideProps) => <ClipSlide src={`${BASE_PATH}/videos/hero/${src}.mp4`} pos={pos} active={active} />;
+/* A full-bleed video that plays from the start each time its slide comes in. `src` is a path under /videos. */
+const clip = (src: string, pos = "50% 50%", from = 0): ComponentType<SlideProps> => {
+  const C = ({ active }: SlideProps) => <ClipSlide src={`${BASE_PATH}/videos/${src}.mp4`} pos={pos} active={active} from={from} />;
   C.displayName = `Clip(${src})`;
   return C;
 };
 
 /** Hero 1: videos first — the main thing Vibly makes. */
 export const VIDEO_SLIDES: HeroSlide[] = [
-  { name: "Jewellery", kind: "Engagement rings", cta: "Make my jewellery ad", ms: 9000, C: clip("jewellery-ring", "62% 50%") },
-  { name: "Saree boutique", kind: "Festive reel", cta: "Make my saree reel", ms: 9000, C: clip("saree-river", "60% 35%") },
-  { name: "Restaurant", kind: "Lunch promo", cta: "Make my restaurant reel", ms: 9000, C: clip("cafe-lunch") },
-  { name: "Café", kind: "Breakfast reel", cta: "Make my café reel", ms: 9000, C: clip("cafe-breakfast", "50% 60%") },
-  { name: "Mehendi artist", kind: "Bridal reel", cta: "Make my bridal reel", ms: 9000, C: clip("bridal-mehendi", "50% 35%") },
+  { name: "Jewellery", kind: "Bridal showroom", cta: "Make my jewellery ad", ms: 9000, C: clip("demo/jeweller-showroom", "50% 40%") },
+  { name: "Sarees", kind: "Festive sale", cta: "Make my saree ad", ms: 9000, C: clip("demo/saree-sale", "50% 35%", 3) },
+  { name: "Restaurant", kind: "Combo offer", cta: "Make my restaurant ad", ms: 9000, C: clip("demo/biryani-offer", "50% 50%", 3) },
+  { name: "Interiors", kind: "Living room", cta: "Make my interiors ad", ms: 9000, C: clip("demo/living-room-family") },
+  { name: "Café", kind: "Friends hangout", cta: "Make my café ad", ms: 9000, C: clip("demo/friends-cafe", "50% 45%") },
+  { name: "Mehendi", kind: "Bridal reel", cta: "Make my bridal reel", ms: 9000, C: clip("hero/bridal-mehendi", "50% 35%") },
 ];
 
 /** Hero 2: the websites we build, each a live, interactive demo. */
@@ -133,11 +134,11 @@ export function HeroSlider({ slides: SLIDES, id, label, tag, lazy = false }: { s
         </Notch>
 
         {/* Bottom-centre: the slide tabs, the active one filling as autoplay runs */}
-        <Notch edge="bottom" className="left-1/2 hidden -translate-x-1/2 lg:block">
+        <Notch edge="bottom" className="left-1/2 hidden -translate-x-1/2 min-[1440px]:block">
           <div className="flex h-[58px] items-center gap-1 px-2.5">
             {SLIDES.map((s, i) => (
               <button key={s.name} onClick={() => go(i)} aria-label={`Go to ${s.name}`} aria-current={i === cur}
-                className={`relative w-[clamp(96px,8.6vw,132px)] overflow-hidden rounded-[14px] px-3.5 pb-2.5 pt-2 text-left transition ${i === cur ? "bg-white/[.09] text-white" : "text-white/50 hover:bg-white/[.05] hover:text-white"}`}>
+                className={`relative min-w-[92px] max-w-[136px] overflow-hidden rounded-[14px] px-3.5 pb-2.5 pt-2 text-left transition ${i === cur ? "bg-white/[.09] text-white" : "text-white/50 hover:bg-white/[.05] hover:text-white"}`}>
                 <span className="block truncate text-[13px] font-medium">{s.name}</span>
                 <span className="block truncate text-[11px] text-white/40">{s.kind}</span>
                 {i === cur && <span ref={(el) => { bars.current[i] = el; }} className="absolute inset-x-3 bottom-1 h-[2px] origin-left rounded-full bg-white/70" style={{ transform: "scaleX(0)" }} />}

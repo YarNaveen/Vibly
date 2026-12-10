@@ -8,13 +8,14 @@ import { BeforeAfter, Industries, Process, ReelsWall } from "@/components/landin
 import { HeroSlider, SITE_SLIDES, VIDEO_SLIDES } from "@/components/landing/slider";
 import { Orbit } from "@/components/landing/orbit";
 import { QuickContact } from "@/components/landing/quick-contact";
+import { DemoWork } from "@/components/landing/demo-work";
 import { BlurIn, DISPLAY, EdFooter, Formats, INK, PAPER, SANS, Showcase, Statement, W } from "@/components/landing/editorial";
 
 const FAQS = [
   { q: "What do I need to get started?", a: "Just your business name and a few photos. Vibly asks you everything else in a short chat: what you sell, where you are and who your customers are." },
   { q: "Can Vibly build my website too?", a: "Yes. Along with videos and posters, Vibly builds a complete website for your business: your photos, services or menu, prices you confirm, a map, and WhatsApp and call buttons. Open any of the seven sample sites above to see one." },
   { q: "Will the AI make up prices or offers?", a: "No. Prices, discounts, phone numbers and dates come only from what you confirm. A quality check flags anything that doesn't match your business profile." },
-  { q: "Are these real client projects?", a: "The work on this page is sample work for fictional businesses, made with Vibly to show what it can do. Photos are free stock from Pexels. The video clips are AI-generated (free on Pixabay), and the Nocturne product scenes were generated with AI." },
+  { q: "Are these real client projects?", a: "The work on this page is sample work for fictional businesses, made with Vibly to show what it can do. Photos are free stock from Pexels. The video clips are AI-generated, the posters in Demo work are sample designs, and the Nocturne product scenes were generated with AI." },
   { q: "Can I use Hindi, Telugu or other languages?", a: "Yes. Chat by typing or voice in English, Hindi, Telugu, Tamil and more, and choose the language for your posters, captions and voice-overs." },
   { q: "Can I edit what Vibly creates?", a: "Everything. Change text, colours and layout yourself, or ask for a revision in plain words." },
 ];
@@ -40,6 +41,7 @@ export default function Landing() {
       <main className="overflow-clip rounded-[26px]" style={{ background: PAPER }}>
       <Orbit />
       <ReelsWall />
+      <DemoWork />
       <Sites />
       <Formats />
       <Showcase />
