@@ -15,7 +15,7 @@ export function ClipSlide({ src, pos = "50% 50%", active, from = 0 }: { src: str
 
   return (
     <div className="relative size-full overflow-hidden bg-black">
-      <video ref={ref} src={from ? `${src}#t=${from}` : src} muted loop={!from} playsInline autoPlay preload="auto" className="absolute inset-0 size-full object-cover"
+      <video ref={ref} src={from ? `${src}#t=${from}` : src} muted loop={!from} playsInline preload="auto" className="absolute inset-0 size-full object-cover"
         onEnded={from ? (e) => { e.currentTarget.currentTime = from; e.currentTarget.play().catch(() => {}); } : undefined}
         style={{ objectPosition: pos, animation: active ? "lp-push 10s linear both" : undefined }} />
       <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.35)), linear-gradient(0deg, rgba(0,0,0,.32), transparent 30%)" }} />
