@@ -212,7 +212,7 @@ function Nav({ bag }: { bag: number }) {
   return (
     <header className="fixed inset-x-2.5 top-2.5 z-50 md:inset-x-5 md:top-3.5">
       <div className="flex items-center justify-between rounded-[16px] py-2 pl-4 pr-2 md:pl-6" style={{ background: CHOC }}>
-        <a href="#top" className="bb-logo text-[30px] leading-none md:text-[34px]" style={{ fontFamily: BLOB, color: BUTTER }} aria-label="Koki Coffee & Co. home">koki&amp;co.</a>
+        <a href="#top" className="bb-logo whitespace-nowrap text-[21px] leading-none md:text-[28px]" style={{ fontFamily: BLOB, color: BUTTER }} aria-label="Koki Coffee & Co. home">Koki Coffee &amp; Co.</a>
         <nav className="hidden items-center gap-8 lg:flex">
           {NAV.map(([l, h]) => <a key={l} href={h} className="bb-link text-[13px] font-semibold" style={{ fontFamily: UNI, color: CREAM }}>{l}</a>)}
         </nav>
@@ -267,9 +267,9 @@ function Wordmark() {
   const [ref, on] = useInView<HTMLDivElement>(0.25);
   return (
     <section aria-hidden className="overflow-hidden px-3 pb-[2vw] md:px-6" style={{ background: CHOC }}>
-      <div ref={ref} className="flex justify-center whitespace-nowrap text-[19vw] leading-[1.05]" style={{ fontFamily: BLOB, color: BUTTER }}>
-        {"koki&co.".split("").map((c, i) => (
-          <span key={i} className="inline-block" style={{ transform: on ? "none" : "translateY(70%) scale(.8)", opacity: on ? 1 : 0, transition: `transform 1s ${i * 60}ms ${SPRING}, opacity .6s ${i * 60}ms` }}>{c}</span>
+      <div ref={ref} className="flex justify-center whitespace-nowrap text-[9.6vw] leading-[1.15]" style={{ fontFamily: BLOB, color: BUTTER }}>
+        {"Koki Coffee & Co.".split("").map((c, i) => (
+          <span key={i} className="inline-block" style={{ transform: on ? "none" : "translateY(70%) scale(.8)", opacity: on ? 1 : 0, transition: `transform 1s ${i * 60}ms ${SPRING}, opacity .6s ${i * 60}ms` }}>{c === " " ? "\u00a0" : c}</span>
         ))}
       </div>
     </section>
@@ -420,7 +420,7 @@ function Shop() {
         <Marquee seconds={38}>
           {[0, 1].map((k) => (
             <span key={k} className="whitespace-nowrap pr-8 text-[clamp(64px,8vw,120px)] leading-[1.1]" style={{ fontFamily: BLOB, color: CHOC }}>
-              koki&amp;co. shop · beans · mugs · gift cards · filters ·{" "}
+              Koki Coffee &amp; Co. shop · beans · mugs · gift cards · filters ·{" "}
             </span>
           ))}
         </Marquee>
@@ -575,7 +575,7 @@ function Crew() {
       <div className="flex flex-col items-center px-5 text-center">
         <Tag tone="butter">the crew</Tag>
         <p className="mt-8 max-w-[820px] text-[clamp(26px,2.7vw,40px)] leading-[1.22]" style={{ fontFamily: HAND, color: TAN }}>
-          <BlurWords text="we pull shots and bake things, often at the same time. koki coffee & co. is run by people who care about good coffee, good bakes and remembering your order." stagger={22} />
+          <BlurWords text="we pull shots and bake things, often at the same time. Koki Coffee & Co. is run by people who care about good coffee, good bakes and remembering your order." stagger={22} />
         </p>
       </div>
       <div className="mt-16">
@@ -608,7 +608,7 @@ function Stamps() {
         <div className="flex items-start justify-between">
           <div>
             <p className="text-[10.5px] font-semibold uppercase tracking-[.08em]" style={{ fontFamily: UNI, color: COCOA }}>loyalty card · no app needed</p>
-            <p className="mt-2 text-[clamp(24px,2.2vw,32px)] leading-none" style={{ fontFamily: HAND, color: CHOC }}>the koki coffee &amp; co. stamp card</p>
+            <p className="mt-2 text-[clamp(24px,2.2vw,32px)] leading-none" style={{ fontFamily: HAND, color: CHOC }}>the Koki Coffee &amp; Co. stamp card</p>
           </div>
           <span className="text-[40px] leading-none" style={{ fontFamily: BLOB, color: TOMATO }}>b</span>
         </div>
