@@ -9,13 +9,13 @@ import { BlurIn, DISPLAY } from "./editorial";
 /* Demo work: every sample reel, YouTube ad and poster, for review      */
 /* ------------------------------------------------------------------ */
 type Cat = "Jewellery" | "Sarees & fashion" | "Food & café" | "Home & interiors" | "Health & beauty" | "Travel & events";
-type Item = { src: string; title: string; cat: Cat; w?: number; h?: number; from?: number };
+export type Item = { src: string; title: string; cat: Cat; w?: number; h?: number; from?: number };
 
 // `from`: seconds to skip in the grid preview (a few clips open on black bars).
 const v = (slug: string, title: string, cat: Cat, from = 0): Item => ({ src: `${BASE_PATH}/videos/demo/${slug}.mp4`, title, cat, from });
 const p = (slug: string, title: string, cat: Cat, w: number, h: number): Item => ({ src: `${BASE_PATH}/posters/demo/${slug}.jpg`, title, cat, w, h });
 
-const REELS: Item[] = [
+export const REELS: Item[] = [
   v("boutique-mirror", "Mirror outfit change", "Sarees & fashion"),
   v("butter-chicken-pov", "Butter chicken, first person", "Food & café"),
   v("kitchen-makeover", "Kitchen makeover swipe", "Home & interiors"),
@@ -30,7 +30,7 @@ const REELS: Item[] = [
   v("unboxing-ugc", "Product unboxing", "Sarees & fashion"),
 ];
 
-const YOUTUBE: Item[] = [
+export const YOUTUBE: Item[] = [
   v("jeweller-showroom", "Bridal jewellery showroom", "Jewellery"),
   v("saree-sale", "Festive saree sale", "Sarees & fashion", 3),
   v("biryani-offer", "Biryani family combo", "Food & café", 3),
@@ -56,7 +56,7 @@ const YOUTUBE: Item[] = [
   v("clinic-nurse", "Clinic", "Health & beauty"),
 ];
 
-const POSTERS: Item[] = [
+export const POSTERS: Item[] = [
   p("jewellery-offer", "December jewellery offer", "Jewellery", 1400, 1400),
   p("jewellery", "Perfect sparkle", "Jewellery", 1065, 1400),
   p("jewellery1", "Where elegance begins", "Jewellery", 1065, 1400),
