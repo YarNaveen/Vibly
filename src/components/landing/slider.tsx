@@ -129,7 +129,7 @@ export function HeroSlider({ slides: SLIDES, id, label, tag, lazy = false }: { s
         <Notch edge="bottom-left" className="left-0">
           <Link href="/contact" className="group flex items-center gap-3 py-3.5 pl-4 pr-6 text-white sm:pl-5 sm:pr-7">
             <ArrowUpRight className="size-7 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            <span key={cur} className="whitespace-nowrap text-[clamp(20px,2.4vw,32px)] font-extrabold uppercase leading-none tracking-[-.035em]" style={{ animation: "lp-fade .5s ease both" }}>{SLIDES[cur].cta}</span>
+            <span key={cur} className="whitespace-nowrap text-[clamp(18px,1.5vw,26px)] font-extrabold uppercase leading-none tracking-[-.03em]" style={{ animation: "lp-fade .5s ease both" }}>{SLIDES[cur].cta}</span>
           </Link>
         </Notch>
 

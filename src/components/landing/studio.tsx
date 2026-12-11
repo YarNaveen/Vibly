@@ -487,7 +487,7 @@ export function Studio() {
   return (
     <main id="studio" className="relative overflow-clip rounded-[26px] transition-colors duration-700" style={{ ...themeVars(dark), background: "var(--s-bg)", color: "var(--s-fg)", fontFamily: B }}>
       <style>{`@keyframes st-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@keyframes st-band{from{transform:translateX(0)}to{transform:translateX(-50%)}}`}</style>
-      <Menu dark={dark} setDark={setDark} after="studio" />
+      <Menu dark={dark} setDark={setDark} />
       <Lines />
       <div className="relative">
         <About />

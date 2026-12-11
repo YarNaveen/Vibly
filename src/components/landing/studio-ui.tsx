@@ -20,7 +20,7 @@ export const WA = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent("
 /** Content column: starts on the first hairline and ends on the last. */
 export const COL = "px-5 sm:px-8 lg:px-[calc(100%/6)]";
 
-export const NAV: [string, string][] = [["#about", "About"], ["#services", "Services"], ["#work", "Work"], ["#demo", "Demo work"], ["#how", "How it works"], ["#industries", "Industries"], ["#faq", "FAQ"]];
+export const NAV: [string, string][] = [["#about", "About"], ["#services", "Services"], ["#websites", "Websites"], ["#work", "Work"], ["#demo", "Demo work"], ["#how", "How it works"], ["#industries", "Industries"], ["#faq", "FAQ"]];
 
 export function themeVars(dark: boolean) {
   return (dark
