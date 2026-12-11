@@ -119,8 +119,8 @@ export function HeroSlider({ slides: SLIDES, id, label, tag, lazy = false }: { s
         {tag && (
           <Notch edge="top" className="left-[clamp(20px,3vw,40px)] hidden md:block">
             <div className="flex h-[46px] items-center gap-2.5 px-4 text-white">
-              <span className="text-[11px] tabular-nums text-white/45">{tag[0]}</span>
-              <span className="text-[13.5px] font-medium tracking-[-.01em]">{tag[1]}</span>
+              <span className="text-[11px] font-semibold tabular-nums text-[#ff6608]">{tag[0]}</span>
+              <span className="text-[11.5px] font-semibold uppercase tracking-[.02em]">{tag[1]}</span>
             </div>
           </Notch>
         )}
@@ -129,7 +129,7 @@ export function HeroSlider({ slides: SLIDES, id, label, tag, lazy = false }: { s
         <Notch edge="bottom-left" className="left-0">
           <Link href="/contact" className="group flex items-center gap-3 py-3.5 pl-4 pr-6 text-white sm:pl-5 sm:pr-7">
             <ArrowUpRight className="size-7 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            <span key={cur} className="whitespace-nowrap text-[clamp(20px,2.4vw,30px)] font-medium leading-none tracking-[-.03em]" style={{ animation: "lp-fade .5s ease both" }}>{SLIDES[cur].cta}</span>
+            <span key={cur} className="whitespace-nowrap text-[clamp(20px,2.4vw,32px)] font-extrabold uppercase leading-none tracking-[-.035em]" style={{ animation: "lp-fade .5s ease both" }}>{SLIDES[cur].cta}</span>
           </Link>
         </Notch>
 
@@ -139,8 +139,8 @@ export function HeroSlider({ slides: SLIDES, id, label, tag, lazy = false }: { s
             {SLIDES.map((s, i) => (
               <button key={s.name} onClick={() => go(i)} aria-label={`Go to ${s.name}`} aria-current={i === cur}
                 className={`relative min-w-[92px] max-w-[136px] overflow-hidden rounded-[14px] px-3.5 pb-2.5 pt-2 text-left transition ${i === cur ? "bg-white/[.09] text-white" : "text-white/50 hover:bg-white/[.05] hover:text-white"}`}>
-                <span className="block truncate text-[13px] font-medium">{s.name}</span>
-                <span className="block truncate text-[11px] text-white/40">{s.kind}</span>
+                <span className="block truncate text-[11.5px] font-semibold uppercase tracking-[.02em]">{s.name}</span>
+                <span className="block truncate text-[10.5px] font-medium uppercase text-white/45">{s.kind}</span>
                 {i === cur && <span ref={(el) => { bars.current[i] = el; }} className="absolute inset-x-3 bottom-1 h-[2px] origin-left rounded-full bg-white/70" style={{ transform: "scaleX(0)" }} />}
               </button>
             ))}

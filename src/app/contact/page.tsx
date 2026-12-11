@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Poppins } from "next/font/google";
 import { ContactPage } from "@/components/landing/contact";
 
-const geist = Geist({ subsets: ["latin"], variable: "--l-sans", weight: ["400", "500", "600"] });
+const geist = Poppins({ subsets: ["latin"], variable: "--l-sans", weight: ["300", "400", "500", "600", "700", "800"] });
 
 export const metadata: Metadata = { title: "Contact · Vibly", description: "Talk to the Vibly team about video ads, posters and websites for your business." };
 
